@@ -14,7 +14,7 @@
 | --- | --- | --- | --- |
 | 007 Course Overview | PR #15 合并 `cd2c714` | FINAL ACCEPTED 24/0/0 | — |
 | 008 Learning Progress & Exercises | PR #18 合并 `48558a8` | FINAL ACCEPTED 30/0/0 | — |
-| 009 Exams & Past Papers | [PR #20](https://github.com/zyyu1/personal-workspace/pull/20) `2570685`（DRAFT） | G1 F-01 Rev01（`2f9d957`）；G2 dev evidence `21038df`（Design 未核 CI 日志）；G3 Rev01 已授权（`28f25ca`）未完成；上次 G3 `a042be2` = INSUFFICIENT EVIDENCE 26/4/0 | DEC-1（Board R1） |
+| 009 Exams & Past Papers | [PR #20](https://github.com/zyyu1/personal-workspace/pull/20) `2570685`（DRAFT） | G1 F-01 Rev01（`2f9d957`）；G2 dev evidence `21038df`；Design 已核 CI run 45055399240：head `2570685`、attempt 1、全部步骤 success、202/202 tests、lint 0 errors/12 warnings、smoke failures 0；G3 Rev01 已授权（`28f25ca`）未完成；上次 G3 `a042be2` = INSUFFICIENT EVIDENCE 26/4/0 | DEC-1（Board R1） |
 | Dispatch B1/B2A | — | 历史 | — |
 | B2B / B3 / Codex Queue / 010 | — | 暂停 / 未授权 | — |
 
@@ -24,7 +24,9 @@
 
 **环境：** Windows 主机（DESKTOP-M70S9LP）+ WSL Ubuntu；nvm Node v24.23.0（默认，CI 一致）与 v22.23.5；QA 只读 clone `~/pw-qa`（`2570685`）。2026-12-06 WSL 在同时运行 Claude Code CLI、vite preview、Chrome DevTools 时内存耗尽、窗口被关闭 ⇒ Management 一次只派一个重负载任务；建议在 `%UserProfile%\.wslconfig` 设定 `memory=` 与 `swap=`。
 
-**Design 写入通道：** 本 Design 会话没有 GitHub 推送权限；Design 文件以 `git format-patch` 交给用户在 Windows 仓库 `git am` + `git push`（作者 `yu ziyi`）。
+**Design 写入通道：** 用户 2026-12-06 授予 Design 会话 git 推送权限；Design 直接提交到 `main`（作者 `yu ziyi`，普通提交，不 force）。
+
+**决策与阻塞规则（用户 2026-12-06）：** 所有决策只在 Design 窗口完成；任何窗口遇到阻塞都写 `status=STOP` 报告并等待 Design 裁决。
 
 ## 1. 首次阅读顺序
 
@@ -32,4 +34,5 @@
 
 ## 2. 事件记录（只追加）
 
+- 2026-12-06：Design 获得推送权限并通过 API 核验 CI run 45055399240（exact `2570685`，SUCCESS，202/202）。
 - 2026-12-06：采用 PWS-GOV-01 四窗口文件总线；发布 QA Rev01 授权 `28f25ca`；QA 会话 Stage 1 中断（WSL OOM），无报告；用户要求暂停。

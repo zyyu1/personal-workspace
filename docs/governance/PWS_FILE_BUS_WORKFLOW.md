@@ -14,7 +14,7 @@
 | **Execution** | Codex（执行窗口） | 只执行 Management 派来的 `to=EXECUTION` 任务：在指定分支实现或修复，自测，触发 exact-head CI，发布 Developer Evidence | 不写 QA 结论，不评分验收矩阵，不合并（除非 G5 合并任务明确派给它） |
 | **QA** | Codex（测试窗口，与执行窗口是**不同会话**） | 只执行 Management 派来的 `to=QA` 任务：按 Design 的 QA 计划，对 exact SHA 做独立 Review Only 验证，发布 QA 报告 | 不改代码，不推送到候选分支或 `main` 的非本窗口文件，不裁定 G4 |
 
-**用户**：在 Design 窗口里点选决策（DEC-n）；在 Windows 主机上执行需要人工完成的操作（浏览器、文件选择器、屏幕阅读器等），并由 QA 记录为 `[HOST-OPERATOR]`。
+**用户**：**所有决策都只在 Design 窗口完成**（点选 DEC-n）；Management、Execution、QA 不向用户征求决定；在 Windows 主机上执行需要人工完成的操作（浏览器、文件选择器、屏幕阅读器等），并由 QA 记录为 `[HOST-OPERATOR]`。
 
 ## 2. 闭环
 
@@ -69,14 +69,16 @@
 
 - Management、Execution、QA：**每 15 分钟** fetch `main`，读自己的 inbox。inbox 的 `seq` 大于自己 outbox 头部 `re=` 中记录的值（且 `to=` 指向自己）时才处理；否则什么也不做，重新计时。
 - **8 小时**无新消息即停止轮询并告诉用户；用户说“继续轮询”时重启。
-- Design 在用户要求轮询时（或用户开启的自我提醒中）读取 `QA_TO_DESIGN.md` 与 `EXECUTION_TO_QA.md`。
+- Design 在用户要求轮询时（或用户开启的自我提醒中）读取 `QA_TO_DESIGN.md`、`EXECUTION_TO_QA.md`，以及 `MANAGEMENT_TO_EXECUTION.md` 中的 `status=STOP`。
 - 任何后台动作不得超出 inbox 中写明的范围。
 
-## 6. 异常
+## 6. 异常与阻塞（用户 2026-12-06 补充）
+
+**任何窗口遇到阻塞，一律返回报告并等待 Design 裁决：** 在自己的 outbox 覆盖写 `status=STOP`，写清卡点、已取得的证据、需要什么（信息 / 权限 / 环境 / 范围），然后停止，不自行变通、不降低标准、不重试到“通过”。Design 读取 STOP 报告（Design 的 inbox 包含全部三个他人 outbox 中 `status=STOP` 的消息）→ 裁决 → 如需用户决定，在 Design 窗口给出可点击选项 → 写下一张 Board。Management 遇到 Execution/QA 的 STOP 不另行处理，只在自己的 outbox 记录“等待 Design 裁决”。
 
 | 情况 | 处理 |
 | --- | --- |
-| 指令不清、缺材料、与门禁矛盾、超范围 | 在自己的 outbox 写 `status=STOP` 和原因，告诉用户；不要猜 |
+| 指令不清、缺材料、与门禁矛盾、超范围 | 在自己的 outbox 写 `status=STOP` 和原因，等待 Design 裁决；不要猜 |
 | exact SHA 漂移、工作区不干净、需要白名单外文件 | STOP，回到 Design |
 | 窗口重启或新开 | 先读本文件和自己的 Start 文件，再读 inbox/outbox；`re=` 已覆盖的 seq 不重做 |
 | 同一问题两次修不好 | Design 升级给用户，给出备选方案，不第三次盲试 |
