@@ -15,6 +15,7 @@
 | 007 Course Overview | PR #15 合并 `cd2c714` | FINAL ACCEPTED 24/0/0 | — |
 | 008 Learning Progress & Exercises | PR #18 合并 `48558a8` | FINAL ACCEPTED 30/0/0 | — |
 | 009 Exams & Past Papers | [PR #20](https://github.com/zyyu1/personal-workspace/pull/20) `2570685`（DRAFT） | G1 F-01 Rev01（`2f9d957`）；G2 dev evidence `21038df`；Design 已核 CI run 45055399240：head `2570685`、attempt 1、全部步骤 success、202/202 tests、lint 0 errors/12 warnings、smoke failures 0；G3 Rev01 已授权（`28f25ca`），DEC-1=A 已派发，等待 Codex QA；上次 G3 `a042be2` = INSUFFICIENT EVIDENCE 26/4/0 | 等待 QA_TO_DESIGN → Design G4 |
+| I18N-01 中文默认 + 语言切换 | — | [DESIGN_DRAFT](I18N-01/DESIGN_DRAFT.md)；DEC-2=A：现在设计，009 合并后实现；中文+English；只翻译界面文字 | Design 完成 OSS 评审与冻结草案 |
 | Dispatch B1/B2A | — | 历史 | — |
 | B2B / B3 / Codex Queue / 010 | — | 暂停 / 未授权 | — |
 
@@ -37,3 +38,4 @@
 - 2026-12-06：Design 获得推送权限并通过 API 核验 CI run 45055399240（exact `2570685`，SUCCESS，202/202）。
 - 2026-12-06：采用 PWS-GOV-01 四窗口文件总线；发布 QA Rev01 授权 `28f25ca`；QA 会话 Stage 1 中断（WSL OOM），无报告；用户要求暂停。
 - 2026-12-06 19:15：用户恢复进程，DEC-1=A，Board seq 2 发布。
+- 2026-12-06 20:05：用户新需求“中文默认界面、页面可切换”；DEC-2=A（009 合并后实现）、中文+English、只翻译界面文字；发布 I18N-01 DESIGN_DRAFT。未改 Board（避免 Management 覆盖在途的 to=QA 任务单）。
