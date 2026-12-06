@@ -8,13 +8,13 @@
 
 ## 0. 当前快照（每次更新时覆盖）
 
-**截至 2026-12-06 21:17 +01。Rev02 at `3ba8b1d` G2 ACCEPTED（CI 47696009566，216/216）；Board seq 4 派 QA Rev02。Board 4 / Management 3 / Execution 1 / QA 1。**
+**截至 2026-12-06 22:45 +01。QA Rev02 = ACCEPTED WITH FIXES（29/1/0）；Design G4 ACCEPTED at `3ba8b1d`（[ruling](009/REV02_G4_RULING.md)）；等待用户选择 G5。**
 
 | 模块 | PR / exact SHA | 门禁 | 下一步（需用户点选） |
 | --- | --- | --- | --- |
 | 007 Course Overview | PR #15 合并 `cd2c714` | FINAL ACCEPTED 24/0/0 | — |
 | 008 Learning Progress & Exercises | PR #18 合并 `48558a8` | FINAL ACCEPTED 30/0/0 | — |
-| 009 Exams & Past Papers | [PR #20](https://github.com/zyyu1/personal-workspace/pull/20) `2570685`（DRAFT） | G1 F-01 Rev01（`2f9d957`）；G2 dev evidence `21038df`；Design 已核 CI run 45055399240：head `2570685`、attempt 1、全部步骤 success、202/202 tests、lint 0 errors/12 warnings、smoke failures 0；G3 Rev01 at `2570685` = REJECTED 27/2/1（F-11 P1, row 28 FAIL）；[G4 ruling + Rev02](009/F01_REV01_G4_RULING_AND_REV02_AUTHORIZATION.md) 已派 Execution；上次 G3 `a042be2` = INSUFFICIENT EVIDENCE 26/4/0 | 等待 QA Rev02（锚点 `3ba8b1d`）→ Design G4 → 用户选择 G5 |
+| 009 Exams & Past Papers | [PR #20](https://github.com/zyyu1/personal-workspace/pull/20) `2570685`（DRAFT） | G1 F-01 Rev01（`2f9d957`）；G2 dev evidence `21038df`；Design 已核 CI run 45055399240：head `2570685`、attempt 1、全部步骤 success、202/202 tests、lint 0 errors/12 warnings、smoke failures 0；G3 Rev01 at `2570685` = REJECTED 27/2/1（F-11 P1, row 28 FAIL）；[G4 ruling + Rev02](009/F01_REV01_G4_RULING_AND_REV02_AUTHORIZATION.md) 已派 Execution；上次 G3 `a042be2` = INSUFFICIENT EVIDENCE 26/4/0 | G4 ACCEPTED → 等待用户选择 G5 合并 |
 | I18N-01 中文默认 + 语言切换 | — | [DESIGN_DRAFT](I18N-01/DESIGN_DRAFT.md)；DEC-2=A：现在设计，009 合并后实现；中文+English；只翻译界面文字 | Design 完成 OSS 评审与冻结草案 |
 | Dispatch B1/B2A | — | 历史 | — |
 | B2B / B3 / Codex Queue / 010 | — | 暂停 / 未授权 | — |
@@ -41,3 +41,4 @@
 - 2026-12-06 20:05：用户新需求“中文默认界面、页面可切换”；DEC-2=A（009 合并后实现）、中文+English、只翻译界面文字；发布 I18N-01 DESIGN_DRAFT。未改 Board（避免 Management 覆盖在途的 to=QA 任务单）。
 - 2026-12-06 20:34：QA Rev01 报告（`f1b828b`）REJECTED；20:37 用户委托 Design 按推荐方案直接派单（不含合并/关 Issue/新模块）；20:50 G4 裁定，F-01/F-02 CLOSED，Board seq 3 派 Rev02。
 - 2026-12-06 21:13：Execution Rev02 回传 `3ba8b1d`；21:17 Design G2 ACCEPTED，Board seq 4 派 QA Rev02。
+- 2026-12-06 22:40：QA Rev02 ACCEPTED WITH FIXES（`05806c6`）；22:45 Design G4 ACCEPTED，已知限制 A11Y-SR-1 / F-12 残留 / F-03/F-06/F-07。
