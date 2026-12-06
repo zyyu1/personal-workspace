@@ -1,0 +1,214 @@
+% Module 009 F-01 Revision 01 independent Review Only QA report (evidence only)
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.7cm]{geometry}
+\usepackage{booktabs,tabularx,longtable,hyperref,xcolor,enumitem,array,listings}
+\newcommand{\sha}[1]{\texttt{\small #1}}
+\newcommand{\PASS}{\textcolor{green!50!black}{\textbf{PASS}}}
+\newcommand{\PART}{\textcolor{orange!80!black}{\textbf{PARTIAL}}}
+\newcommand{\FAIL}{\textcolor{red!70!black}{\textbf{FAIL}}}
+\newcommand{\NV}{\textcolor{gray!70!black}{\textbf{NOT VERIFIED}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,frame=single}
+\title{Module 009 --- F-01 Revision 01\\Independent Review Only QA at \texttt{2570685}\\\textbf{REJECTED}}
+\author{Independent QA Window (Codex; separate from Execution and Design)}
+\date{2026-12-06 (Europe/Berlin)}
+\begin{document}
+\maketitle
+
+\section*{Executive result}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Authority & \texttt{F01\_REV01\_INDEPENDENT\_QA\_AUTHORIZATION.md}; Management bus seq 1 \\
+Anchor & \sha{25706850673cd4f08f751b5554757caa7525076f}; PR \#20 live head matched at preflight and publication \\
+PR / Issue & PR \#20 OPEN / DRAFT / unmerged; Issue \#19 OPEN \\
+F01 matrix & \textbf{12 \PASS{} / 0 \PART{} / 0 \FAIL{} / 0 \NV} \\
+Frozen 30 rows & \textbf{27 \PASS{} / 2 \PART{} / 1 \FAIL{} / 0 whole-row \NV}; screen-reader subcheck \NV \\
+Findings & P0: 0; P1: 1 (F-11 migration lost-update); P2: 8 open; informational: 1 \\
+Verdict & \textbf{REJECTED}. F-01 is independently verified fixed, but row 28 fails: a concurrent first migration can overwrite a successful mutation. Rows 29 and 30 remain partial. Design retains G4 adjudication. \\
+\bottomrule
+\end{tabularx}
+
+\section{Separation, environment and evidence labels}
+No source, test, workflow or candidate-branch file was changed. The read-only WSL clone remained detached at the anchor and clean. Fixtures and probes were stored outside the repository in \texttt{\~/qa-009-rev01}. This report is the only new report file on the evidence-only branch.
+
+\begin{itemize}[nosep]
+\item [QA-RUN] QA-executed read/probe; [WSL-RUN] QA command in WSL; [CI-LOG] decoded exact-head job log; [SRC]/[TEST-SRC] independent source/test reading; [HOST-OPERATOR] user-operated Windows evidence observed by QA; [HOST-FIXTURE] QA-authored fixture loaded in the fresh Guest profile.
+\item WSL2 Ubuntu 26.04.1 LTS, Linux 6.18.40.1; Node 24.23.0/npm 11.21.3 and Node 22.23.5/npm 10.9.9.
+\item Windows 10 Pro 22H2, build 19045.6466; Europe/Berlin; Google Chrome Guest 158.0.8127.37; Vite preview on \texttt{127.0.0.1:4173}.
+\end{itemize}
+
+\section{Preflight and exact-head CI}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule Check & Independent result \\
+\midrule
+Live refs & \texttt{refs/pull/20/head}=\sha{25706850673cd4f08f751b5554757caa7525076f}; PR open/draft/unmerged; Issue \#19 open [QA-RUN] \\
+Scope & \sha{a042be2}$\to$\sha{2570685}: exactly 7 authorized files, +225/-30; no types/schema/package/lock/workflow/smoke change [QA-RUN] \\
+CI 45055399240 & attempt 1, exact \sha{2570685}, conclusion success [CI-LOG] \\
+Decoded steps & npm ci, typecheck, lint (0 errors/12 warnings), build, 12 files/202 tests, diff-check and browser smoke all success [CI-LOG] \\
+Browser smoke & Linux Chrome 157; 15/15 final focus restorations, max 26 ms; no page overflow; 0 app-console failures; not Windows/F-01 specific [CI-LOG] \\
+Chronology & Developer Revision 01 disclosed all earlier omitted failures, including 45045784496 and 45047256878. F-02 factual disclosure gap is corrected; final governance adjudication remains Design's [QA-RUN]. \\
+\bottomrule
+\end{tabularx}
+
+\section{Independent WSL reproduction}
+\begin{tabularx}{\textwidth}{@{}lrrY@{}}
+\toprule Command & Exit & Time & Result \\
+\midrule
+\texttt{npm ci} (Node 24) & 0 & 7.7s & clean install \\
+\texttt{npm run typecheck} & 0 & 4.8s & pass \\
+\texttt{npm run lint} & 0 & 2.0s & 0 errors, 12 warnings (same Research warnings as CI) \\
+\texttt{npm run build} & 0 & 5.1s & pass \\
+\texttt{npm test -- --run} & 1 & 6.6s & 200/202; two Calendar UI tests assume November demo dates and fail on 2026-12-06. With QA clock fixed to 2026-11-22: 202/202. \texttt{StudyExams}: 42/42 on the real clock. \\
+\texttt{git diff --check merge-base...HEAD} & 0 & 0.0s & pass; merge-base \sha{37790dd} \\
+\bottomrule
+\end{tabularx}
+
+Node 22 at the candidate produced 197/202: the same two current-date failures plus the three known ZIP failures. Node 22 at main \sha{2f9d957} produced 155/160 with the identical five failures. Node 24 at main had the identical two current-date failures. Therefore the Node 22 ZIP difference and the two December clock failures are pre-existing, not introduced by Revision 01; nevertheless the authorization's literal real-clock full-suite command did not exit zero, so row 30 remains partial.
+
+\section{F01-01 through F01-12}
+\begin{longtable}{@{}p{1.4cm}p{2cm}p{11.7cm}@{}}
+\toprule Case & Result & Independent evidence \\
+\midrule\endhead
+F01-01 & \PASS & Legacy verified assessment with no milestone projects exactly one original stable event [TEST-SRC][WSL-RUN]. \\
+F01-02 & \PASS & Legacy verified + unverified date-only preserves 2027-02-15, shows 2027-03-01 tentative and accessible reconfirmation warning in Exams, Overview and Calendar [HOST-FIXTURE][HOST-OPERATOR]. \\
+F01-03 & \PASS & Unverified exact remains pending; original time/zone/provenance retained [TEST-SRC][WSL-RUN]. \\
+F01-04 & \PASS & Unknown proposal retains confirmed evidence and invents no time [TEST-SRC][WSL-RUN]. \\
+F01-05 & \PASS & Source/user-confirmed date-only replacement produces one all-day event, no start/end; host confirmed replacement UI [HOST-OPERATOR]. \\
+F01-06 & \PASS & Source-verified exact replacement preserves local time, IANA zone and instant [TEST-SRC][WSL-RUN]. \\
+F01-07 & \PASS & Without confirmed evidence, unverified/unknown proposals create no Calendar exam event [TEST-SRC][WSL-RUN]. \\
+F01-08 & \PASS & Cancelling 2027-03-01 pending proposal cleared warning and retained 2027-02-15 [HOST-OPERATOR]. \\
+F01-09 & \PASS & Cancel/archive assessment excludes projection while retaining evidence [TEST-SRC][WSL-RUN]. \\
+F01-10 & \PASS & Confirmed 009 A then tentative B retains A, not obsolete legacy [SRC][WSL-RUN]. \\
+F01-11 & \PASS & 2027-02-20 confirmed replaced by newer 2027-02-25 confirmed; cancelling the latter left no projection and resurrected neither 02-20 nor legacy 02-15 [HOST-OPERATOR]. \\
+F01-12 & \PASS & Reload, stable identity, same-day and cross-offering isolation; Calendar click opened the correct Exams Inspector [HOST-OPERATOR][WSL-RUN]. \\
+\bottomrule
+\end{longtable}
+
+The shared \texttt{resolveExamDate} is read-only and used by Calendar, Exams and Overview; it does not write back to 007 fields or milestones. Nineteen additional outside-repository edge probes all matched expectations: equal \texttt{createdAt}, cancellation chronology, pending-before-confirmed, multiple pending/cancelled, invalid/missing legacy dates, cancelled/archived assessment, foreign offering, non-exam milestones and confirmed-then-unknown chains [WSL-RUN]. No F-01 release blocker was observed.
+
+\section{Frozen 30-row matrix}
+{
+\small
+\begin{longtable}{@{}p{0.5cm}p{5.0cm}p{1.5cm}p{8.0cm}@{}}
+\toprule \# & Frozen requirement (abridged) & Result & Evidence \\
+\midrule\endhead
+1 & Correct offering; no term leak & \PASS & Ownership filters and foreign-offering probes/tests [SRC][WSL-RUN]. \\
+2 & 007 identities/data survive & \PASS & No 007 write-back; migration and legacy assertions [SRC][TEST-SRC]. \\
+3 & Stable ID, validated type/offering & \PASS & Service validation and archive/cancel history [SRC]. \\
+4 & Past Paper not Assessment; no invented date & \PASS & Separate stores and projections [SRC][HOST-OPERATOR]. \\
+5 & Unknown/unverified truthful & \PASS & No official projection; F01 host chain [HOST-OPERATOR]. \\
+6 & Date-only invents no time & \PASS & Host Calendar says ``Date shown without invented time''; source omits start/end [HOST-OPERATOR][SRC]. \\
+7 & Exact local/IANA/DST & \PASS & Prior date probes plus Revision tests; no changed date engine [WSL-RUN][TEST-SRC]. \\
+8 & Correction keeps history & \PASS & Superseded/cancelled items visibly retained; no overwrite [HOST-OPERATOR][SRC]. \\
+9 & Cancelled exam excluded & \PASS & F01-09/11 and host cancellation [WSL-RUN][HOST-OPERATOR]. \\
+10 & Registration/withdrawal/exam distinct & \PASS & Kind-scoped service and projections [SRC][TEST-SRC]. \\
+11 & Registration explicit only & \PASS & No third-party action claim [SRC][HOST-OPERATOR]. \\
+12 & Unknown registration preserved & \PASS & Host cards remained ``Registration unknown'' [HOST-OPERATOR]. \\
+13 & Sitting explicit, never inferred by time & \PASS & Service/source tests [SRC][TEST-SRC]. \\
+14 & Official/self report separated & \PASS & No outcome inference [SRC][TEST-SRC]. \\
+15 & Multiple sittings/offerings distinct & \PASS & Ownership tests and edge probe [WSL-RUN]. \\
+16 & Canonical Resource, optional solution, no byte copy & \PASS & ID links only and existence checks [SRC]. \\
+17 & Reuse without copied progress/time & \PASS & Deterministic link and tests [SRC][CI-LOG]. \\
+18 & Missing/other-device history; capability-gated Open & \PASS & Fresh Guest created actual another-device, permission-required, missing and provider states. Wording/button state correct; one practice record survived reload. Provider URL opened, though F-12 false error appeared [HOST-OPERATOR]. \\
+19 & Practice explicit; missing max Unknown & \PASS & Practice UI/service and retained record [HOST-OPERATOR][SRC]. \\
+20 & Practice and official result never mix & \PASS & Separate stores [SRC]. \\
+21 & Per-question via 008; no duplicate Items & \PASS & Deterministic set/link tests [SRC][CI-LOG]. \\
+22 & Open/view never marks mastery & \PASS & Read-only open path [SRC][TEST-SRC]. \\
+23 & Idempotent Task and retry reconciliation & \PASS & Deterministic IDs/tests [SRC][CI-LOG]. \\
+24 & Task due, plan, milestone, exam date separate & \PASS & No write-back [SRC][TEST-SRC]. \\
+25 & One stable event; no duplicate 007 & \PASS & All 12 F01 cases and real UI replacement/cancellation chain [HOST-OPERATOR][WSL-RUN]. \\
+26 & Duration never changes Timer/TimeEntry & \PASS & Isolated fields/tests [SRC][TEST-SRC]. \\
+27 & Resume stable IDs and safe fallback & \PASS & Existing tests and CI smoke [CI-LOG][SRC]. \\
+28 & v1/v2 to v3 migration, backup, failure safety & \FAIL & Schema tests pass, but three concurrent first loads create three backups; a delayed migration write overwrote a concurrently successful mutation. Direct reproducible lost update (F-11) [WSL-RUN]. \\
+29 & 1440/1024/390 overflow, focus, keyboard/ARIA/states & \PART & Real Windows keyboard cycles and screenshots passed at all sizes; 390 Inspector full-screen; Past Paper states passed; accessibility tree exposes Inspector landmark/tablist/labels. Narrator/NVDA announcement test \NV, so the complete frozen row is not cleared [HOST-OPERATOR][CI-LOG]. \\
+30 & 001--008 regression + five commands + independent QA & \PART & Exact-head CI is 202/202; local typecheck/lint/build/diff pass and frozen-clock 202/202, but literal 2026-12-06 full test command is 200/202 because two pre-existing month-sensitive tests fail. Node 22 baseline matched main [WSL-RUN][CI-LOG]. \\
+\bottomrule
+\end{longtable}
+}
+\noindent\textbf{Tally: 27 PASS / 2 PARTIAL (29, 30) / 1 FAIL (28) / 0 whole-row NOT VERIFIED.}
+
+\section{Findings disposition}
+\begin{description}[style=nextline,leftmargin=1.0cm,nosep]
+\item[F-01 --- CLOSED at this anchor] Twelve-case resolver and cross-view behavior independently pass.
+\item[F-02 --- DISCLOSURE CORRECTED] Revision developer evidence contains the complete chronology. Design adjudication remains outside QA.
+\item[F-03 --- P2 OPEN] Escape briefly lands on \texttt{body} before effect-cleanup restoration; final focus passed. Screen-reader impact remains \NV.
+\item[F-04 --- P2 OPEN] Past legacy exam may remain ``upcoming'' by milestone-date filtering.
+\item[F-05 --- P2 OPEN] Capability wording is truthful, but non-provider disabled Open has no separate explanation.
+\item[F-06 --- P2 OPEN] Time-zone normalization/error-copy cosmetic issues remain.
+\item[F-07 --- P2 OPEN] Smoke ``checks'' counts evidence records, not product assertions.
+\item[F-08 --- P2 CHANGED] Windows keyboard/Past Paper/F-01 coverage now exists; screen-reader remains absent.
+\item[F-09 --- INFO OPEN] Legacy free-text registration is preserved but not displayed.
+\item[F-10 --- P2 NEW] Past Paper creation accepts arbitrary existing Resources (observed \texttt{pilot-run.log} and a web-link resource), despite the frozen ``question PDF'' contract. The service validates existence but not MIME/kind.
+\item[F-11 --- P1 NEW, RELEASE BLOCKER RECOMMENDATION] \texttt{createVersionedRepository.load()} does not memoize an in-flight load. Three concurrent first reads each back up and migrate v2. In a controlled interleaving, \texttt{mutate()} returned success and persisted \texttt{[v2, USER-WRITE]}, then the slow migration overwrote storage/cache with \texttt{[v2]}. Introduced by \sha{685ee98} before Module 009 and unchanged here, but directly violates migration/write safety. Recommend blocking acceptance until repository initialization is serialized and regression-tested; Design decides scope and priority.
+\item[F-12 --- P2 NEW] Provider Open opened the expected arXiv URL in a new tab, yet the app simultaneously displayed ``The browser blocked the new tab.'' This is a false failure message.
+\end{description}
+
+\section{Windows browser evidence}
+The fresh Guest profile contained no personal app data or extensions. The operator and QA verified the full legacy-confirmed/tentative/confirmed-replacement/cancellation chain across Exams, Inspector, Overview and Calendar, including reload and route-back. At 1440x900, 1024x768 and 390x844, typing/Enter/Tab/Shift+Tab/Escape returned focus to the originating input/card in the sampled cycles; screenshots showed no page-level horizontal overflow and the 390 Inspector occupied the full viewport. Past Paper states and practice persistence were then automatically exercised in the same Guest profile. Narrator/NVDA was not run and is the sole remaining row-29 \NV subitem.
+
+\section{HOST-FIXTURE (verbatim)}
+The existing UI cannot create a legacy 007 verified record, so QA reviewed and loaded this outside-repository snippet into the fresh Guest profile. It converts only the Guest profile's \texttt{study-courses} record to schema v2, adds one synthetic verified assessment, and reloads; app migration then runs normally.
+\begin{lstlisting}
+(async () => {
+  const database = await new Promise((resolve, reject) => {
+    const request = indexedDB.open('personal-workspace')
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+  })
+
+  const existing = await new Promise((resolve, reject) => {
+    const transaction = database.transaction('records', 'readonly')
+    const request = transaction.objectStore('records').get('study-courses')
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+  })
+
+  const {
+    examMilestones,
+    examSittings,
+    coursePastPapers,
+    pastPaperOfferingLinks,
+    pastPaperPractices,
+    ...versionTwoData
+  } = existing.data
+
+  versionTwoData.assessments = [
+    ...versionTwoData.assessments.filter(row => row.id !== 'qa-f01-legacy'),
+    {
+      id: 'qa-f01-legacy',
+      offeringId: 'offering-system-theory-ws26',
+      assessmentType: 'exam',
+      title: 'QA F01 legacy verified exam',
+      officialDateTime: '2027-02-15T09:00:00+01:00',
+      originalTimezone: 'Europe/Berlin',
+      provenance: 'https://example.org/qa-f01-legacy',
+      registrationStatus: 'registered',
+      verified: true,
+    },
+  ]
+
+  await new Promise((resolve, reject) => {
+    const transaction = database.transaction('records', 'readwrite')
+    transaction.objectStore('records').put({
+      ...existing,
+      schemaVersion: 2,
+      updatedAt: new Date().toISOString(),
+      data: versionTwoData,
+    })
+    transaction.oncomplete = resolve
+    transaction.onerror = () => reject(transaction.error)
+    transaction.onabort = () => reject(transaction.error)
+  })
+
+  database.close()
+  location.reload()
+})()
+\end{lstlisting}
+
+\section{Final verdict and remaining NOT VERIFIED}
+\textbf{REJECTED.} F-01 Revision 01 itself is fixed and its 12 cases pass, including the complete Windows Guest UI chain. However, the independently reproduced shared persistence race is a credible P1 data-loss defect and makes frozen row 28 fail. Row 29 remains partial because no real screen-reader announcement was tested. Row 30 remains partial because the mandated literal local full-suite command is date-sensitive and exits 1 on 2026-12-06, even though exact-head CI and a frozen-clock rerun are 202/202.
+
+Remaining \NV: Narrator/NVDA announcement on Escape close, Inspector landmark, tablist, form labels and the F-01 warning. No code fix, merge, Issue closure, PR state change, Module 010, B2B/B3, queue or service work was performed. PR \#20 remains DRAFT / MERGE HOLD; Issue \#19 remains open. QA stops after publication for Design G4 adjudication.
+\end{document}
