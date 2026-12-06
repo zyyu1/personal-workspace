@@ -65,3 +65,13 @@
 - **Authority:** [`MODULE_009_CLOUD_CONFLICT_RECONCILIATION_AUTHORIZATION.md`](./MODULE_009_CLOUD_CONFLICT_RECONCILIATION_AUTHORIZATION.md) (main `ee7a65e`, recorded `37790dd`). This one-time exception supersedes the earlier cloud-operator STOP **only** for this Git reconciliation, the exact-head CI rerun and the Review Only QA request. It is not an approval of further cloud source development, and the earlier STOP and Run02 records above stay as written.
 - **Action:** ordinary non-force merge of `origin/main` `37790dd6f3d70afd6cd28d4588dc7ec31e10b4ca` into `codex/module-009` `845c82513f4ff233035d572146423eeed9eec7f4`. The only conflict was this file; both append-only histories are kept in chronological order. No application code, test, dependency or workflow change in the merge.
 - **Gate:** exact-head CI rerun required before the Review Only QA request; developer self-check stays **29 PASS / 1 PARTIAL** (row 29 Windows-host / file-permission browser evidence still missing). **INDEPENDENT QA PENDING / PR #20 DRAFT / MERGE HOLD.** Issue #19 OPEN. No Module 010, B2B/B3, Codex Queue, scheduler or service.
+
+## Final — Revision 02 accepted and merged (2026-12-06; CURRENT, supersedes the MERGE HOLD entries above)
+
+- **QA Rev01** at `25706850673cd4f08f751b5554757caa7525076f`: REJECTED 27/2/1 (F-11 P1, row 28 FAIL) — `module-009-run-reports@f1b828b`; F-01 and F-02 closed ([ruling](./F01_REV01_G4_RULING_AND_REV02_AUTHORIZATION.md)).
+- **Rev02** `3ba8b1d73adc67cbe501962d9ffcd9475efd1dcc` (F-11, F-12, F-10, F-04, F-05, date-deterministic tests): G2 ACCEPTED (CI run 47696009566, 216/216).
+- **QA Rev02:** ACCEPTED WITH FIXES, 29 PASS / 1 PARTIAL / 0 FAIL — `module-009-run-reports@05806c6`, PR #20 comment 7465441543.
+- **G4:** ACCEPTED ([REV02_G4_RULING.md](./REV02_G4_RULING.md)). Known limitations: A11Y-SR-1 (screen-reader speech NOT VERIFIED, row 29), F-12 residual (true popup block / referrer not observable), deferred P2 F-03, F-06, F-07.
+- **G5:** user DEC-5=A in the Design window. Ordinary non-force merge of exact `3ba8b1d` → merge commit `37423270d4e41148df2ffd40aaf2031b2a0b5ade` (parents `3a0a7ec`, `3ba8b1d`), `merged_at` 2026-12-06T21:52:46Z. PR #20 MERGED; Issue #19 closed after this reconciliation.
+- **Module 009: MERGED / FINAL ACCEPTED (with recorded limitations).** No Module 010 authorized.
+
