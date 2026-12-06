@@ -63,3 +63,7 @@ Git folders do not provide access control. Branch protection, required pull-requ
 4. Design evaluates QA's decision and either accepts, defines remediation, or authorizes the next module.
 
 Only independent QA and the Design Window may advance the module beyond implementation review.
+
+## 2026-12-06 — Transport update (PWS-GOV-01)
+
+Roles above stay valid. From 2026-12-06 the windows communicate through the four single-writer bus files described in [`docs/governance/PWS_FILE_BUS_WORKFLOW.md`](../governance/PWS_FILE_BUS_WORKFLOW.md): Design (Claude) → Management (DeepSeek) → Execution / QA (two separate Codex sessions) → Design. The Design entry point is [`DESIGN_WINDOW_HANDOFF.md`](./DESIGN_WINDOW_HANDOFF.md).
