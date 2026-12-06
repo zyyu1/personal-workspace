@@ -8,13 +8,13 @@
 
 ## 0. 当前快照（每次更新时覆盖）
 
-**截至 2026-12-06 19:10 +01，`main@28f25ca`。用户要求暂停。Board seq 1 / Management 0 / Execution 0 / QA 0。**
+**截至 2026-12-06 19:15 +01。用户恢复进程，DEC-1=A：Codex QA 窗口从头重做 QA Rev01。Board seq 2（to Management → to=QA）/ Management 0 / Execution 0 / QA 0。**
 
 | 模块 | PR / exact SHA | 门禁 | 下一步（需用户点选） |
 | --- | --- | --- | --- |
 | 007 Course Overview | PR #15 合并 `cd2c714` | FINAL ACCEPTED 24/0/0 | — |
 | 008 Learning Progress & Exercises | PR #18 合并 `48558a8` | FINAL ACCEPTED 30/0/0 | — |
-| 009 Exams & Past Papers | [PR #20](https://github.com/zyyu1/personal-workspace/pull/20) `2570685`（DRAFT） | G1 F-01 Rev01（`2f9d957`）；G2 dev evidence `21038df`；Design 已核 CI run 45055399240：head `2570685`、attempt 1、全部步骤 success、202/202 tests、lint 0 errors/12 warnings、smoke failures 0；G3 Rev01 已授权（`28f25ca`）未完成；上次 G3 `a042be2` = INSUFFICIENT EVIDENCE 26/4/0 | DEC-1（Board R1） |
+| 009 Exams & Past Papers | [PR #20](https://github.com/zyyu1/personal-workspace/pull/20) `2570685`（DRAFT） | G1 F-01 Rev01（`2f9d957`）；G2 dev evidence `21038df`；Design 已核 CI run 45055399240：head `2570685`、attempt 1、全部步骤 success、202/202 tests、lint 0 errors/12 warnings、smoke failures 0；G3 Rev01 已授权（`28f25ca`），DEC-1=A 已派发，等待 Codex QA；上次 G3 `a042be2` = INSUFFICIENT EVIDENCE 26/4/0 | 等待 QA_TO_DESIGN → Design G4 |
 | Dispatch B1/B2A | — | 历史 | — |
 | B2B / B3 / Codex Queue / 010 | — | 暂停 / 未授权 | — |
 
@@ -36,3 +36,4 @@
 
 - 2026-12-06：Design 获得推送权限并通过 API 核验 CI run 45055399240（exact `2570685`，SUCCESS，202/202）。
 - 2026-12-06：采用 PWS-GOV-01 四窗口文件总线；发布 QA Rev01 授权 `28f25ca`；QA 会话 Stage 1 中断（WSL OOM），无报告；用户要求暂停。
+- 2026-12-06 19:15：用户恢复进程，DEC-1=A，Board seq 2 发布。
