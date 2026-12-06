@@ -6,7 +6,7 @@
  * report partial commits truthfully instead of claiming atomicity.
  */
 import { notFoundFailure, stableId, unwrapMutation, validationFailure } from '../../../data/persistence'
-import { GlobalResourceService } from '../../../services/globalResourceService'
+import { GlobalResourceService, type WorkspaceResource } from '../../../services/globalResourceService'
 import { GlobalTaskService } from '../../../services/globalTaskService'
 import { parseSafeExternalUrl } from '../../../services/safeExternalUrl'
 import { StudyRepository } from './studyCourseService'
@@ -116,6 +116,12 @@ export function resolveExamDate(assessment:CourseAssessment,milestones:ExamMiles
 /** Civil date of the effective evidence (original local date; never re-zoned). */
 export const effectiveExamLocalDate=(effective?:EffectiveExamEvidence)=>!effective?undefined:effective.source==='milestone'?effective.milestone.localDate:effective.officialDateTime.slice(0,10)
 
+export function isQuestionPdf(resource:WorkspaceResource){
+  const mime=resource.mimeType?.split(';')[0].trim().toLowerCase()
+  if(mime&&mime!=='application/octet-stream')return mime==='application/pdf'
+  return resource.resourceKind.toLowerCase()==='pdf'||/\.pdf$/i.test(resource.name.trim())
+}
+
 export const StudyExamService={
   async getSnapshot(offeringId:string){
     const state=await StudyRepository.getState(),offering=state.offerings.find(row=>row.id===offeringId)
@@ -193,7 +199,10 @@ export const StudyExamService={
     if(values.solutionResourceId&&values.solutionResourceId===values.questionResourceId)throw validationFailure('Solution must be a different Resource')
     const year=positiveOrUndefined(values.year,'Year',true),maxPoints=positiveOrUndefined(values.maxPoints,'Maximum points'),durationMinutes=positiveOrUndefined(values.durationMinutes,'Duration',true),paperKind=oneOf(values.paperKind??'unknown',PAPER_KINDS,'Paper kind')
     if(year!==undefined&&(year<1950||year>2100))throw validationFailure('Year is out of range')
-    for(const id of [values.questionResourceId,values.solutionResourceId].filter(Boolean) as string[])if(!await GlobalResourceService.get(id))throw notFoundFailure('Linked resource not found')
+    const question=await GlobalResourceService.get(values.questionResourceId)
+    if(!question)throw notFoundFailure('Linked resource not found')
+    if(!isQuestionPdf(question))throw validationFailure('Choose a PDF Resource for the question paper')
+    if(values.solutionResourceId&&!await GlobalResourceService.get(values.solutionResourceId))throw notFoundFailure('Linked resource not found')
     const paper=unwrapMutation(await StudyRepository.mutate(state=>{const offering=requireOffering(state,offeringId),createdAt=now(),row:CoursePastPaper={id:stableId('past-paper'),courseId:offering.courseId,label:values.label.trim(),paperKind,questionResourceId:values.questionResourceId,solutionResourceId:values.solutionResourceId||undefined,originTerm:values.originTerm?.trim()||undefined,year,maxPoints,durationMinutes,notes:values.notes?.trim()||undefined,createdAt,updatedAt:createdAt},link:PastPaperOfferingLink={id:paperLinkId(offeringId,row.id),paperId:row.id,offeringId,createdAt};return{state:{...state,coursePastPapers:[...state.coursePastPapers,row],pastPaperOfferingLinks:[...state.pastPaperOfferingLinks,link]},value:row}}))
     await this.reconcilePaperResources(paper.id)
     return paper
@@ -280,11 +289,16 @@ export const StudyExamService={
 
   // ---- Queries ----------------------------------------------------------
   /** Derived summary for Course Overview; built from the same canonical records, no stored countdowns. */
-  async summary(offeringId:string,today=viewerToday()){
+  async summary(offeringId:string,asOf=new Date()){
+    const today=viewerToday(asOf)
     const snapshot=await this.getSnapshot(offeringId);if(!snapshot)return undefined
     const active=snapshot.assessments.filter(row=>lifecycleOf(row)==='active')
     const rows=active.map(assessment=>{const resolution=resolveExamDate(assessment,snapshot.milestones);return{assessment,resolution,registration:registrationOf(assessment).status,sortDate:effectiveExamLocalDate(resolution.effective)??resolution.pending?.localDate}})
-    const upcoming=rows.filter(row=>!row.sortDate||row.sortDate>=today).sort((a,b)=>(a.sortDate??'9999').localeCompare(b.sortDate??'9999'))
+    const upcoming=rows.filter(row=>{
+      const effective=row.resolution.effective
+      const instant=effective?.source==='legacy'?effective.officialDateTime:effective?.milestone.instant
+      return instant?Date.parse(instant)>=asOf.getTime():!row.sortDate||row.sortDate>=today
+    }).sort((a,b)=>(a.sortDate??'9999').localeCompare(b.sortDate??'9999'))
     const deadlines=snapshot.milestones.filter(row=>row.status==='active'&&row.kind!=='exam'&&row.localDate&&row.localDate>=today&&active.some(item=>item.id===row.assessmentId)).sort((a,b)=>a.localDate!.localeCompare(b.localDate!))
     return{upcoming,deadlines,cancelled:snapshot.assessments.filter(row=>lifecycleOf(row)==='cancelled').length,papers:snapshot.linkedPapers.filter(row=>!row.archivedAt).length,practices:snapshot.practices.length}
   },

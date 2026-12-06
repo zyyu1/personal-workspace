@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { MemoryPersistenceAdapter, WorkspacePersistence, type StoredEnvelope } from '../../data/persistence'
 import { GlobalCalendarService } from '../../services/globalCalendarService'
@@ -7,6 +7,7 @@ import { GlobalResourceService } from '../../services/globalResourceService'
 import { GlobalTaskService } from '../../services/globalTaskService'
 import { TimeEntryService } from '../../services/timeEntryService'
 import { WorkspaceResumeService } from '../../services/workspaceResumeService'
+import { openExternal } from '../../utils/openExternal'
 import { StudyCourseService, StudyRepository } from './services/studyCourseService'
 import { StudyLearningService } from './services/studyLearningService'
 import { StudyExamService, canonicalExamTaskId, practicePercentage, resolveExamDate } from './services/studyExamService'
@@ -148,7 +149,7 @@ describe('Module 009 assessments, milestones, registration and sittings (rows 1-
     expect((await calendar()).filter(row=>row.canonicalSourceId===assessment.id).map(row=>row.date)).toEqual(['2027-02-17'])
     await StudyExamService.setAssessmentLifecycle(offeringId,assessment.id,'cancelled')
     expect((await calendar()).some(row=>row.canonicalSourceId===assessment.id)).toBe(false)
-    expect((await StudyExamService.summary(offeringId,'2027-01-01'))!.upcoming.some(row=>row.assessment.id===assessment.id)).toBe(false)
+    expect((await StudyExamService.summary(offeringId,new Date(2027,0,1)))!.upcoming.some(row=>row.assessment.id===assessment.id)).toBe(false)
     const after=(await StudyExamService.getSnapshot(offeringId))!
     expect(after.milestones.filter(row=>row.assessmentId===assessment.id)).toHaveLength(2)
     expect(after.assessments.find(row=>row.id===assessment.id)?.lifecycle).toBe('cancelled')
@@ -190,23 +191,23 @@ describe('Module 009 assessments, milestones, registration and sittings (rows 1-
 })
 
 describe('Module 009 past papers and practice (rows 4, 16-22, 26)',()=>{
-  const setupPaper=async()=>{await StudyCourseService.addExistingResource(offeringId,'r-survey-url');return StudyExamService.createPastPaper(offeringId,{label:'Klausur WS 2024/25',questionResourceId:'r-survey-url',paperKind:'past-exam',year:2025})}
+  const setupPaper=async()=>{await StudyCourseService.addExistingResource(offeringId,'r-aloha-pdf');return StudyExamService.createPastPaper(offeringId,{label:'Klausur WS 2024/25',questionResourceId:'r-aloha-pdf',paperKind:'past-exam',year:2025})}
   it('catalogs one canonical Resource without creating an assessment, date or copy',async()=>{
     const resourcesBefore=(await GlobalResourceService.list()).length,assessmentsBefore=(await StudyRepository.getState()).assessments.length,calendarBefore=await calendar()
     const paper=await setupPaper()
-    expect(paper).toMatchObject({courseId:'course-system-theory',questionResourceId:'r-survey-url'})
+    expect(paper).toMatchObject({courseId:'course-system-theory',questionResourceId:'r-aloha-pdf'})
     expect((await GlobalResourceService.list()).length).toBe(resourcesBefore)
-    expect((await GlobalResourceService.get('r-survey-url'))!.links.some(link=>link.entityType==='course-past-paper'&&link.entityId===paper.id&&link.relationRole==='past paper question')).toBe(true)
+    expect((await GlobalResourceService.get('r-aloha-pdf'))!.links.some(link=>link.entityType==='course-past-paper'&&link.entityId===paper.id&&link.relationRole==='past paper question')).toBe(true)
     expect((await StudyRepository.getState()).assessments.length).toBe(assessmentsBefore)
     expect(await calendar()).toEqual(calendarBefore)
     await expect(StudyExamService.createPastPaper(offeringId,{label:'x',questionResourceId:'missing'})).rejects.toThrow(/Linked resource not found/)
     await expect(StudyExamService.createPastPaper(offeringId,{label:'x',questionResourceId:'r-survey-url',solutionResourceId:'r-survey-url'})).rejects.toThrow(/different Resource/)
   })
   it('preserves omitted metadata on partial update and clears only explicit empties',async()=>{
-    const paper=await setupPaper(),withSolution=await StudyExamService.updatePastPaper(offeringId,paper.id,{solutionResourceId:'r-aloha-pdf',originTerm:'WS 24/25',maxPoints:90})
+    const paper=await setupPaper(),withSolution=await StudyExamService.updatePastPaper(offeringId,paper.id,{solutionResourceId:'r-survey-url',originTerm:'WS 24/25',maxPoints:90})
     const unrelated=await StudyExamService.updatePastPaper(offeringId,paper.id,{label:'Klausur WS24'})
-    expect(unrelated).toMatchObject({solutionResourceId:'r-aloha-pdf',originTerm:'WS 24/25',maxPoints:90,year:2025})
-    expect(withSolution.solutionResourceId).toBe('r-aloha-pdf')
+    expect(unrelated).toMatchObject({solutionResourceId:'r-survey-url',originTerm:'WS 24/25',maxPoints:90,year:2025})
+    expect(withSolution.solutionResourceId).toBe('r-survey-url')
     expect((await StudyExamService.updatePastPaper(offeringId,paper.id,{originTerm:''})).originTerm).toBeUndefined()
   })
   it('reuses a paper across offerings explicitly without copying practice or tasks',async()=>{
@@ -294,7 +295,7 @@ describe('Module 009 shared Task / Calendar / Timer / Resume integration (rows 2
     expect((await StudyRepository.getState()).assessments.find(row=>row.id==='assessment-legacy')).toMatchObject({officialDateTime:legacyAssessment.officialDateTime,verified:true,originalTimezone:'Europe/Berlin'})
   })
   it('validates exam resume links and falls back safely after archive or for other offerings',async()=>{
-    const paper=await (async()=>{await StudyCourseService.addExistingResource(offeringId,'r-survey-url');return StudyExamService.createPastPaper(offeringId,{label:'P',questionResourceId:'r-survey-url'})})()
+    const paper=await (async()=>{await StudyCourseService.addExistingResource(offeringId,'r-aloha-pdf');return StudyExamService.createPastPaper(offeringId,{label:'P',questionResourceId:'r-aloha-pdf'})})()
     const assessment=await StudyExamService.createAssessment(offeringId,{title:'Final',assessmentType:'exam'}),practice=await StudyExamService.createPractice(offeringId,paper.id)
     const route=(key:string,id:string)=>`/study/courses/${offeringId}/exams?${key}=${id}`
     await WorkspaceResumeService.record({area:'study',projectId:offeringId,entityType:'assessment',entityId:assessment.id,route:route('assessment',assessment.id)})
@@ -314,6 +315,58 @@ describe('Module 009 shared Task / Calendar / Timer / Resume integration (rows 2
 
 describe('Module 009 Exams UI (rows 2, 5, 29)',()=>{
   const renderExams=(entry=`/study/courses/${offeringId}/exams`)=>render(<MemoryRouter initialEntries={[entry]}><CourseWorkspace offeringId={offeringId} section="exams" onStartTimer={()=>undefined}/></MemoryRouter>)
+  const paperRoute=(id:string)=>`/study/courses/${offeringId}/exams?paper=${id}`
+
+  it('F10 rejects non-PDF questions, lists PDF choices, and keeps a stored legacy paper readable',async()=>{
+    await StudyCourseService.addExistingResource(offeringId,'r-aloha-pdf')
+    await StudyCourseService.addExistingResource(offeringId,'r-survey-url')
+    await expect(StudyExamService.createPastPaper(offeringId,{label:'Non-PDF',questionResourceId:'r-survey-url'})).rejects.toThrow('Choose a PDF Resource')
+    expect((await StudyExamService.getSnapshot(offeringId))?.linkedPapers).toEqual([])
+    const paper=await StudyExamService.createPastPaper(offeringId,{label:'Saved legacy paper',questionResourceId:'r-aloha-pdf',notes:'Original evidence'})
+    const state=await StudyRepository.getState()
+    await StudyRepository.replace({...state,coursePastPapers:state.coursePastPapers.map(row=>row.id===paper.id?{...row,questionResourceId:'r-survey-url'}:row)})
+    renderExams(paperRoute(paper.id))
+    const picker=within(await screen.findByRole('combobox',{name:'Question paper resource'}))
+    expect(picker.getByRole('option',{name:'ALOHA.pdf'})).toBeInTheDocument()
+    expect(picker.queryByRole('option',{name:'Autonomous Agents survey'})).not.toBeInTheDocument()
+    expect(await screen.findByText('Legacy question Resource is not a PDF.')).toBeVisible()
+    expect(screen.getByText(/Question: Autonomous Agents survey/)).toBeVisible()
+    expect((await StudyExamService.getSnapshot(offeringId))?.linkedPapers[0]).toMatchObject({id:paper.id,notes:'Original evidence',questionResourceId:'r-survey-url'})
+  })
+
+  it('F05 shows matching visible and accessible reasons on unavailable original buttons',async()=>{
+    const paper=await StudyExamService.createPastPaper(offeringId,{label:'Offline paper',questionResourceId:'r-aloha-pdf',solutionResourceId:'r-gen-pdf'})
+    renderExams(paperRoute(paper.id))
+    await screen.findByText(/Question: ALOHA.pdf/)
+    const reason='No authorized browser-openable source'
+    for(const name of ['Open question original','Open solution original']){
+      const button=await screen.findByRole('button',{name})
+      expect(button).toBeDisabled()
+      expect(button).toHaveAttribute('title',reason)
+      expect(button).toHaveAccessibleDescription(reason)
+    }
+    for(const message of screen.getAllByText(reason))expect(message).toBeVisible()
+  })
+
+  it('F12 opens a solution in a detached tab and surfaces a real blocked popup',async()=>{
+    const paper=await StudyExamService.createPastPaper(offeringId,{label:'Provider solution',questionResourceId:'r-aloha-pdf',solutionResourceId:'r-survey-url'})
+    const tab={opener:window,document:{createElement:()=>link}}
+    const link={href:'',rel:'',click:vi.fn(()=>{expect(tab.opener).toBeNull()})}
+    const open=vi.spyOn(window,'open').mockReturnValueOnce(tab as unknown as Window).mockReturnValueOnce(null)
+    onTestFinished(()=>open.mockRestore())
+    renderExams(paperRoute(paper.id))
+    const button=await screen.findByRole('button',{name:'Open solution original'})
+    await waitFor(()=>expect(button).toBeEnabled())
+    fireEvent.click(button)
+    await waitFor(()=>expect(link.click).toHaveBeenCalledOnce())
+    expect(open).toHaveBeenCalledWith('about:blank','_blank')
+    expect(link).toMatchObject({href:'https://arxiv.org/abs/2308.11432',rel:'noreferrer'})
+    await waitFor(()=>expect(button).toBeEnabled())
+    expect(screen.queryByText('The browser blocked the new tab')).not.toBeInTheDocument()
+    fireEvent.click(button)
+    expect(await screen.findByRole('alert')).toHaveTextContent('The browser blocked the new tab')
+  })
+
   it('opens the Exams tab, shows unknown dates honestly, and restores focus after create + Escape',async()=>{
     renderExams()
     expect(await screen.findByRole('link',{name:'Exams'})).toBeInTheDocument()
@@ -344,6 +397,33 @@ describe('Module 009 Exams UI (rows 2, 5, 29)',()=>{
     expect(screen.getByText('2099-02-10')).toBeInTheDocument();expect(screen.getByText('Date known, time unknown')).toBeInTheDocument()
     expect(screen.getByText('1 more upcoming')).toBeInTheDocument()
   })
+})
+
+it('F12 helper reports blocked only when window.open returns null',()=>{
+  const click=vi.fn(),tab={opener:window,document:{createElement:()=>({click})}}
+  const open=vi.spyOn(window,'open').mockReturnValueOnce(tab as unknown as Window).mockReturnValueOnce(null)
+  onTestFinished(()=>open.mockRestore())
+  expect(openExternal('https://example.org/question.pdf')).toBe(true)
+  expect(tab.opener).toBeNull()
+  expect(openExternal('https://example.org/question.pdf')).toBe(false)
+  expect(click).toHaveBeenCalledOnce()
+})
+
+it('F04 filters legacy and milestone instants, while a date-only exam remains upcoming on its local day',async()=>{
+  const asOf=new Date(2027,1,15,12),after=new Date(asOf.getTime()+60_000).toISOString()
+  const legacyPast={...legacyAssessment,officialDateTime:new Date(asOf.getTime()-60_000).toISOString()}
+  const legacyFuture={...legacyAssessment,id:'legacy-future',officialDateTime:after}
+  const state=await StudyRepository.getState()
+  await StudyRepository.replace({...state,assessments:[...state.assessments,legacyPast,legacyFuture]})
+  const dateOnly=await StudyExamService.createAssessment(offeringId,{title:'Date only today',assessmentType:'exam'})
+  const exact=await StudyExamService.createAssessment(offeringId,{title:'Exact earlier today',assessmentType:'exam'})
+  await StudyExamService.setMilestone(offeringId,dateOnly.id,examDate('2027-02-15'))
+  await StudyExamService.setMilestone(offeringId,exact.id,{kind:'exam',datePrecision:'exact',...instantToZoned(legacyPast.officialDateTime,'UTC'),timezone:'UTC',verificationStatus:'user-confirmed'})
+  const upcoming=(await StudyExamService.summary(offeringId,asOf))!.upcoming.map(row=>row.assessment.id)
+  expect(upcoming).not.toContain(legacyPast.id)
+  expect(upcoming).not.toContain(exact.id)
+  expect(upcoming).toContain(legacyFuture.id)
+  expect(upcoming).toContain(dateOnly.id)
 })
 
 describe('Module 009 F-01 Revision 01 — confirmed exam Calendar evidence vs tentative corrections',()=>{

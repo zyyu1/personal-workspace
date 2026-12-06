@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryPersistenceAdapter, WorkspacePersistence } from './adapters'
 import { createVersionedRepository } from './repository'
 import { notFoundFailure, validationFailure } from './contracts'
@@ -6,6 +6,12 @@ import { GlobalTaskService } from '../../services/globalTaskService'
 import { LiteratureService } from '../../features/research/literature/services/literatureService'
 import { PlanningService } from '../../features/research/planning/services/planningService'
 import { ResearchProjectService } from '../../features/research/services/researchProjectService'
+
+const studyMigration=()=>createVersionedRepository({
+  domain:'study-courses',schemaVersion:3,seedVersion:1,seed:()=>({entries:[] as string[],migrated:true}),
+  migrate:data=>({...data as {entries:string[]},migrated:true}),
+})
+const studyV2={domain:'study-courses' as const,schemaVersion:2,seedVersion:1,updatedAt:'2026-11-20T10:00:00Z',data:{entries:['legacy']}}
 
 describe('versioned workspace persistence',()=>{
   let adapter:MemoryPersistenceAdapter
@@ -30,6 +36,62 @@ describe('versioned workspace persistence',()=>{
     const v2=createVersionedRepository({domain:'experiments' as const,schemaVersion:2,seedVersion:1,seed:()=>({records:[] as Array<{id:string}>,migrated:false}),migrate:(data)=>({...data as {records:Array<{id:string}>},migrated:true})})
     expect(await v2.getState()).toEqual({records:[{id:'existing'}],migrated:true})
     expect(adapter.backups).toHaveLength(1)
+  })
+
+  it('F11-A shares one read, backup and migration write across three simultaneous first loads',async()=>{
+    await adapter.write(studyV2)
+    const read=vi.spyOn(adapter,'read'),write=vi.spyOn(adapter,'write'),repo=studyMigration()
+    const states=await Promise.all([repo.getState(),repo.getState(),repo.getState()])
+    expect(states).toEqual(Array(3).fill({entries:['legacy'],migrated:true}))
+    expect(states[0]).not.toBe(states[1])
+    expect(read).toHaveBeenCalledTimes(1)
+    expect(adapter.backups).toHaveLength(1)
+    expect(write).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({schemaVersion:3,data:states[0]}))
+  })
+
+  it.each(['mutate','replace'] as const)('F11-B waits for the migration write before a queued %s',async operation=>{
+    await adapter.write(studyV2)
+    let signalWrite!:()=>void,releaseWrite!:()=>void
+    const reachedWrite=new Promise<void>(resolve=>{signalWrite=resolve})
+    const writeGate=new Promise<void>(resolve=>{releaseWrite=resolve})
+    const write=adapter.write.bind(adapter)
+    vi.spyOn(adapter,'write').mockImplementationOnce(async envelope=>{
+      signalWrite()
+      await writeGate
+      await write(envelope)
+    })
+    const repo=studyMigration(),initial=repo.getState()
+    await reachedWrite
+    const expected={entries:['legacy','user'],migrated:true}
+    const edit=vi.fn((state:typeof expected)=>({state:{...state,entries:[...state.entries,'user']},value:true}))
+    const pending=operation==='mutate'?repo.mutate(edit):repo.replace(expected)
+    try{
+      await Promise.resolve()
+      expect(edit).not.toHaveBeenCalled()
+      expect(adapter.write).toHaveBeenCalledTimes(1)
+    }finally{releaseWrite()}
+    expect(await initial).toEqual({entries:['legacy'],migrated:true})
+    expect(await pending).toMatchObject({ok:true})
+    expect(await repo.getState()).toEqual(expected)
+    expect(await adapter.read('study-courses')).toMatchObject({schemaVersion:3,data:expected})
+    expect(await studyMigration().getState()).toEqual(expected)
+    expect(adapter.backups).toHaveLength(1)
+  })
+
+  it.each(['backup','write'] as const)('F11-C surfaces a failed %s, then retries with one successful backup',async method=>{
+    await adapter.write(studyV2)
+    if(method==='backup')vi.spyOn(adapter,'backup').mockRejectedValueOnce(new Error('backup unavailable'))
+    else vi.spyOn(adapter,'write').mockRejectedValueOnce(new Error('write unavailable'))
+    const read=vi.spyOn(adapter,'read'),repo=studyMigration()
+    for(const result of await Promise.allSettled([repo.getState(),repo.getState()])){
+      expect(result).toMatchObject({status:'rejected',reason:{code:'persistence-unavailable',retryable:true}})
+    }
+    expect(read).toHaveBeenCalledTimes(1)
+    expect(await adapter.read('study-courses')).toEqual(studyV2)
+    expect(await repo.getState()).toEqual({entries:['legacy'],migrated:true})
+    expect(read).toHaveBeenCalledTimes(3)
+    expect(adapter.backups).toHaveLength(1)
+    expect(await adapter.read('study-courses')).toMatchObject({schemaVersion:3})
   })
 
   it('returns a typed failure and does not commit memory when durable write fails',async()=>{

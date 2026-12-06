@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { MemoryPersistenceAdapter, WorkspacePersistence } from '../../data/persistence'
@@ -178,6 +178,21 @@ describe('exercise identity, attempts, and integrations',()=>{
 })
 
 describe('Module 008 responsive UI entry points',()=>{
+  it('F12 opens an exercise source without a false popup error',async()=>{
+    await StudyCourseService.addExistingResource(offeringId,'r-survey-url')
+    const set=await StudyLearningService.createSet(offeringId,{title:'Provider source',kind:'exercise',sourceResourceIds:['r-survey-url']})
+    const item=await StudyLearningService.createItem(offeringId,set.id,{itemCode:'Provider question',sourceResourceIds:['r-survey-url']})
+    const click=vi.fn(),tab={opener:window,document:{createElement:()=>({click})}}
+    const open=vi.spyOn(window,'open').mockReturnValue(tab as unknown as Window)
+    onTestFinished(()=>open.mockRestore())
+    render(<MemoryRouter initialEntries={[`/study/courses/${offeringId}/exercises?exercise=${item.id}`]}><CourseWorkspace offeringId={offeringId} section="exercises" onStartTimer={()=>undefined}/></MemoryRouter>)
+    const button=await screen.findByRole('button',{name:'Open source'})
+    await waitFor(()=>expect(button).toBeEnabled())
+    fireEvent.click(button)
+    await waitFor(()=>expect(click).toHaveBeenCalledOnce())
+    expect(tab.opener).toBeNull()
+    await waitFor(()=>expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+  })
   it('renders Progress, creates a unit, and opens the shared inspector',async()=>{
     render(<MemoryRouter initialEntries={[`/study/courses/${offeringId}/progress`]}><CourseWorkspace offeringId={offeringId} section="progress" onStartTimer={()=>undefined}/></MemoryRouter>)
     expect(await screen.findByRole('heading',{name:'Course structure'})).toBeInTheDocument()
