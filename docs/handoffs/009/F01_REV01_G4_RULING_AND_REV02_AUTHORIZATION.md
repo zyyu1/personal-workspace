@@ -65,6 +65,10 @@
 
 Exact-head CI (natural `pull_request` trigger; no reruns unless a run is infrastructure-failed — report it). Developer Evidence: PR #20 comment + new file `docs/handoffs/009/reports/MODULE_009_REV02_DEVELOPER_EVIDENCE.md` on `module-009-run-reports`. Then overwrite `docs/bus/EXECUTION_TO_QA.md` with PR, exact SHA, parent, changed files, CI run, test mapping, and the QA plan path **`docs/handoffs/009/REV02_INDEPENDENT_QA_PLAN.md`**. Then STOP. Any blocker → `status=STOP` and wait for Design.
 
+### 3.5 Host testing
+
+If Execution needs a manual check on the Windows host (e.g. F-12 real new-tab behaviour), it may operate the computer itself per PWS-GOV-01 §1 host-testing delegation (fresh Chrome Guest window, localhost preview only, no personal data/accounts/credentials), and label it `[HOST-AGENT]`. Developer host checks are evidence for G2 only, not QA.
+
 ## 4. Not authorized
 
 Merge, Issue closure, PR ready-for-review, Module 010, I18N-01 implementation, F-03/F-06/F-07 changes, new dependencies, schema changes.
