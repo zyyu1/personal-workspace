@@ -1,0 +1,105 @@
+% Module 009 Revision 02 independent Review Only QA report (evidence only)
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.7cm]{geometry}
+\usepackage{booktabs,tabularx,longtable,hyperref,xcolor,enumitem,array}
+\newcommand{\sha}[1]{\texttt{\small #1}}
+\newcommand{\PASS}{\textcolor{green!50!black}{\textbf{PASS}}}
+\newcommand{\PART}{\textcolor{orange!80!black}{\textbf{PARTIAL}}}
+\newcommand{\NV}{\textcolor{gray!70!black}{\textbf{NOT VERIFIED}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\title{Module 009 --- Revision 02\\Independent Review Only QA at \texttt{3ba8b1d}\\\textbf{ACCEPTED WITH FIXES}}
+\author{Independent QA Window (separate from Execution and Design)}
+\date{2026-12-06 (Europe/Berlin)}
+\begin{document}
+\maketitle
+
+\section*{Executive result}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Authority & Management-to-QA bus seq 4; \texttt{REV02\_INDEPENDENT\_QA\_PLAN.md}; Design Rev02 authorization \\
+Anchor & \sha{3ba8b1d73adc67cbe501962d9ffcd9475efd1dcc}; PR \#20 live head matched at preflight \\
+Candidate result & \textbf{No release blocker found}. F-11, F-10, F-12 false-positive behavior, F-04, F-05 and row-30 determinism are remediated. \\
+Frozen 30 rows & \textbf{29 \PASS{} / 1 \PART{} / 0 FAIL}; row 29 remains partial because speech output was not observable. \\
+Verdict & \textbf{ACCEPTED WITH FIXES}. Rev02 is acceptable for Design adjudication; deferred accessibility/cosmetic findings remain and PR stays DRAFT / MERGE HOLD until Design decides. \\
+\bottomrule
+\end{tabularx}
+
+\section{Separation and preflight}
+No candidate source, test, workflow or frozen-design file was changed. The read-only WSL clone remained detached at the exact anchor and clean. QA probes and fake-clock configuration lived outside the repository. This is the only new report file in this QA commit.
+
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule Check & Independent result \\
+\midrule
+Live head & First \texttt{ls-remote refs/pull/20/head} exactly equalled \sha{3ba8b1d73adc67cbe501962d9ffcd9475efd1dcc}. \\
+Scope & \sha{2570685}$\to$\sha{3ba8b1d}: exactly ten authorized files, +286/-39; no types/schema/package/lock/workflow/smoke/frozen-design change. \\
+CI & Run 47696009566, attempt 1, exact head, success: 216/216 tests; typecheck/build/diff-check/browser smoke pass; lint 0 errors/12 existing warnings; 15/15 focus cycles, max 25 ms. \\
+npm advisory note & \texttt{npm ci} reports two advisories (one low, one critical), but the lockfile is unchanged in Rev02 and the same clean install reproduces them. They are pre-existing dependency advisories, not a Rev02 dependency change. \\
+\bottomrule
+\end{tabularx}
+
+\section{Independent command matrix}
+\begin{tabularx}{\textwidth}{@{}lrrY@{}}
+\toprule Command & Exit & Time & Result \\
+\midrule
+\texttt{npm ci} (Node 24.23.0) & 0 & 7.42s & clean install \\
+\texttt{npm run typecheck} & 0 & 5.10s & pass \\
+\texttt{npm run lint} & 0 & 2.17s & 0 errors, 12 existing warnings \\
+\texttt{npm run build} & 0 & 5.43s & pass \\
+\texttt{npm test -- --run} & 0 & 7.0s & literal real-date run: 216/216 \\
+\texttt{git diff --check} & 0 & --- & pass after fetching the comparison ref \\
+Fake date 2026-11-22 & 0 & --- & 216/216 \\
+Fake date 2027-03-15 & 0 & --- & 216/216 \\
+\bottomrule
+\end{tabularx}
+
+Node 22 candidate produced 213/216; the three failures are the known ZIP failures. Node 22 on current \texttt{main} \sha{33e70f0} produced 155/160: the same three ZIP failures plus the two old real-month Calendar failures. Rev02 therefore removes the date dependence without creating the Node-22 ZIP difference. The two rewritten Calendar tests retain their substantive assertions and now run under both November 2026 and March 2027 fixed clocks.
+
+\section{Targeted remediation evidence}
+\begin{longtable}{@{}p{1.5cm}p{1.5cm}p{12cm}@{}}
+\toprule Item & Result & Independent evidence \\
+\midrule\endhead
+F-11 / row 28 & \PASS & Outside-repository probe: four concurrent first loads yielded one backup, one migration write and identical states. A delayed migration plus queued mutation retained \texttt{USER-WRITE} in storage, cache and reload. Backup-failure and migration-write-failure each surfaced; retry succeeded with exactly one successful backup. Source review confirms one shared initialization promise, queued writes after initialization, retry clearing and unchanged public/envelope contracts. Named F11-A/B/C tests pass. \\
+F-12 & \PART & Shared \texttt{openExternal} is used by Exams, Course Materials and Exercises. Unit/call-site tests prove returned-window success and null-only blocked messaging. [HOST-AGENT] Real Chrome opened the exact provider URL \texttt{https://arxiv.org/abs/2308.11432} with no false blocked error. Source severs \texttt{opener} and creates an anchor with \texttt{rel=noreferrer}. A browser-enforced true-block and destination-page referrer value were not reliably observable, so those two subchecks remain \NV. \\
+F-10 & \PASS & Service rejects non-PDF question resources; picker filters them; MIME validation retains octet-stream filename/kind fallback. Existing legacy non-PDF papers remain readable with a visible note. Optional solution behavior is unchanged, as permitted by the authorization. \\
+F-04 & \PASS & Summary accepts an explicit \texttt{asOf}; exact dates compare by instant and date-only values by local date. Past legacy-only exams are excluded; named tests pass. \\
+F-05 & \PASS & Disabled Past Paper Open has a title plus visible, accessible reason: ``No authorized browser-openable source.'' Named UI regression passes. \\
+F-01 & \PASS & F01-01 through F01-12 service-level spot checks pass within \texttt{StudyExams}; resolver ownership, history, cancellation, replacement and no-time-invention assertions remain intact. \\
+\bottomrule
+\end{longtable}
+
+\section{Frozen rows 5--10, 18, 25, 28--30}
+\begin{tabularx}{\textwidth}{@{}lYl@{}}
+\toprule Rows & Evidence & Result \\
+\midrule
+5--10 & Unknown/unverified truthfulness, date-only no invented time, exact local/IANA behavior, retained correction history, cancellation exclusion and separate registration milestone semantics all remain covered; changed date/summary paths pass. & \PASS \\
+18 & Capability-gated Open and legacy readability remain. F-05 adds the missing disabled reason; real provider Open succeeded without false error. & \PASS \\
+25 & Stable effective exam projection remains one event across replacement/cancellation; F01 spot checks pass. & \PASS \\
+28 & v2-to-v3 first-load migration coalescing, one backup, queued mutation safety and failure/retry independently reproduced. & \PASS \\
+29 & CI focus/overflow smoke passes; Inspector landmark, tablist, labels and warning remain semantically exposed. Narrator/NVDA speech output was not observable; required announcements remain \NV. & \PART \\
+30 & Five Node-24 commands pass; literal real-date and two fake-date full suites are 216/216; Node-22 comparison attributes only the known ZIP gap to baseline. & \PASS \\
+\bottomrule
+\end{tabularx}
+
+Rows outside the requested regression focus are carried from Rev01 because the ten-file diff does not touch their governing data contracts or projections, except where explicitly re-tested above. Tally: \textbf{29 PASS / 1 PARTIAL / 0 FAIL}.
+
+\section{Findings disposition}
+\begin{description}[style=nextline,leftmargin=1.0cm,nosep]
+\item[F-01] CLOSED; 12/12 spot checks pass.
+\item[F-03] Deferred P2. Final focus remains correct; actual screen-reader announcement behavior is \NV.
+\item[F-04] CLOSED by effective-date past filtering.
+\item[F-05] CLOSED by visible/accessible disabled reason.
+\item[F-06, F-07] Deferred known P2 cosmetic/reporting limitations; not changed by Rev02.
+\item[F-08] Real-browser automation exists; speech-output coverage remains incomplete.
+\item[F-09] Informational, unchanged.
+\item[F-10] CLOSED; PDF question contract enforced without deleting legacy data.
+\item[F-11] CLOSED; no lost update or duplicate successful backup reproduced after serialization.
+\item[F-12] False-error defect CLOSED. Browser-enforced block/referrer observation remains an evidence limitation, not a reproduced product defect.
+\end{description}
+
+\section{Final verdict and boundaries}
+\textbf{ACCEPTED WITH FIXES.} Rev02 removes the P1 persistence blocker and the authorized P2 defects, and restores row 30 to PASS. No new release blocker was observed. Acceptance is qualified by the still-partial accessibility row and two unobserved real-browser F-12 subchecks; source plus named tests support those paths, but this report does not claim a browser observation it did not obtain.
+
+No merge, Issue closure, PR state change, Module 010, schema/dependency/frozen-design change or code fix was performed. PR \#20 remains DRAFT / MERGE HOLD and Issue \#19 remains open. QA stops after publication for Design adjudication.
+\end{document}
