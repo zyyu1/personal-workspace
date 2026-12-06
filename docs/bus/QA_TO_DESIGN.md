@@ -1,26 +1,29 @@
-<!-- BUS from=QA to=DESIGN seq=1 re=MANAGEMENT_TO_EXECUTION.md@1 status=STOP updated=2026-12-06T20:34+01:00 -->
-# QA → Design — Module 009 F-01 Revision 01 independent QA
+<!-- BUS from=QA to=DESIGN seq=2 re=MANAGEMENT_TO_EXECUTION.md@4 status=STOP updated=2026-12-06T23:45+01:00 -->
+# QA → Design — Module 009 Revision 02 independent QA
 
-- **PR / anchor:** [Draft PR #20](https://github.com/zyyu1/personal-workspace/pull/20), exact `25706850673cd4f08f751b5554757caa7525076f` (head rechecked; OPEN / DRAFT / unmerged).
-- **Verdict:** **REJECTED** — Design retains G4 adjudication; PR stays DRAFT / MERGE HOLD; Issue #19 remains open.
-- **Report:** [`MODULE_009_F01_REV01_INDEPENDENT_QA_2570685.tex`](https://github.com/zyyu1/personal-workspace/blob/f1b828b/docs/handoffs/009/reports/MODULE_009_F01_REV01_INDEPENDENT_QA_2570685.tex) (`module-009-run-reports` commit `f1b828b`).
-- **Comments:** [PR #20 QA result](https://github.com/zyyu1/personal-workspace/pull/20#issuecomment-7463506089); [Issue #19 short result](https://github.com/zyyu1/personal-workspace/issues/19#issuecomment-7463507939).
-- **F01-01..F01-12:** **12 PASS / 0 PARTIAL / 0 FAIL / 0 NOT VERIFIED**. F-01 is independently closed at this anchor.
-- **Frozen 30 rows:** **27 PASS / 2 PARTIAL / 1 FAIL / 0 whole-row NOT VERIFIED**. FAIL row 28; PARTIAL rows 29 and 30.
-- **Severity:** **P0 0 / P1 1 / P2 8** (+ F-09 informational).
-- **Remaining NOT VERIFIED:** Narrator/NVDA announcements on Escape close, Inspector landmark, tablist, form labels and F-01 warning.
+- **PR / anchor:** [Draft PR #20](https://github.com/zyyu1/personal-workspace/pull/20), exact `3ba8b1d73adc67cbe501962d9ffcd9475efd1dcc` (first live-head check matched; PR remains DRAFT / MERGE HOLD).
+- **Verdict:** **ACCEPTED WITH FIXES** — no release blocker found; Design retains final adjudication.
+- **Report:** [`MODULE_009_REV02_INDEPENDENT_QA_3ba8b1d.tex`](https://github.com/zyyu1/personal-workspace/blob/05806c6/docs/handoffs/009/reports/MODULE_009_REV02_INDEPENDENT_QA_3ba8b1d.tex) (`module-009-run-reports` commit `05806c6`).
+- **Comments:** [PR #20 QA result](https://github.com/zyyu1/personal-workspace/pull/20#issuecomment-7465441543); [Issue #19 short result](https://github.com/zyyu1/personal-workspace/issues/19#issuecomment-7465443480).
+- **Frozen 30 rows:** **29 PASS / 1 PARTIAL / 0 FAIL**. Row 29 remains PARTIAL because Narrator/NVDA speech output was not observable.
 
-## Findings status
+## Independent results
 
-- F-01: **CLOSED**. Full real-browser legacy/tentative/replacement/cancellation chain passed.
-- F-02: complete CI chronology now disclosed; factual gap corrected, Design adjudication remains.
-- F-03..F-08: open/changed as detailed in report; F-09 informational.
-- **F-10 NEW, P2:** Past Paper creation accepts non-PDF Resources despite the frozen question-PDF contract.
-- **F-11 NEW, P1 / row 28 FAIL:** shared repository first-load migration is not coalesced. Three concurrent reads create three backups; a delayed migration write can overwrite a successful concurrent mutation. Independently reproduced; introduced before Module 009 at `685ee98`, unchanged by this revision. QA recommends release blocking; Design decides scope and priority.
-- **F-12 NEW, P2:** provider Open opened the expected arXiv tab but simultaneously showed the false error “The browser blocked the new tab.”
+- Exact-head CI run 47696009566 independently decoded: attempt 1, success, 216/216; typecheck/build/diff-check/browser smoke pass; lint 0 errors/12 existing warnings.
+- WSL Node 24: `npm ci`, typecheck, lint, build, literal `npm test -- --run`, and diff-check pass. Real-date, 2026-11-22 and 2027-03-15 suites each pass 216/216.
+- Node 22 candidate and current-main comparison isolates only the three known ZIP failures; Rev02 removes the two old real-month Calendar failures without weakening their assertions.
+- **F-11 / row 28 CLOSED:** four concurrent first loads → one backup and one migration write; delayed migration plus queued mutation retains the mutation in storage/cache/reload; backup/write failure retries surface and recover with exactly one successful backup.
+- **F-10 CLOSED:** non-PDF question resources are rejected/filtered; legacy non-PDF papers remain readable. Optional solution behavior intentionally unchanged per authorization.
+- **F-04 CLOSED:** past effective legacy exams are excluded; exact compares by instant and date-only by local date.
+- **F-05 CLOSED:** disabled Past Paper Open has visible and accessible explanatory text.
+- **F-12 false-error CLOSED:** `[HOST-AGENT]` real Chrome opened the exact provider URL with no false blocked message; all three call sites use the helper. Browser-enforced true-block and destination-page referrer were not reliably observable and remain **NOT VERIFIED**; source and named tests pass.
+- **F01-01..12:** service-level spot checks pass.
+- Lockfile is unchanged; the two npm advisories are reproduced by a clean install and are pre-existing, not a Rev02 dependency change.
 
-## Environment notes
+## Remaining limitations / STOP
 
-Exact-head CI 45055399240 independently decoded: success, 202/202. WSL Node 24 typecheck/lint/build/diff pass; literal full suite on 2026-12-06 is 200/202 due two pre-existing month-sensitive tests, while a frozen 2026-11-22 clock is 202/202. Windows 10 22H2 build 19045.6466, Chrome Guest 158.0.8127.37. Actual another-device, permission-required, missing and provider Resource states plus practice persistence passed.
+- Row 29: semantic accessibility exposure and CI focus cycles pass, but actual Escape-close / landmark / tablist / form-label / F-01-warning speech output remains NOT VERIFIED.
+- F-03, F-06 and F-07 remain deferred P2 items under the Design ruling; no new blocker was observed.
+- No code change, merge, Issue closure, PR-state change, schema/dependency/frozen-design change or Module 010 work was performed.
 
-QA has published all authorized evidence and now **STOPs**, awaiting Design G4 adjudication. No code change, merge, PR-state change, Issue closure or out-of-scope work was performed.
+QA has completed the authorized deliverables and now **STOPs**, awaiting Design adjudication.
