@@ -8,14 +8,14 @@
 
 ## 0. 当前快照（每次更新时覆盖）
 
-**截至 2026-12-06 22:55 +01。Module 009 已合并（DEC-5=A，merge `3742327`），Issue #19 关闭。没有在途任务。下一步：I18N-01 冻结设计。Board seq 5 / Management 4 / Execution 1 / QA 2。**
+**截至 2026-12-24 15:00 +01。009 已合并；I18N-01 冻结候选与 OSS 评审已发布，等待用户点选冻结与启动。无在途任务。**
 
 | 模块 | PR / exact SHA | 门禁 | 下一步（需用户点选） |
 | --- | --- | --- | --- |
 | 007 Course Overview | PR #15 合并 `cd2c714` | FINAL ACCEPTED 24/0/0 | — |
 | 008 Learning Progress & Exercises | PR #18 合并 `48558a8` | FINAL ACCEPTED 30/0/0 | — |
 | 009 Exams & Past Papers | PR #20 合并 `3742327`（accepted `3ba8b1d`） | FINAL ACCEPTED（QA Rev02 29/1/0；已知限制 A11Y-SR-1、F-12 残留、F-03/F-06/F-07） | — |
-| I18N-01 中文默认 + 语言切换 | — | [DESIGN_DRAFT](I18N-01/DESIGN_DRAFT.md)；DEC-2=A：现在设计，009 合并后实现；中文+English；只翻译界面文字 | Design 完成 OSS 评审与冻结草案 |
+| I18N-01 中文默认 + 语言切换 | — | [DESIGN_DRAFT](I18N-01/DESIGN_DRAFT.md)；DEC-2=A：现在设计，009 合并后实现；中文+English；只翻译界面文字 | [冻结候选](I18N-01/DESIGN_FREEZE_CANDIDATE.md) + [OSS](I18N-01/OSS_REUSE_REVIEW.md)，待用户 DEC-6/DEC-7 |
 | Dispatch B1/B2A | — | 历史 | — |
 | B2B / B3 / Codex Queue / 010 | — | 暂停 / 未授权 | — |
 
@@ -43,3 +43,4 @@
 - 2026-12-06 21:13：Execution Rev02 回传 `3ba8b1d`；21:17 Design G2 ACCEPTED，Board seq 4 派 QA Rev02。
 - 2026-12-06 22:40：QA Rev02 ACCEPTED WITH FIXES（`05806c6`）；22:45 Design G4 ACCEPTED，已知限制 A11Y-SR-1 / F-12 残留 / F-03/F-06/F-07。
 - 2026-12-06 22:52：用户 DEC-5=A；Design 直接执行 G5 普通合并 `3ba8b1d` → `3742327`，STATUS/INDEX 对账，关闭 Issue #19。
+- 2026-12-24：发布 I18N-01 OSS 评审与冻结候选（推荐：无依赖类型化字典 + Intl）。
