@@ -1,12 +1,12 @@
-# I18N-01 — 中文默认界面与语言切换 · DESIGN FREEZE CANDIDATE
+# I18N-01 — 中文默认界面与语言切换 · DESIGN APPROVED / FROZEN
 
-**Design Window · 2026-12-24** · parent `main@e6d868a`. Supersedes the open items of [DESIGN_DRAFT.md](./DESIGN_DRAFT.md). **Becomes frozen only after the user’s choice in the Design window.** Module 009 is merged (`3742327`), so the implementation precondition is met.
+**Design Window · 2026-12-24** · parent `main@e6d868a`. Supersedes [DESIGN_DRAFT.md](./DESIGN_DRAFT.md). **FROZEN 2026-12-24 by user decisions DEC-6=A (typed dictionary + `Intl`, no dependency) and DEC-7 (freeze and dispatch) in the Design window.** Work order: Issue #21. Module 009 is merged (`3742327`), so the implementation precondition is met.
 
 ## 1. Decisions already made (2026-12-06)
 
 DEC-2=A (design now, implement after 009); locales **zh-CN (default) + en**; translate **UI text only** (demo data, user content, URLs, IANA zone IDs, file names untouched); no schema change, no data migration.
 
-## 2. Architecture (recommended, see [OSS review](./OSS_REUSE_REVIEW.md))
+## 2. Architecture (DEC-6=A, see [OSS review](./OSS_REUSE_REVIEW.md))
 
 - `src/i18n/` (new): `locales/zh-CN.ts`, `locales/en.ts` (same key tree, `as const`), `I18nProvider` (React context), `useI18n()` → `{locale, setLocale, t, formatDate, formatTime, formatDateTime, formatNumber}`, `plural()` via `Intl.PluralRules`.
 - `t(key, params)` is type-checked: unknown keys and missing params fail `typecheck`. Missing translation at runtime falls back to `en` and is counted by a dev/test hook (tests fail on any fallback).
@@ -47,7 +47,7 @@ DEC-2=A (design now, implement after 009); locales **zh-CN (default) + en**; tra
 | 13 | All pre-existing tests pass unchanged in `en` (no relaxed assertions) |
 | 14 | 1440 / 1024 / 390 layouts: Chinese text does not overflow or truncate controls |
 | 15 | Global timer, tasks, inspector Escape/focus behaviour unchanged in both locales |
-| 16 | No new runtime dependency (if option A); bundle size change reported |
+| 16 | No new runtime or dev dependency; bundle size change reported |
 | 17 | Typecheck, lint (0 errors), build, tests, diff-check, browser smoke pass at exact head |
 | 18 | Real Windows Chrome Guest walkthrough of all routes in zh and en `[HOST-AGENT]` |
 | 19 | Screen reader (A11Y-SR-1 carry-over): language announced correctly; key labels read — or recorded NOT VERIFIED |
