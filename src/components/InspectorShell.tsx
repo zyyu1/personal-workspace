@@ -1,3 +1,4 @@
+import { t, td, tm, getLocale } from '../i18n'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { AlertCircle, Inbox, LoaderCircle, X } from 'lucide-react'
 
@@ -24,9 +25,9 @@ export function InspectorShell({title,eyebrow,onClose,children,className='',labe
     window.addEventListener('keydown',key)
     return()=>{window.removeEventListener('keydown',key);returnFocus.current?.focus()}
   },[])
-  const status=state==='loading'?<div className="inspector-shell-state" role="status"><LoaderCircle className="spin"/><strong>Loading details…</strong></div>:state==='error'?<div className="inspector-shell-state" role="alert"><AlertCircle/><strong>{message??'Details are unavailable.'}</strong></div>:state==='empty'?<div className="inspector-shell-state"><Inbox/><strong>{message??'Nothing selected.'}</strong></div>:children
-  return <aside ref={panelRef} className={`inspector-shell ${className} ${full?'inspector-shell-full':''}`} role="complementary" aria-label={label} tabIndex={-1}>
-    <header className="inspector-shell-header"><div>{eyebrow&&<span className="eyebrow">{eyebrow}</span>}<h2 id={titleId}>{title}</h2></div><button className="icon-button" onClick={onClose} aria-label={`Close ${label.toLowerCase()}`}><X/></button></header>
+  const status=state==='loading'?<div className="inspector-shell-state" role="status"><LoaderCircle className="spin"/><strong>{t('Loading details…')}</strong></div>:state==='error'?<div className="inspector-shell-state" role="alert"><AlertCircle/><strong>{message?tm(message):t('Details are unavailable.')}</strong></div>:state==='empty'?<div className="inspector-shell-state"><Inbox/><strong>{message?tm(message):t('Nothing selected.')}</strong></div>:children
+  return <aside ref={panelRef} className={`inspector-shell ${className} ${full?'inspector-shell-full':''}`} role="complementary" aria-label={td(label)} tabIndex={-1}>
+    <header className="inspector-shell-header"><div>{eyebrow&&<span className="eyebrow">{eyebrow}</span>}<h2 id={titleId}>{title}</h2></div><button className="icon-button" onClick={onClose} aria-label={t('Close {label}',{label:getLocale()==='en'?label.toLowerCase():td(label)})}><X/></button></header>
     <div className="inspector-shell-body">{status}</div>
   </aside>
 }
