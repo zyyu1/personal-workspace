@@ -93,3 +93,11 @@
 ## 8. 与旧流程的关系
 
 `docs/handoffs/README.md` 中的三窗口角色说明和各模块授权文件中“由用户启动执行/QA 窗口”的表述继续有效；传输渠道自本文件起改为上面的四个总线文件。已发布的授权文件（包括 `F01_REV01_INDEPENDENT_QA_AUTHORIZATION.md`）不因本文件改变范围，可由符合角色要求的新窗口接手执行。
+
+## 9. 修订 2026-12-24 — Management 窗口并入 Design（用户指示）
+
+用户 2026-12-24 在 Design 窗口指示：**不再使用 Management 窗口，由 Design 窗口兼任**。自本修订起：
+
+- `docs/bus/MANAGEMENT_TO_EXECUTION.md` 的唯一写者改为 **Design**（头部仍写 `from=MANAGEMENT`，以保持 Execution / QA 启动口令不变；提交信息 `bus(design-dispatch): seq <n>`）。Design 在写 Board 的同时直接写派单，不再等待 Management 轮询。
+- Execution / QA 的 inbox、outbox、STOP 规则不变；所有决策仍只在 Design 窗口。
+- `docs/windows/MANAGEMENT_WINDOW_START.md` 停用，仅保留作历史。

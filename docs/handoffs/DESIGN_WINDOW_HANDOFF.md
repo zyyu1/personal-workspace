@@ -45,3 +45,4 @@
 - 2026-12-06 22:52：用户 DEC-5=A；Design 直接执行 G5 普通合并 `3ba8b1d` → `3742327`，STATUS/INDEX 对账，关闭 Issue #19。
 - 2026-12-24：发布 I18N-01 OSS 评审与冻结候选（推荐：无依赖类型化字典 + Intl）。
 - 2026-12-24：DEC-6=A、DEC-7；I18N-01 冻结，Issue #21，Board seq 6 派 Execution（分支 `i18n-01`）。
+- 2026-12-24：用户指示停用 Management 窗口，Design 兼任派单（PWS-GOV-01 §9）。

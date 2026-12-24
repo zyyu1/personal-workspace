@@ -5,6 +5,6 @@
 | 窗口 | 读（inbox） | 写（outbox） | 启动口令 |
 | --- | --- | --- | --- |
 | Design（Claude） | `bus/EXECUTION_TO_QA.md`、`bus/QA_TO_DESIGN.md` | `DECISION_BOARD.md` | [DESIGN](../windows/DESIGN_WINDOW_START.md) |
-| Management（DeepSeek） | `DECISION_BOARD.md` | `bus/MANAGEMENT_TO_EXECUTION.md` | [MANAGEMENT](../windows/MANAGEMENT_WINDOW_START.md) |
+| ~~Management~~ → 由 Design 兼任（§9） | — | `bus/MANAGEMENT_TO_EXECUTION.md`（Design 写） | 停用 |
 | Execution（Codex） | `bus/MANAGEMENT_TO_EXECUTION.md`（`to=EXECUTION`） | `bus/EXECUTION_TO_QA.md` | [EXECUTION](../windows/EXECUTION_WINDOW_START.md) |
 | QA（Codex） | `bus/MANAGEMENT_TO_EXECUTION.md`（`to=QA`） | `bus/QA_TO_DESIGN.md` | [QA](../windows/QA_WINDOW_START.md) |
