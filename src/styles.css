@@ -500,3 +500,9 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .language-switch{flex-direction:column;margin-top:0}
   .language-switch button{padding:4px 0;font-size:.68rem}
 }
+/* The collapsed rail is too narrow for Chinese sub-navigation at full size. */
+@media (min-width:768px) and (max-width:1279px){
+  html[lang="zh-CN"] .research-shortcuts{margin-left:2px;margin-right:2px;padding-left:0;padding-right:0}
+  html[lang="zh-CN"] .research-shortcuts>span{padding:0;text-align:center}
+  html[lang="zh-CN"] .research-shortcuts button{padding-left:0;padding-right:0;font-size:.72rem;line-height:1.35;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+}
