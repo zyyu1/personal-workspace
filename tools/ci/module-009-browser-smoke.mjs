@@ -24,6 +24,8 @@ const helpers=`window.__set=(selector,value)=>{const el=document.querySelector(s
 const inject=()=>js(helpers)
 
 await send('Page.enable');await send('Runtime.enable');await send('Log.enable')
+// I18N-01: these assertions read English text, so pin the UI locale before any navigation.
+await send('Page.addScriptToEvaluateOnNewDocument',{source:"localStorage.setItem('pws.locale','en')"})
 const nextMonth=(()=>{const date=new Date();date.setUTCMonth(date.getUTCMonth()+1,15);return date.toISOString().slice(0,10)})()
 
 // Focus-restore diagnostics (MODULE_009_FOCUS_DIAGNOSTIC_SCRIPT_REMEDIATION_AUTHORIZATION.md):
