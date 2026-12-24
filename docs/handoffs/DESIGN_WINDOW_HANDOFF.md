@@ -8,14 +8,14 @@
 
 ## 0. 当前快照（每次更新时覆盖）
 
-**截至 2026-12-24。I18N-01 设计冻结（DEC-6=A, DEC-7），Issue #21，Board seq 6 派 Execution。**
+**截至 2026-12-24 15:35 +01。用户要求暂停。I18N-01 Execution 已交回（EXECUTION_TO_QA seq 4，PR #22 DRAFT，exact `5439bfe`，CI run 51604926292 success，252/252）；Design G2 尚未裁定。**
 
 | 模块 | PR / exact SHA | 门禁 | 下一步（需用户点选） |
 | --- | --- | --- | --- |
 | 007 Course Overview | PR #15 合并 `cd2c714` | FINAL ACCEPTED 24/0/0 | — |
 | 008 Learning Progress & Exercises | PR #18 合并 `48558a8` | FINAL ACCEPTED 30/0/0 | — |
 | 009 Exams & Past Papers | PR #20 合并 `3742327`（accepted `3ba8b1d`） | FINAL ACCEPTED（QA Rev02 29/1/0；已知限制 A11Y-SR-1、F-12 残留、F-03/F-06/F-07） | — |
-| I18N-01 中文默认 + 语言切换 | — | [DESIGN_DRAFT](I18N-01/DESIGN_DRAFT.md)；DEC-2=A：现在设计，009 合并后实现；中文+English；只翻译界面文字 | [DESIGN_APPROVED](I18N-01/DESIGN_APPROVED.md)；[授权](I18N-01/EXECUTION_AUTHORIZATION.md)；Issue #21；已派 Execution |
+| I18N-01 中文默认 + 语言切换 | — | [DESIGN_DRAFT](I18N-01/DESIGN_DRAFT.md)；DEC-2=A：现在设计，009 合并后实现；中文+English；只翻译界面文字 | [DESIGN_APPROVED](I18N-01/DESIGN_APPROVED.md)；PR #22 `5439bfe`；G2 待裁定（见事件记录 12-24 待办） |
 | Dispatch B1/B2A | — | 历史 | — |
 | B2B / B3 / Codex Queue / 010 | — | 暂停 / 未授权 | — |
 
@@ -46,3 +46,5 @@
 - 2026-12-24：发布 I18N-01 OSS 评审与冻结候选（推荐：无依赖类型化字典 + Intl）。
 - 2026-12-24：DEC-6=A、DEC-7；I18N-01 冻结，Issue #21，Board seq 6 派 Execution（分支 `i18n-01`）。
 - 2026-12-24：用户指示停用 Management 窗口，Design 兼任派单（PWS-GOV-01 §9）。
+- 2026-12-24 15:32：Execution 交回 I18N-01（seq 2、3 曾 STOP：执行环境、exact-head CI；用户在 Execution 聊天中直接授权云端容器执行和新增 `.github/workflows/i18n-01-ci.yml`——超出 §2 禁止项，需 Design 追认或处理）。首屏 JS +49.7 kB gzip（词典打进预加载的 persistence 分包）。用户 15:33 要求暂停。
+- **恢复时 Design 待办：** ① 核验 PR #22 diff 是否在白名单（重点 workflow 文件）、CI run 51604926292、252 测试；② 裁定 workflow 新增与执行环境偏差（用户直接授权，按规则应在 Design 窗口确认）；③ 裁定 +49.7 kB（建议：按语言拆分词典 / 懒加载非当前语言，或接受）；④ 已知限制：计时器标签与后续任务标题以英文持久化；⑤ G2 通过后派 QA（QA_PLAN.md）。
