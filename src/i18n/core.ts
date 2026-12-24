@@ -47,8 +47,10 @@ export function t<K extends MessageKey>(key:K,...args:MessageArgs<K>):string{
  * Display form of a value derived by the UI (enum value, status label). `english` is exactly what
  * English shows today; never pass user content or demo data here.
  */
-export function td(english:string,context?:string):string{
-  if(locale==='en'||english==='')return english
+export function td(english:string,context?:string):string
+export function td(english:string|undefined,context?:string):string|undefined
+export function td(english:string|undefined,context?:string):string|undefined{
+  if(locale==='en'||!english)return english
   const table=tables[locale]
   const text=(context?table[`${english}|${context}`]:undefined)??table[english]
   if(text===undefined){fallbacks.add(english);return english}
