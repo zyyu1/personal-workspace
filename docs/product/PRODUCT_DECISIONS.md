@@ -16,7 +16,8 @@
 | **DEC-11=A** | 2026-12-29 | PM | PWS-GOV-02 批准与切流授权 | 批准 `PWS-GOV-02` 全文；确认旧窗口停止轮询/写入；授权 PM 执行一次性 21 文件切流提交 | 已完成（`main@a2c23927e2f2843a7b39e591a114dd0e5dfb4ecb`），单写者规则生效 |
 | **DEC-12=A** | 2026-12-29 | PM | 切流后立即衔接动作 | 切流验证通过后，PM 随即创建 `docs/product/` 四份初始产品文档、发布 `I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_01.md`，并经 `PM_TO_DESIGN.md (seq=1)` 派发 I18N-01 G2 技术符合性评审 | 已完成（`35b9ff5`、`91e319c`；Design 已返回 `94aa088`） |
 | **DEC-13=A** | 2026-12-29 | PM | I18N-01 G2 门禁与定向返工 | 裁定 `G2 = REWORK REQUIRED`，派 Execution 在 PR #22 原授权范围内定向修复 Design §3 三项问题（空项目按钮误启用、详情切语言残留中文、扫描器补齐深链/弹窗/错误态并更正报告），并明记 `.github/workflows/i18n-01-ci.yml` 的 `name` / `concurrency.group` 标识差异 | 已发布 `EXECUTION_AUTHORIZATION_ADDENDUM_02.md` 并派发 `I18N-01-REWORK-01` |
-| **DEC-14=A** | 2026-12-29 | PM | I18N-01 首屏 JS 体积权衡 | 采纳 Design 建议 B：接受并登记首屏预加载 JS `+49.68 kB gzip` 作为本地优先双语应用的已知权衡项，保留同步即时切换，不纳入本轮返工 | 已登记，后续按真实性能需求再评估 |
+| **DEC-14=A** | 2026-12-29 | PM | I18N-01 首屏 JS 体积权衡 | 采纳 Design 建议 B：接受并登记首屏预加载 JS `+49.68 kB gzip`（返工后按实更新为 `+49.77 kB / 183.43 kB`）作为本地优先双语应用的已知权衡项，保留同步即时切换，不纳入本轮返工 | 已登记，后续按真实性能需求再评估 |
+| **DEC-15=A** | 2026-12-29 | PM | I18N-01 G3 QA 环境阻塞（STOP-03）处置 | 采纳两段式拆解：先经 Design 发布 `QA_PLAN_ADDENDUM_03.md`，用独立云端 Codex Linux Node 24 QA 会话执行阶段 3A（构建/测试/稳定性/gzip/1608 键/28 路由/40+ 文案/矩阵 1–17、20）；第 18 行真实 Windows Chrome Guest 与第 19 行明确标 `NOT VERIFIED` 留待阶段 3B 补验后再进 G4；保持 G3 与合并 HOLD，不自动 `wsl --shutdown` 或改系统 | 已派发 Design `I18N-01-QA-ADDENDUM-03` |
 
 ### 历史关键前置决定（早于 DEC-1 编号体系，继续有效）
 
