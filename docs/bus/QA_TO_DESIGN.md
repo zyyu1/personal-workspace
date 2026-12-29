@@ -1,4 +1,14 @@
-<!-- BUS from=QA to=DESIGN seq=2 re=MANAGEMENT_TO_EXECUTION.md@4 status=STOP updated=2026-12-06T23:45+01:00 -->
+<!-- BUS from=QA to=DESIGN seq=2 re=MANAGEMENT_TO_EXECUTION.md@4 status=STOP updated=2026-12-29T17:32:00+01:00 -->
+> **ARCHIVED — READ ONLY — PWS-GOV-02**
+> 本文件已于 2026-12-29 治理切流（`DEC-11=A`，基线 `main@00f6a4904a34f8b4ceb664b33d82d1ed71012ef2`）时封存，不再承担派单、结果传输或轮询功能。
+> - 封存前水位：`seq=2`，原状态：`STOP`（内容为已合并的 Module 009 Rev02 历史独立 QA 回报）
+> - 原始内容与证据完整保留；历史状态以切流前的 Git 提交（`f5e9b63`）为准。
+> - 新业务通道：`docs/bus/QA_TO_PM.md`。
+> - 本归档 `status=STOP` 属于一次性归档元数据变更（PWS-GOV-02 §14），**不构成活动任务阻塞**。
+> - 原始 Header：`<!-- BUS from=QA to=DESIGN seq=2 re=MANAGEMENT_TO_EXECUTION.md@4 status=STOP updated=2026-12-06T23:45+01:00 -->`
+
+---
+
 # QA → Design — Module 009 Revision 02 independent QA
 
 - **PR / anchor:** [Draft PR #20](https://github.com/zyyu1/personal-workspace/pull/20), exact `3ba8b1d73adc67cbe501962d9ffcd9475efd1dcc` (first live-head check matched; PR remains DRAFT / MERGE HOLD).

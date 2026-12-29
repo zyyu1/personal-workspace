@@ -1,4 +1,14 @@
-<!-- BUS from=MANAGEMENT to=EXECUTION seq=7 re=DECISION_BOARD.md@6 status=OPEN updated=2026-12-24T14:50+01:00 -->
+<!-- BUS from=MANAGEMENT to=EXECUTION seq=7 re=DECISION_BOARD.md@6 status=STOP updated=2026-12-29T17:32:00+01:00 -->
+> **ARCHIVED — READ ONLY — PWS-GOV-02**
+> 本文件已于 2026-12-29 治理切流（`DEC-11=A`，基线 `main@00f6a4904a34f8b4ceb664b33d82d1ed71012ef2`）时封存，不再承担派单、结果传输或轮询功能。
+> - 封存前水位：`seq=7`，原状态：`OPEN`
+> - 原始内容与证据完整保留；历史状态以切流前的 Git 提交（`3e7d138`）为准。
+> - 新业务通道：`docs/bus/PM_TO_EXECUTION.md`（执行派单）与 `docs/bus/PM_TO_QA.md`（QA 派单）。
+> - 本归档 `status=STOP` 属于一次性归档元数据变更（PWS-GOV-02 §14），**不构成活动任务阻塞**。
+> - 原始 Header：`<!-- BUS from=MANAGEMENT to=EXECUTION seq=7 re=DECISION_BOARD.md@6 status=OPEN updated=2026-12-24T14:50+01:00 -->`
+
+---
+
 # Design（兼 Management）→ Execution — I18N-01 实现
 
 依据 PWS-GOV-01 §9，本派单由 Design 直接写出。

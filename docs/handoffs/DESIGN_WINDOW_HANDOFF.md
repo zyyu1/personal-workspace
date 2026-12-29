@@ -1,39 +1,88 @@
-# Design Window — Canonical Handoff / 设计窗口交接主文件
+# Design Window — Canonical Technical Handoff / 设计与架构交接主文件
 
-**唯一 Design 跨窗口接力入口。** Repository `zyyu1/personal-workspace`。建立于 2026-12-06（Europe/Berlin），观察到的父提交 `main@28f25caef7602856c332956588780c0028d52e96`。新 Design 窗口必须先 fetch 最新 `main`、核对在途 PR exact HEAD 和原始评论，再把本文件中的时间敏感内容当作当前事实。
+> **唯一 Design 跨窗口技术接力入口。** Repository：`zyyu1/personal-workspace`。唯一写者：**Design**（2026-12-29 治理切流提交中依 `DEC-11=A` 由 PM 按 Design 批准的拆分方案一次性更新；提交后恢复 Design 单写）。
+> 项目进度、门禁调度、用户决策与任务派发已移交 [`PM_WINDOW_HANDOFF.md`](./PM_WINDOW_HANDOFF.md) 与 [`docs/DECISION_BOARD.md`](../DECISION_BOARD.md)。新 Design 会话必须先 fetch 最新 `main`、核对最新代码与相关 PR exact HEAD，再将本文件中的时间敏感信息视为当前事实。
 
-## 现行工作闭环（2026-12-06，用户指示）
+## 0. Architecture Baseline
 
-见 [PWS-GOV-01](../governance/PWS_FILE_BUS_WORKFLOW.md)：用户在 Design 窗口点选 → Design 写 `DECISION_BOARD.md` → Management（DeepSeek）派单给 Execution（Codex）或 QA（Codex）→ 结果经 `EXECUTION_TO_QA.md` / `QA_TO_DESIGN.md` 回到 Design → Design 核验、裁定、给出下一轮选项。
+- **治理版本：** [`PWS-GOV-02`](../governance/PWS_FILE_BUS_WORKFLOW.md)（四窗口星型架构，Design 专注架构与技术设计）
+- **切流基准：** `main@00f6a4904a34f8b4ceb664b33d82d1ed71012ef2`
+- **技术栈基线：** React + React Router + TypeScript + Vite SPA + TanStack Table + `@zip.js/zip.js` + `lucide-react`；本地优先（IndexedDB + `localStorage` UI 偏好），无后端渲染；测试使用 Vitest + Testing Library + jsdom；Node v24（与 CI 一致）。
 
-## 0. 当前快照（每次更新时覆盖）
+## 1. Governance and Technical Responsibilities
 
-**截至 2026-12-24 15:35 +01。用户要求暂停。I18N-01 Execution 已交回（EXECUTION_TO_QA seq 4，PR #22 DRAFT，exact `5439bfe`，CI run 51604926292 success，252/252）；Design G2 尚未裁定。**
+- **唯一总线路由：** inbox = [`docs/bus/PM_TO_DESIGN.md`](../bus/PM_TO_DESIGN.md)；outbox = [`docs/bus/DESIGN_TO_PM.md`](../bus/DESIGN_TO_PM.md)。
+- **核心职责：** 系统整体架构、模块边界与接口契约、数据模型与版本迁移、OSS 复用评审、冻结设计（`DESIGN_APPROVED.md`）、技术白名单建议、技术 QA 计划（`QA_PLAN*.md`）、G2 架构符合性评审（`*TECHNICAL_REVIEW*.md`）、G4 技术风险意见及技术债维护。
+- **边界与回流：** 不直接向 Execution/QA 派单，不写 Board/产品文档/PM 授权文件，不向用户直接发起项目决策；遇阻塞写 `status=STOP` 回流 PM。
 
-| 模块 | PR / exact SHA | 门禁 | 下一步（需用户点选） |
-| --- | --- | --- | --- |
-| 007 Course Overview | PR #15 合并 `cd2c714` | FINAL ACCEPTED 24/0/0 | — |
-| 008 Learning Progress & Exercises | PR #18 合并 `48558a8` | FINAL ACCEPTED 30/0/0 | — |
-| 009 Exams & Past Papers | PR #20 合并 `3742327`（accepted `3ba8b1d`） | FINAL ACCEPTED（QA Rev02 29/1/0；已知限制 A11Y-SR-1、F-12 残留、F-03/F-06/F-07） | — |
-| I18N-01 中文默认 + 语言切换 | — | [DESIGN_DRAFT](I18N-01/DESIGN_DRAFT.md)；DEC-2=A：现在设计，009 合并后实现；中文+English；只翻译界面文字 | [DESIGN_APPROVED](I18N-01/DESIGN_APPROVED.md)；PR #22 `5439bfe`；G2 待裁定（见事件记录 12-24 待办） |
-| Dispatch B1/B2A | — | 历史 | — |
-| B2B / B3 / Codex Queue / 010 | — | 暂停 / 未授权 | — |
+## 2. System Architecture and Module Boundaries
 
-**009 未决事项：** F-02 CI 披露裁定；“撤回之前的确认”能力（开发者 Rev01 §7.1，需单独设计）；F-03 瞬时 body 焦点 / 屏幕阅读器；F-04 已过期 legacy 考试仍列为 upcoming；F-05 “Available” 但 Open 禁用无说明；F-06 时区外观问题；F-07 smoke `checks` 计数含义；第 18/29/30 行 Windows、权限、真实浏览器证据；新线索：v2→v3 迁移同毫秒三重备份（共享 `repository.ts` `load()` 无并发合并，待 QA 核实）。
+- **Global Shell & Services：** `src/components/AppShell.tsx`、`GlobalTasksPage.tsx`、`GlobalCalendarPage.tsx`、`InspectorShell.tsx`、`TaskInspector.tsx`；共享服务位于 `src/services/`（全局任务、日历、资源、计时器、外部链接安全校验、恢复服务）。
+- **Research Workspace：** `src/features/research/`（Overview、Literature、Experiments、Planning、Resources、Submissions）。
+- **Study Workspace：** `src/features/study/`（007 Course Overview & Materials 导入 → 008 Learning Progress & Exercises → 009 Exams & Past Papers；Module 010 预留给 Labs/Testat，尚未授权）。
+- **I18N 层（PR #22 候选中）：** `src/i18n/`（无新依赖的类型化字典 + `Intl`；仅翻译界面文本，不触碰领域数据与持久化 schema）。
+- **Dispatch 工具链：** `tools/dispatch-inbox/`（B0/B1/B2A 已验收，默认禁用；B2B 暂停；B3 未授权）。
 
-**记录约束：** PR 打开期间不在 `main` 上改模块 `STATUS.md`（分支也在改，会导致 PR 冲突）；实时状态记在 Board 和本文件，合并时统一对账 STATUS / INDEX。
+## 3. Data Model and Persistence Contracts
 
-**环境：** Windows 主机（DESKTOP-M70S9LP）+ WSL Ubuntu；nvm Node v24.23.0（默认，CI 一致）与 v22.23.5；QA 只读 clone `~/pw-qa`（`2570685`）。2026-12-06 WSL 在同时运行 Claude Code CLI、vite preview、Chrome DevTools 时内存耗尽、窗口被关闭 ⇒ Management 一次只派一个重负载任务；建议在 `%UserProfile%\.wslconfig` 设定 `memory=` 与 `swap=`。
+- 持久化核心位于 `src/data/persistence/`（`contracts.ts`、`adapters.ts`、`repository.ts`），本地优先 IndexedDB。
+- 009 Rev02 确立并由独立 QA 验证的并发契约：四并发首次加载仅生成一次备份与一次迁移写入；迁移期间排队写入在存储/缓存/刷新后保持不丢失；备份或写入失败后可显式暴露并恢复为单次成功备份（F-11 关闭）。
+- I18N-01 语言偏好存于 `localStorage` 键 `pws.locale`（UI 偏好，非领域数据；读写需 `try/catch`；缺失或非法值回退 `zh-CN`），严禁修改 IndexedDB schema 或执行数据迁移。
 
-**Design 写入通道：** 用户 2026-12-06 授予 Design 会话 git 推送权限；Design 直接提交到 `main`（作者 `yu ziyi`，普通提交，不 force）。
+## 4. Schema Versions and Migration Contracts
 
-**决策与阻塞规则（用户 2026-12-06）：** 所有决策只在 Design 窗口完成；任何窗口遇到阻塞都写 `status=STOP` 报告并等待 Design 裁决。
+- 当前 `main` 领域存储已完成 `v1/v2 → v3` 迁移（Module 009 合并引入）。
+- I18N-01 禁止任何 schema 版本变更、迁移逻辑变更或演示/种子数据翻译。
 
-## 1. 首次阅读顺序
+## 5. Shared Services and Interface Contracts
 
-本文件 → [PWS-GOV-01](../governance/PWS_FILE_BUS_WORKFLOW.md) → [`DECISION_BOARD.md`](../DECISION_BOARD.md) → 四个总线文件 → [`handoffs/INDEX.md`](INDEX.md)（INDEX 中 009 一行已过时，以本文件为准）→ 当前模块的 `DESIGN_APPROVED.md`、授权文件、QA 报告（`module-NNN-run-reports` 分支）。
+- **时间与时区计算：** `src/features/study/services/examDates.ts` 与 `src/features/research/submissions/services/deadlineTime.ts` 内部使用 `Intl` 进行时区/DST 计算；展示格式化跟随当前 UI locale，但内部计算逻辑必须保持字节级语义不变。考试时间精度契约（`date-only` 不伪造时间、`exact` 显示本地时间 + IANA 时区、`unknown` 不展示时间）不可破坏。
+- **外部链接安全：** 统一通过 `src/utils/openExternal.ts` 与 `src/services/safeExternalUrl.ts` 处理，防止误报拦截。
+- **服务错误码：** 面向 UI 的文案迁移至字典键时，服务抛出的稳定错误码保持不变。
 
-## 2. 事件记录（只追加）
+## 6. Frozen Module Design Index
+
+| 模块 | 冻结设计 | OSS 评审 | QA 计划 | 架构状态 |
+| --- | --- | --- | --- | --- |
+| 007 Course Overview | [`007/DESIGN_APPROVED.md`](./007/DESIGN_APPROVED.md) | [`007/OSS_REUSE_REVIEW.md`](./007/OSS_REUSE_REVIEW.md) | [`007/MODULE_007_QA_HANDOFF.md`](./007/MODULE_007_QA_HANDOFF.md) | 已合并验收（`1c35753` → `cd2c714`） |
+| 008 Learning Progress & Exercises | [`008/DESIGN_APPROVED.md`](./008/DESIGN_APPROVED.md) | [`008/OSS_REUSE_REVIEW.md`](./008/OSS_REUSE_REVIEW.md) | [`008/QA_HANDOFF.md`](./008/QA_HANDOFF.md) | 已合并验收（`d366710` → `48558a8`） |
+| 009 Exams & Past Papers | [`009/DESIGN_APPROVED.md`](./009/DESIGN_APPROVED.md) | [`009/OSS_REUSE_REVIEW.md`](./009/OSS_REUSE_REVIEW.md) | [`009/REV02_INDEPENDENT_QA_PLAN.md`](./009/REV02_INDEPENDENT_QA_PLAN.md) | 已合并验收（`3ba8b1d` → `3742327`） |
+| I18N-01 中文默认 + 切换 | [`I18N-01/DESIGN_APPROVED.md`](./I18N-01/DESIGN_APPROVED.md) | [`I18N-01/OSS_REUSE_REVIEW.md`](./I18N-01/OSS_REUSE_REVIEW.md) | [`I18N-01/QA_PLAN.md`](./I18N-01/QA_PLAN.md) | 冻结；PR #22 `5439bfe` 待 G2 评审 |
+
+## 7. Architecture Decision History
+
+- **007–009 架构演进：** 保持零重型状态管理框架；007 引入本地文件夹/ZIP 索引导入与安全校验；008 扩展 Units/Sets/Items/Attempts；009 采用原生 `Intl` 替代 Temporal polyfill（零新依赖），实现并发安全的 `v2 → v3` 迁移与日历证据保护（F-01）。
+- **I18N-01 选型（DEC-6=A）：** 经 [`I18N-01/OSS_REUSE_REVIEW.md`](./I18N-01/OSS_REUSE_REVIEW.md) 评估 `i18next`、`@lingui/react`、`react-intl` 后，采用无依赖类型化字典 + `Intl`，兼顾 TypeScript 编译期键/参数检查与零新增依赖。
+
+## 8. Technical Debt and Known Limitations
+
+- **009 遗留技术项（Rev02 QA `05806c6` 与 G4 裁定最终确认，F-01/F-02/F-04/F-05/F-10/F-11/F-12误报 均已关闭，不恢复为活动缺陷）：**
+  - `A11Y-SR-1`：屏幕阅读器（Narrator/NVDA）实际语音播报未观察（原第 29 行 PARTIAL），计划随 I18N-01 第 19 行一并复核。
+  - `F-12` 残余：浏览器真实弹窗拦截与目标页 referrer 未稳定观察（源码与单测已通过）。
+  - 延期 P2：`F-03`（瞬时 body 焦点）、`F-06`（时区外观）、`F-07`（smoke `checks` 计数含义）。
+  - 未来设计项：“撤回之前的确认”能力（需独立设计，不在 009 范围内）。
+  - 基线环境限制：Node 22 下既有 3 个 ZIP 测试失败（与 009/I18N 无关）；eslint 既有 12 条 Research warnings；Windows/WSL 内存受限（需单重负载运行）。
+- **I18N-01 已披露技术限制（PR #22 `5439bfe`，待 G2 审查与 G3 独立核验）：**
+  - 应用拼装并持久化的计时器标签与后续任务标题（如 `Reading · <title>`）仍以英文持久化为领域数据。
+  - 演示/种子数据保持英文；扫描器屏蔽演示字面量，拼写重合词存在漏检可能。
+  - 390px 时间线页横向滚动（zh 57px / en 73px）；en 下 1024px 收窄侧栏 `Venue Explorer` 溢出（既有布局问题）。
+
+## 9. Pending Technical Review Topics
+
+- **I18N-01 G2 架构符合性评审（待 PM 通过 `PM_TO_DESIGN.md` 正式派单）：**
+  1. 核验 PR #22（`5439bfe`）diff、CI run `51604926292` 与白名单一致性（对照 `DEC-9=A` 追认的指定只读 `.github/workflows/i18n-01-ci.yml` 与云端执行例外）。
+  2. 评估首屏预加载 JS 增加约 **+49.7 kB gzip**（133.66 → 183.34 kB，双语词典打入预加载 `persistence` 分包）的技术影响，提出“按语言动态拆分/懒加载”或“接受并登记限制”的专业建议（不提前下结论）。
+  3. 出具 `docs/handoffs/I18N-01/QA_PLAN_ADDENDUM_01.md`（明确 QA 如何按 `DEC-9=A` 核验指定例外，同时保留其余全部禁止项与 20 行冻结矩阵）。
+
+## 10. Design and QA Plan Authoring Rules
+
+- `DESIGN_APPROVED.md` 冻结后不原地修改；任何设计变更另发版本化附录或新修订文档。
+- `QA_PLAN.md` 与 `QA_PLAN_ADDENDUM_*.md` 由 Design 唯一维护，定义验证方法、冻结矩阵与技术例外核验口径；正式释放 QA 的时间、执行者与 exact SHA 由 PM 授权决定。
+- 技术评审结论写入 `docs/handoffs/<MOD>/*TECHNICAL_REVIEW*.md` 并经 `docs/bus/DESIGN_TO_PM.md` 交回 PM。
+
+## 11. Historical Technical Events
+
+> **历史截止点说明（2026-12-29）：** 以下原样保留 `PWS-GOV-01` 时期 `DESIGN_WINDOW_HANDOFF.md` 的只追加事件记录；自 2026-12-29 起，项目管理事件记录在 [`PM_WINDOW_HANDOFF.md`](./PM_WINDOW_HANDOFF.md)，本节仅追加架构、设计与技术评审事件。
 
 - 2026-12-06：Design 获得推送权限并通过 API 核验 CI run 45055399240（exact `2570685`，SUCCESS，202/202）。
 - 2026-12-06：采用 PWS-GOV-01 四窗口文件总线；发布 QA Rev01 授权 `28f25ca`；QA 会话 Stage 1 中断（WSL OOM），无报告；用户要求暂停。
@@ -47,4 +96,8 @@
 - 2026-12-24：DEC-6=A、DEC-7；I18N-01 冻结，Issue #21，Board seq 6 派 Execution（分支 `i18n-01`）。
 - 2026-12-24：用户指示停用 Management 窗口，Design 兼任派单（PWS-GOV-01 §9）。
 - 2026-12-24 15:32：Execution 交回 I18N-01（seq 2、3 曾 STOP：执行环境、exact-head CI；用户在 Execution 聊天中直接授权云端容器执行和新增 `.github/workflows/i18n-01-ci.yml`——超出 §2 禁止项，需 Design 追认或处理）。首屏 JS +49.7 kB gzip（词典打进预加载的 persistence 分包）。用户 15:33 要求暂停。
-- **恢复时 Design 待办：** ① 核验 PR #22 diff 是否在白名单（重点 workflow 文件）、CI run 51604926292、252 测试；② 裁定 workflow 新增与执行环境偏差（用户直接授权，按规则应在 Design 窗口确认）；③ 裁定 +49.7 kB（建议：按语言拆分词典 / 懒加载非当前语言，或接受）；④ 已知限制：计时器标签与后续任务标题以英文持久化；⑤ G2 通过后派 QA（QA_PLAN.md）。
+- 2026-12-29（历史截止点 / PWS-GOV-02 切换）：Design 交付 `GOV-02-DESIGN-01`（PWS-GOV-02 规范草案、迁移与在途保护评审、Handoff 拆分设计、四窗口启动口令校对），用户经 PM 窗口批准 `DEC-11=A` 切流；项目管理与派单职责移交 PM，本文件聚焦技术与架构记忆。
+
+## 12. Reading Order and Authoritative Sources
+
+本文件 → [`PWS-GOV-02`](../governance/PWS_FILE_BUS_WORKFLOW.md) → [`PM_TO_DESIGN.md`](../bus/PM_TO_DESIGN.md) / [`DESIGN_TO_PM.md`](../bus/DESIGN_TO_PM.md) → [`PM_WINDOW_HANDOFF.md`](./PM_WINDOW_HANDOFF.md)（只读）→ [`DECISION_BOARD.md`](../DECISION_BOARD.md)（只读）→ [`INDEX.md`](./INDEX.md) → 当前模块的冻结设计、OSS 评审与 QA 计划。

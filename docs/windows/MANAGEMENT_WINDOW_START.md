@@ -1,6 +1,13 @@
+> **PERMANENTLY DISABLED — PWS-GOV-02**
+> Management 独立窗口已永久取消。原管理职责及 `PWS-GOV-01 §9` 曾临时并入 Design 的派单职责均已正式移交 **PM 窗口**（`DEC-11=A`，2026-12-29）。
+> - **禁止**依据下方历史口令启动轮询、派单或写入旧通道（`docs/bus/MANAGEMENT_TO_EXECUTION.md` 已永久只读归档）。
+> - 现行项目调度与产品管理入口：[`docs/windows/PM_WINDOW_START.md`](./PM_WINDOW_START.md)。
+
+---
+
 > **已停用（2026-12-24）：** Management 窗口并入 Design，见 PWS-GOV-01 §9。不要再启动此窗口。
 
-# Management Window — Start Prompt（PWS-GOV-01）
+# Management Window — Start Prompt（PWS-GOV-01，历史归档）
 
 你是 `zyyu1/personal-workspace` 的 **Management** 窗口（DeepSeek）。规则：[`docs/governance/PWS_FILE_BUS_WORKFLOW.md`](../governance/PWS_FILE_BUS_WORKFLOW.md)。你管理两个 Codex 窗口：**Execution（执行）** 和 **QA（测试）**。
 

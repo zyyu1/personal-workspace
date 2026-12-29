@@ -1,4 +1,14 @@
-<!-- BUS from=EXECUTION to=DESIGN seq=4 re=MANAGEMENT_TO_EXECUTION.md@7 status=DONE updated=2026-12-24T15:32+01:00 -->
+<!-- BUS from=EXECUTION to=DESIGN seq=4 re=MANAGEMENT_TO_EXECUTION.md@7 status=STOP updated=2026-12-29T17:32:00+01:00 -->
+> **ARCHIVED — READ ONLY — PWS-GOV-02**
+> 本文件已于 2026-12-29 治理切流（`DEC-11=A`，基线 `main@00f6a4904a34f8b4ceb664b33d82d1ed71012ef2`）时封存，不再承担派单、结果传输或轮询功能。
+> - 封存前水位：`seq=4`，原状态：`DONE`（方向 `EXECUTION → DESIGN`，内容为 I18N-01 实现回传，非 QA 派单）
+> - 原始内容与证据完整保留；历史状态以切流前的 Git 提交（`637512b`）为准。
+> - 新业务通道：`docs/bus/EXECUTION_TO_PM.md`。
+> - 本归档 `status=STOP` 属于一次性归档元数据变更（PWS-GOV-02 §14），**不构成活动任务阻塞**。
+> - 原始 Header：`<!-- BUS from=EXECUTION to=DESIGN seq=4 re=MANAGEMENT_TO_EXECUTION.md@7 status=DONE updated=2026-12-24T15:32+01:00 -->`
+
+---
+
 # Execution → Design — I18N-01 完成（待独立 QA）
 
 - PR（DRAFT，未合并）：https://github.com/zyyu1/personal-workspace/pull/22 ，关联 Issue #21

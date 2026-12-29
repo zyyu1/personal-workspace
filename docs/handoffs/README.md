@@ -1,69 +1,41 @@
 # Personal Workspace — GitHub Shared Handoffs
 
-This directory is the durable handoff channel shared by the Design, Development, and QA windows. GitHub stores the approved instructions, implementation evidence, and independent QA result; it does not itself enforce role permissions.
+This directory is the durable handoff channel shared by the **PM**, **Design**, **Execution**, and **QA** windows under [`PWS-GOV-02`](../governance/PWS_FILE_BUS_WORKFLOW.md). GitHub stores formal designs, authorizations, implementation evidence, and independent QA results; it does not itself enforce window-level permissions.
 
-## Roles
+## Current Roles（PWS-GOV-02，2026-12-29 起生效）
 
-### Design Window
+### PM Window（Product Manager / Project Manager）
 
-- Confirms product requirements and architecture decisions.
-- Publishes the frozen `DESIGN_APPROVED.md` and the authoritative `EXECUTION_INSTRUCTION.md`.
-- Evaluates independent QA results and authorizes the next stage.
+- Sole daily communication and user decision entry point; records `DEC-n` on `docs/DECISION_BOARD.md` and maintains `docs/product/**`.
+- Owns `PM_WINDOW_HANDOFF.md`, `INDEX.md`, `README.md`, `EXECUTION_AUTHORIZATION*.md`, `*QA_AUTHORIZATION*.md`, `*G4_RULING*.md`, and `STATUS.md`.
+- Dispatches all formal tasks via `docs/bus/PM_TO_DESIGN.md`, `PM_TO_EXECUTION.md`, and `PM_TO_QA.md`; coordinates G1–G5 gates and STOP escalations.
 
-### Development Window
+### Design Window（Architecture / Technical Design）
 
-- Reads the approved handoff before implementation.
-- Implements only the approved scope and does not silently edit an approved design.
-- Reports the implementation commit, changed files, diff summary, test results, known limitations, and QA handoff.
+- Owns system architecture, module contracts, data models/migrations, `OSS_REUSE_REVIEW.md`, `DESIGN_DRAFT.md`, `DESIGN_APPROVED.md`, `QA_PLAN*.md`, `*TECHNICAL_REVIEW*.md`, and `DESIGN_WINDOW_HANDOFF.md`.
+- Provides technical recommendations, whitelist/constraint definitions, G2 architecture compliance reviews, and G4 technical risk opinions back to PM via `docs/bus/DESIGN_TO_PM.md`.
 
-### QA Window
+### Execution Window（Implementation）
 
-- Reviews and tests the actual implementation independently under the Review Only rule.
-- Does not directly change business code during review.
-- Returns `PASS`, `PARTIAL`, or `FAIL` plus the final acceptance decision.
-- May publish results in the matching pull request, issue, or module handoff directory.
+- Executes only authorized PM tasks from `docs/bus/PM_TO_EXECUTION.md` within the approved branch and file allow-list.
+- Publishes Developer Evidence (PR comment + `*-run-reports` branch) and reports exact SHA, diff scope, CI run, and limitations via `docs/bus/EXECUTION_TO_PM.md`.
+- Performs ordinary G5 merge only upon explicit user-approved PM G5 dispatch.
 
-If QA does not pass, the Design Window defines the repair scope before work returns to the Development Window.
+### QA Window（Independent Review Only）
 
-## Handoff Rules
+- Runs in a separate session and separate read-only workspace on the exact candidate SHA dispatched via `docs/bus/PM_TO_QA.md`.
+- Verifies against Design's frozen `QA_PLAN*.md` and acceptance matrix without editing candidate code, and reports independent evidence and verdict via `docs/bus/QA_TO_PM.md`.
 
-1. Each module uses a zero-padded directory such as `007/`, `008/`, or `009/`.
-2. `DESIGN_APPROVED.md` is copied verbatim from the frozen approved design. History notes remain unchanged.
-3. `EXECUTION_INSTRUCTION.md` contains the complete authoritative implementation instruction.
-4. `STATUS.md` is the current operational state and must never claim implementation or QA completion early.
-5. Development completion adds a separate QA handoff containing the implementation SHA, changed files, approved-design coverage, acceptance checks, verification results, import-safety results, limitations, and review risks.
-6. QA results should be attached to the corresponding pull request or issue when possible.
+## Handoff & Git Rules
 
-## File Naming
+1. Each module uses a directory such as `007/`, `008/`, `009/`, or `I18N-01/`.
+2. Frozen documents (`DESIGN_APPROVED.md`, historical `EXECUTION_AUTHORIZATION.md`, `QA_PLAN.md`, completed `STATUS.md`) are never retroactively rewritten; approved changes use versioned addenda (`*_ADDENDUM_01.md`) or new revisions.
+3. All formal reports append new files on `*-run-reports` branches without overwriting prior evidence.
+4. Never force-push, `reset --hard`, or rebase shared history; commit author is `yu ziyi`; branch names never use a `claude` prefix.
+5. While a feature PR is open, do not edit a module `STATUS.md` on `main` if it would conflict with the candidate branch; track live state in `docs/DECISION_BOARD.md` and `PM_WINDOW_HANDOFF.md`, and reconcile `STATUS.md` / `INDEX.md` safely.
 
-- Frozen design: `DESIGN_APPROVED.md`
-- Implementation authorization: `EXECUTION_INSTRUCTION.md`
-- Current module state: `STATUS.md`
-- Development-to-QA report: `QA_HANDOFF.md`
-- Independent QA report: `QA_REPORT.md`
+## Historical Notes（保留）
 
-Do not overwrite historical handoffs. Add a clearly versioned amendment or a new module/revision directory when a frozen decision changes.
-
-## Git Workflow
-
-- `main` contains accepted source baselines and formal handoff documents.
-- Module 007 development uses `codex/module-007`.
-- Later modules use their own `codex/module-NNN` branches.
-- Development is reviewed through a pull request before acceptance into `main`.
-- Never force-push shared history or bypass branch protection.
-- Handoff-only changes may be committed directly to `main` only while it is unprotected and the change is limited to formal documentation or repository safety configuration.
-
-Git folders do not provide access control. Branch protection, required pull-request reviews, and `CODEOWNERS` should be configured if enforcement is required.
-
-## QA Flow
-
-1. Design publishes the approved design and execution instruction.
-2. Development implements on the module branch and publishes a QA handoff.
-3. QA independently checks code, tests, build output, acceptance criteria, and disclosed risks.
-4. Design evaluates QA's decision and either accepts, defines remediation, or authorizes the next module.
-
-Only independent QA and the Design Window may advance the module beyond implementation review.
-
-## 2026-12-06 — Transport update (PWS-GOV-01)
-
-Roles above stay valid. From 2026-12-06 the windows communicate through the four single-writer bus files described in [`docs/governance/PWS_FILE_BUS_WORKFLOW.md`](../governance/PWS_FILE_BUS_WORKFLOW.md): Design (Claude) → Management (DeepSeek) → Execution / QA (two separate Codex sessions) → Design. The Design entry point is [`DESIGN_WINDOW_HANDOFF.md`](./DESIGN_WINDOW_HANDOFF.md).
+- **2026-11：** 初始三窗口流程（Design / Development / QA）与模块 007–008 交接规范（旧文件命名如 `EXECUTION_INSTRUCTION.md`、`QA_HANDOFF.md` 保留历史兼容）。
+- **2026-12-06（PWS-GOV-01）：** 引入四窗口文件总线（Design → Management → Execution / QA → Design）；2026-12-24 §9 临时将 Management 并入 Design。
+- **2026-12-29（PWS-GOV-02）：** 正式启用 PM 中心六通道星型总线（见 [`docs/bus/README.md`](../bus/README.md)），项目交接入口为 [`PM_WINDOW_HANDOFF.md`](./PM_WINDOW_HANDOFF.md)，技术交接入口为 [`DESIGN_WINDOW_HANDOFF.md`](./DESIGN_WINDOW_HANDOFF.md)。旧文件中角色与传输表述按 `PWS-GOV-02 §13` 兼容解释。
