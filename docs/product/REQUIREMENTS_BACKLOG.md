@@ -16,8 +16,8 @@
   - 侧栏底部提供可键盘操作、切换后保留焦点的 `中文 / English` 控件，无刷新即时生效并持久化至 `localStorage`（`pws.locale`）。
   - 覆盖全部界面文字、可访问性标签与日期/时间本地化展示；不修改时区/DST 内部计算与考试精度真实性规则。
   - **明确排除：** 不翻译用户录入内容、演示/种子数据、URL、IANA 时区 ID、文件名；不新增依赖；不做 IndexedDB schema 变更或迁移。
-- **权威文档：** [`docs/handoffs/I18N-01/DESIGN_APPROVED.md`](../handoffs/I18N-01/DESIGN_APPROVED.md)、[`EXECUTION_AUTHORIZATION.md`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION.md)、[`EXECUTION_AUTHORIZATION_ADDENDUM_01.md`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_01.md)、[`EXECUTION_AUTHORIZATION_ADDENDUM_02.md`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_02.md)、[`I18N-01_G2_TECHNICAL_REVIEW.md`](../handoffs/I18N-01/I18N-01_G2_TECHNICAL_REVIEW.md)、[`QA_PLAN.md`](../handoffs/I18N-01/QA_PLAN.md)、[`QA_PLAN_ADDENDUM_01.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_01.md)
-- **当前状态：** **G2 = REWORK REQUIRED（`I18N-01-REWORK-01` 已派发 Execution）** —— 已接受首屏 `+49.68 kB gzip` 已知权衡（`DEC-14=A`），定向修复空项目按钮、详情切语言残留与扫描器深链后复审 G2，再释放独立 QA。
+- **权威文档：** [`docs/handoffs/I18N-01/DESIGN_APPROVED.md`](../handoffs/I18N-01/DESIGN_APPROVED.md)、[`EXECUTION_AUTHORIZATION.md`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION.md)、[`EXECUTION_AUTHORIZATION_ADDENDUM_01.md`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_01.md)、[`EXECUTION_AUTHORIZATION_ADDENDUM_02.md`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_02.md)、[`I18N-01_G2_REV02_TECHNICAL_REVIEW.md`](../handoffs/I18N-01/I18N-01_G2_REV02_TECHNICAL_REVIEW.md)、[`I18N-01_INDEPENDENT_QA_AUTHORIZATION.md`](../handoffs/I18N-01/I18N-01_INDEPENDENT_QA_AUTHORIZATION.md)、[`QA_PLAN.md`](../handoffs/I18N-01/QA_PLAN.md)、[`QA_PLAN_ADDENDUM_01.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_01.md)、[`QA_PLAN_ADDENDUM_02.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_02.md)
+- **当前状态：** **G2 PASS / G3 独立 QA 已派发（`I18N-01-QA-01`，锚定精确 SHA `cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8`）** —— 首屏 `183.43 kB gzip`（`+49.77 kB`）已按 `DEC-14=A` 登记；CI 首次 `StudyLearning.test.tsx:200` 焦点失败交 G3 重点独立复核。
 - **用户确认记录：** `DEC-2=A`、`DEC-6=A`、`DEC-7`、`DEC-8=A`、`DEC-9=A`、`DEC-12=A`、`DEC-13=A`、`DEC-14=A`
 
 ---
