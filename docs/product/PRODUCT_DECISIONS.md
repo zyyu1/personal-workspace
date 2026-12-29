@@ -14,7 +14,9 @@
 | **DEC-9=A** | 2026-12-29 | PM | I18N-01 两项偏离追认与包体积 | 正式追认云端容器执行与新增只读 `.github/workflows/i18n-01-ci.yml`；`+49.7 kB` 首屏体积交 Design 在 G2 评估 | 通过 `EXECUTION_AUTHORIZATION_ADDENDUM_01.md` 落盘，待 Design G2 评审与 `QA_PLAN_ADDENDUM_01.md` |
 | **DEC-10=A** | 2026-12-29 | PM | PWS-GOV-02 设计起草路径 | 由 Design 先交付 `GOV-02-DESIGN-01` 规范草案与迁移评审意见，PM 审校后呈用户最终确认 | 已完成 |
 | **DEC-11=A** | 2026-12-29 | PM | PWS-GOV-02 批准与切流授权 | 批准 `PWS-GOV-02` 全文；确认旧窗口停止轮询/写入；授权 PM 执行一次性 21 文件切流提交 | 已完成（`main@a2c23927e2f2843a7b39e591a114dd0e5dfb4ecb`），单写者规则生效 |
-| **DEC-12=A** | 2026-12-29 | PM | 切流后立即衔接动作 | 切流验证通过后，PM 随即创建 `docs/product/` 四份初始产品文档、发布 `I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_01.md`，并经 `PM_TO_DESIGN.md (seq=1)` 派发 I18N-01 G2 技术符合性评审 | 执行中 |
+| **DEC-12=A** | 2026-12-29 | PM | 切流后立即衔接动作 | 切流验证通过后，PM 随即创建 `docs/product/` 四份初始产品文档、发布 `I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_01.md`，并经 `PM_TO_DESIGN.md (seq=1)` 派发 I18N-01 G2 技术符合性评审 | 已完成（`35b9ff5`、`91e319c`；Design 已返回 `94aa088`） |
+| **DEC-13=A** | 2026-12-29 | PM | I18N-01 G2 门禁与定向返工 | 裁定 `G2 = REWORK REQUIRED`，派 Execution 在 PR #22 原授权范围内定向修复 Design §3 三项问题（空项目按钮误启用、详情切语言残留中文、扫描器补齐深链/弹窗/错误态并更正报告），并明记 `.github/workflows/i18n-01-ci.yml` 的 `name` / `concurrency.group` 标识差异 | 已发布 `EXECUTION_AUTHORIZATION_ADDENDUM_02.md` 并派发 `I18N-01-REWORK-01` |
+| **DEC-14=A** | 2026-12-29 | PM | I18N-01 首屏 JS 体积权衡 | 采纳 Design 建议 B：接受并登记首屏预加载 JS `+49.68 kB gzip` 作为本地优先双语应用的已知权衡项，保留同步即时切换，不纳入本轮返工 | 已登记，后续按真实性能需求再评估 |
 
 ### 历史关键前置决定（早于 DEC-1 编号体系，继续有效）
 
