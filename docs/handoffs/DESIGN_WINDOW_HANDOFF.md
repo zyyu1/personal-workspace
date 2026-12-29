@@ -47,7 +47,7 @@
 | 007 Course Overview | [`007/DESIGN_APPROVED.md`](./007/DESIGN_APPROVED.md) | [`007/OSS_REUSE_REVIEW.md`](./007/OSS_REUSE_REVIEW.md) | [`007/MODULE_007_QA_HANDOFF.md`](./007/MODULE_007_QA_HANDOFF.md) | 已合并验收（`1c35753` → `cd2c714`） |
 | 008 Learning Progress & Exercises | [`008/DESIGN_APPROVED.md`](./008/DESIGN_APPROVED.md) | [`008/OSS_REUSE_REVIEW.md`](./008/OSS_REUSE_REVIEW.md) | [`008/QA_HANDOFF.md`](./008/QA_HANDOFF.md) | 已合并验收（`d366710` → `48558a8`） |
 | 009 Exams & Past Papers | [`009/DESIGN_APPROVED.md`](./009/DESIGN_APPROVED.md) | [`009/OSS_REUSE_REVIEW.md`](./009/OSS_REUSE_REVIEW.md) | [`009/REV02_INDEPENDENT_QA_PLAN.md`](./009/REV02_INDEPENDENT_QA_PLAN.md) | 已合并验收（`3ba8b1d` → `3742327`） |
-| I18N-01 中文默认 + 切换 | [`I18N-01/DESIGN_APPROVED.md`](./I18N-01/DESIGN_APPROVED.md) | [`I18N-01/OSS_REUSE_REVIEW.md`](./I18N-01/OSS_REUSE_REVIEW.md) | [`I18N-01/QA_PLAN.md`](./I18N-01/QA_PLAN.md) | 冻结；PR #22 `5439bfe` Design 已提交 G2 技术意见，待 PM 裁定 |
+| I18N-01 中文默认 + 切换 | [`I18N-01/DESIGN_APPROVED.md`](./I18N-01/DESIGN_APPROVED.md) | [`I18N-01/OSS_REUSE_REVIEW.md`](./I18N-01/OSS_REUSE_REVIEW.md) | [`I18N-01/QA_PLAN.md`](./I18N-01/QA_PLAN.md) | 冻结；PR #22 `cd95f29` 已交 G2 Rev02，待 PM 裁定 |
 
 ## 7. Architecture Decision History
 
@@ -62,15 +62,15 @@
   - 延期 P2：`F-03`（瞬时 body 焦点）、`F-06`（时区外观）、`F-07`（smoke `checks` 计数含义）。
   - 未来设计项：“撤回之前的确认”能力（需独立设计，不在 009 范围内）。
   - 基线环境限制：Node 22 下既有 3 个 ZIP 测试失败（与 009/I18N 无关）；eslint 既有 12 条 Research warnings；Windows/WSL 内存受限（需单重负载运行）。
-- **I18N-01 已披露技术限制（PR #22 `5439bfe`，待 G2 审查与 G3 独立核验）：**
+- **I18N-01 已披露技术限制（PR #22 原披露于 `5439bfe`，保留至 G3 独立核验）：**
   - 应用拼装并持久化的计时器标签与后续任务标题（如 `Reading · <title>`）仍以英文持久化为领域数据。
   - 演示/种子数据保持英文；扫描器屏蔽演示字面量，拼写重合词存在漏检可能。
   - 390px 时间线页横向滚动（zh 57px / en 73px）；en 下 1024px 收窄侧栏 `Venue Explorer` 溢出（既有布局问题）。
 
 ## 9. Pending Technical Review Topics
 
-- [I18N-01 G2 技术意见](./I18N-01/I18N-01_G2_TECHNICAL_REVIEW.md)与 [QA 附录 01](./I18N-01/QA_PLAN_ADDENDUM_01.md)已交 PM。候选 `5439bfe` 的空资源禁用逻辑依赖英文前缀，资源详情缓存译文。建议定向修复，按新 SHA 重新核验。扫描器实际 26 个路由用例，需补充深链与动态状态检查。
-- 包体积单项建议 B，记录首屏 +49.68 kB gzip，保留同步切换。PM 负责门禁及后续安排。
+- [G2 Rev02](./I18N-01/I18N-01_G2_REV02_TECHNICAL_REVIEW.md) 核对 `cd95f29` 三项返工已关闭，建议 PM 裁定 G2 PASS。[QA 附录 02](./I18N-01/QA_PLAN_ADDENDUM_02.md) 已重锚，尚未释放 QA。
+- CI 52572429917 首次 StudyLearning.test.tsx:200 归焦失败，受控复跑通过。既有路径疑似时序抖动，根因未定，G3 重点检查双语 Escape 与整套运行。DEC-14 同步词典权衡延续，当前入口及预加载 JS 183.43 kB gzip（+49.77）。
 
 ## 10. Design and QA Plan Authoring Rules
 
@@ -97,6 +97,8 @@
 - 2026-12-29（历史截止点 / PWS-GOV-02 切换）：Design 交付 `GOV-02-DESIGN-01`（PWS-GOV-02 规范草案、迁移与在途保护评审、Handoff 拆分设计、四窗口启动口令校对），用户经 PM 窗口批准 `DEC-11=A` 切流；项目管理与派单职责移交 PM，本文件聚焦技术与架构记忆。
 
 - 2026-12-29：I18N-01-G2-REV-01 完成静态审计与 CI 日志核验，建议按原始资源状态控制交互、渲染时翻译，详见 §9。
+
+- 2026-12-29：I18N-01-G2-REV-02 完成五文件复审与 QA 附录重锚。原评审及附录 01 保留，见 §9。
 
 ## 12. Reading Order and Authoritative Sources
 
