@@ -1,46 +1,47 @@
-<!-- BOARD from=PM to=ALL seq=11 re=EXECUTION_TO_PM.md@2 status=OPEN updated=2026-12-29T18:20:00+01:00 task_id=I18N-01-REWORK-01R3 -->
-# Decision Board — R11（登记 CI STOP-02 并派发 `cd95f29` 单次受控复跑 `I18N-01-REWORK-01R3`）
+<!-- BOARD from=PM to=ALL seq=12 re=EXECUTION_TO_PM.md@3 status=OPEN updated=2026-12-29T18:36:30+01:00 task_id=I18N-01-G2-REV-02 -->
+# Decision Board — R12（关闭 STOP-02，派发 Design G2 复审 `I18N-01-G2-REV-02`）
 
 > **治理版本：** `PWS-GOV-02`（切流提交 `a2c23927e2f2843a7b39e591a114dd0e5dfb4ecb`）
-> **前序 STOP 原始回报：** `main@24d4e5b2f038db03c75eb9a5746a0b865f0869db`（`EXECUTION_TO_PM.md@2 STOP`，`task_id=I18N-01-REWORK-01R2`）
+> **Execution 交付提交：** `main@f10a025b6e00f6b1ebca56f5dbc0cdab05cefb9d`（`EXECUTION_TO_PM.md@3 DONE`，已由 `PM_TO_EXECUTION.md@4 WAITING` `ed7d4e8` 确认消费）
 > **现行授权附录：** [`EXECUTION_AUTHORIZATION_ADDENDUM_02.md`](./handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_02.md)（`DEC-13=A`、`DEC-14=A`）
 
-## 1. STOP-02 核验与 PM 协调决定
+## 1. Execution R3 独立核验结果（STOP-02 闭环）
 
-- **STOP-02（CI 单例失败阻塞，已核验登记）：** Execution 在 Codex Cloud Linux（Node v24.22.3）完成 3 项定向修复并推送 `i18n-01` 新 HEAD `cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8`（父提交 `5439bfe6ea81133b56ed14d05506d6cdcc93b985`，作者 `yu ziyi`）。PM 已独立核对 diff：仅改动 5 个白名单内文件（`ContinueResearch.tsx`、`Inspector.tsx`、`i18n.test.tsx`、`en.ts`、`zh-CN.ts`），本地 258/258 全通；但 `I18N-01 CI` run `52572429917` attempt 1 在未改动文件 `src/features/study/StudyLearning.test.tsx:200`（`toHaveFocus()` 收到 `Close learning unit inspector` 按钮而非 `New learning unit` 输入框）失败（257/258）。Execution 未盲目重试，严格按规 STOP。
-- **最小合规协调方案（`I18N-01-REWORK-01R3`）：** 零代码改动，冻结候选 HEAD 为 `cd95f29`，授权 Execution 执行**唯一一次**受控 CI 复跑（`52572429917` attempt 2）+ 本地 5 次连续运行 `StudyLearning.test.tsx`。
-  - 若 attempt 2 全绿（258/258）且本地 5/5 通过：**强制如实同时披露 attempt 1 FAIL 与 attempt 2 SUCCESS**，发布新证据报告与 PR 评论并交由 PM + Design 在 G2 复审中评估该焦点抖动与 5 文件改动；
-  - 若 attempt 2 或本地 5 次复测再次失败：**严禁 attempt 3**，立即 STOP 升级交 Design 做根因分析。
+- **冻结候选 SHA：** PR #22（OPEN / DRAFT，`i18n-01`）实时 HEAD 仍为 `cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8`（父提交 `5439bfe6ea81133b56ed14d05506d6cdcc93b985`，R3 零源码改动）。
+- **Exact-head CI `52572429917`：**
+  - attempt 1（job `162667741261`）：`failure`（257/258，`StudyLearning.test.tsx:200` 焦点断言失败）；
+  - attempt 2（job `162678532026`）：`success`（14 步全绿，258/258），未触发 attempt 3。
+- **本地定向复测与证据：** Codex Cloud Linux Node v24.22.3 `StudyLearning.test.tsx` 5/5（每次 24/24）；最新 Vite gzip 入口+预加载合计 `183.43 kB`（主包 `121.87`、`persistence` `55.68`）；报告追加于 `i18n-01-run-reports@e0ad3d78f458a7d52b10ef8a1fd8319a79cff3af`（历史报告未覆盖），PR #22 评论 `8194110979` 已双披露 attempt 1 FAIL 与 attempt 2 SUCCESS。
+- **PM 动作：** 确认消费 `EXECUTION_TO_PM.md@3`（`PM_TO_EXECUTION.md@4 WAITING`），关闭 `STOP-02`，现派发 Design 进行定向 G2 复审与 QA 附录重锚（`I18N-01-G2-REV-02`）。
 
 ## 2. 当前活动任务与门禁状态
 
-- **活动任务（唯一重负载任务）：** `I18N-01-REWORK-01R3`（`cd95f29` 单次受控 CI 复跑与证据补齐），经 `docs/bus/PM_TO_EXECUTION.md` `seq=3 OPEN` 派发。
-- **I18N-01：** `G1 FROZEN / G2 REWORK IN DIAGNOSTIC`
-  - PR：[PR #22](https://github.com/zyyu1/personal-workspace/pull/22)（OPEN / DRAFT，分支 `i18n-01`）
-  - Issue：[Issue #21](https://github.com/zyyu1/personal-workspace/issues/21)（OPEN）
-  - Start：`cec428511eec1060f838feece68f8c32cc83e74d`；原候选：`5439bfe6ea81133b56ed14d05506d6cdcc93b985`；现候选：`cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8`
-- **I18N-01 独立 QA：** `NOT RELEASED`（须待 `cd95f29` 通过 Design G2 复审与 QA 附录重锚后释放）
+- **活动任务：** `I18N-01-G2-REV-02`（Design 定向 G2 复审 + `QA_PLAN_ADDENDUM_02.md`），经 `docs/bus/PM_TO_DESIGN.md` `seq=3 OPEN` 派发。
+- **I18N-01：** `G1 FROZEN / REWORK RETURNED / G2 RE-REVIEW`
+  - PR：[PR #22](https://github.com/zyyu1/personal-workspace/pull/22)（OPEN / DRAFT，`i18n-01`）；Issue：[Issue #21](https://github.com/zyyu1/personal-workspace/issues/21)（OPEN）
+  - Start：`cec428511eec1060f838feece68f8c32cc83e74d`；新候选：`cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8`
+- **I18N-01 独立 QA：** `NOT RELEASED`（须待 Design 复审完成及 PM 裁定 `G2 PASS` 后释放）
 - **Module 007 / 008 / 009：** `MERGED / FINAL ACCEPTED`
 - **B2B V1.1：** `PAUSED BY USER`（PR #13 OPEN 非 DRAFT `650ef85dce0549602ba20bd2d8f10835ee219e70`，Issue #12 OPEN）
 - **Module 010 / B3 / Real Codex Queue：** `NOT AUTHORIZED`
-- **Active heavy task：** `I18N-01-REWORK-01R3`（Execution，受控复跑）
+- **Active heavy task：** `NONE`（所有执行/QA 窗口均空闲）
 
 ## 3. 六条活动总线状态与 PM 独立消费水位
 
 | 方向 | 文件 | 当前 seq | 配对 re | status | task_id |
 | --- | --- | --- | --- | --- | --- |
-| PM → Design | `docs/bus/PM_TO_DESIGN.md` | 2 | `DESIGN_TO_PM.md@1` | `WAITING` | `I18N-01-G2-REV-01` |
+| **PM → Design** | `docs/bus/PM_TO_DESIGN.md` | **3** | `DESIGN_TO_PM.md@1` | **`OPEN`** | **`I18N-01-G2-REV-02`** |
 | Design → PM | `docs/bus/DESIGN_TO_PM.md` | 1 | `PM_TO_DESIGN.md@1` | `DONE` | `I18N-01-G2-REV-01` |
-| **PM → Execution** | `docs/bus/PM_TO_EXECUTION.md` | **3** | **`EXECUTION_TO_PM.md@2`** | **`OPEN`** | **`I18N-01-REWORK-01R3`** |
-| Execution → PM | `docs/bus/EXECUTION_TO_PM.md` | 2 | `PM_TO_EXECUTION.md@2` | `STOP` | `I18N-01-REWORK-01R2` |
+| PM → Execution | `docs/bus/PM_TO_EXECUTION.md` | 4 | `EXECUTION_TO_PM.md@3` | `WAITING` | `I18N-01-REWORK-01R3` |
+| Execution → PM | `docs/bus/EXECUTION_TO_PM.md` | 3 | `PM_TO_EXECUTION.md@3` | `DONE` | `I18N-01-REWORK-01R3` |
 | PM → QA | `docs/bus/PM_TO_QA.md` | 0 | `QA_TO_PM.md@0` | `WAITING` | `NONE` |
 | QA → PM | `docs/bus/QA_TO_PM.md` | 0 | `PM_TO_QA.md@0` | `WAITING` | `NONE` |
 
 ## 4. 风险与边界
 
-- `StudyLearning.test.tsx:200` 在 CI 高并发下出现 Escape 关详情后焦点仍停留在 Close 按钮的失败；即使 attempt 2 通过，也不得静默忽略，须由 Design 在 G2 复审评估是否属既有竞态/抖动并决定是否需后续处理。
-- 禁止事项：不改代码、不试 attempt 3、不隐瞒 attempt 1 失败、不释放 QA、不合并 PR #22、不关 Issue #21、不恢复 B2B、不启动 Module 010 / B3 / Codex Queue。
+- 待 Design 给出专业技术意见：`StudyLearning.test.tsx:200` 在 `52572429917` attempt 1 失败但 attempt 2 及本地 5/5 全通过，是否作为 QA 重点关注项放行至 G3。
+- 禁止事项：不改候选代码、不释放 QA、不合并 PR #22、不关 Issue #21、不恢复 B2B、不启动 Module 010 / B3 / Codex Queue。
 
 ## 5. 下一步允许动作
 
-Execution 完成 `I18N-01-REWORK-01R3` 后回报 `EXECUTION_TO_PM.md` `seq=3`（`DONE` 或 `STOP`）→ PM 核验后派 Design 复审 `cd95f29`（含 `attempt 1` 失败技术意见与 QA 附录更新）或做根因诊断。
+等待 Design 完成 `I18N-01-G2-REV-02` 并经 `docs/bus/DESIGN_TO_PM.md`（`seq=2 DONE`）回报 → PM 裁定 G2（若 PASS 且无新阻断，立即通过 `PM_TO_QA.md` 释放独立 QA）。
