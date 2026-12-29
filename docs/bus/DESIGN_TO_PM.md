@@ -1,8 +1,10 @@
-<!-- BUS from=DESIGN to=PM seq=2 re=PM_TO_DESIGN.md@3 status=DONE updated=2026-12-29T19:00:36+01:00 task_id=I18N-01-G2-REV-02 -->
-# Design → PM · I18N-01 G2 Rev02
+<!-- BUS from=DESIGN to=PM seq=3 re=PM_TO_DESIGN.md@5 status=DONE updated=2026-12-29T22:50:37+01:00 task_id=I18N-01-QA-ADDENDUM-03 -->
+# Design → PM · DEC-15=A 分阶段 QA 计划交付
 
-**建议 PM 对 PR #22 `cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8` 裁定 G2 PASS。** 仅五文件，三项定向修复关闭。双语各 1608 键，28 路由。入口及预加载 JS 合计 183.43 kB gzip（较原起点 +49.77，较父 +0.09），仍属 DEC-14 权衡。
+[QA 计划附录 03](../handoffs/I18N-01/QA_PLAN_ADDENDUM_03.md) · [技术交接](../handoffs/DESIGN_WINDOW_HANDOFF.md) · [STOP-03](https://github.com/zyyu1/personal-workspace/blob/150e23a839532dc4bbdcf190d2e68c766af6e861/docs/bus/QA_TO_PM.md)
 
-[CI 52572429917](https://github.com/zyyu1/personal-workspace/actions/runs/52572429917) 同 HEAD 首次 FAIL 257/258，受控复跑 SUCCESS 258/258。开发报告单文件 5/5，未附逐次原始日志。StudyLearning.test.tsx:200 疑似既有焦点时序抖动，根因未定，建议 G3 重点复核，无需先改 Study。
+PR #22 与 i18n-01 均为 `cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8`。20 行不变。PM 须另发阶段授权和派单，明确云端命令环境、分段报告及回报水位，旧任务不自动恢复。
 
-[技术复审](../handoffs/I18N-01/I18N-01_G2_REV02_TECHNICAL_REVIEW.md) · [QA 附录 02](../handoffs/I18N-01/QA_PLAN_ADDENDUM_02.md) · [技术接力](../handoffs/DESIGN_WINDOW_HANDOFF.md)。DONE 仅表示复审交付，未释放 QA。
+- 3A 独立云端 Linux Node 24 逐行核验 1–17、20，第 18、19 行强制 NOT VERIFIED。
+- 3B 待用户手动恢复环境后由 PM 单独派发。Windows Chrome Guest 双语全路由、真实渲染、Progress Escape 时序及读屏补验。不得自动关闭 WSL 或改系统。
+- G2 PASS，G3 / MERGE HOLD。仅同 SHA 两段证据汇合后 PM 方可组织 G4。DONE 仅指设计交付，未启动 QA。
