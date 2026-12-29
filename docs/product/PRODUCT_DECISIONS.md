@@ -1,0 +1,22 @@
+# Product & Governance Decisions Log — Personal Workspace
+
+- **Owner：** PM Window（唯一写者，依据 `PWS-GOV-02`）
+- **规则：** 严格与 [`docs/DECISION_BOARD.md`](../DECISION_BOARD.md) 共享同一 `DEC-n` 编号体系，不另行编号，不覆盖历史决定。
+
+| DEC 编号 | 日期 | 决策窗口 | 决策主题 | 用户最终决定 | 关键影响与状态 |
+| --- | --- | --- | --- | --- | --- |
+| **DEC-1=A** | 2026-12-06 | Design | Module 009 QA 恢复 | 恢复 Module 009 QA Rev01 | 已完成 |
+| **DEC-2=A** | 2026-12-06 | Design | I18N-01 产品定位与排期 | 先出设计，Module 009 合并后实现；简体中文默认 + English 切换；只翻译界面文字，不改演示/用户数据、不做数据迁移 | 已冻结并进入实现阶段 |
+| **DEC-5=A** | 2026-12-06 | Design | Module 009 G5 合并 | 批准 PR #20（exact `3ba8b1d`）普通合并并接受已知限制（`A11Y-SR-1`、`F-12` 残余、延期 P2 `F-03/F-06/F-07`） | 已合并 `3742327`，Issue #19 关闭 |
+| **DEC-6=A** | 2026-12-24 | Design | I18N-01 技术选型 | 采用自建类型化字典 + `Intl`（零新增依赖） | 已冻结于 `I18N-01/DESIGN_APPROVED.md` |
+| **DEC-7** | 2026-12-24 | Design | I18N-01 G1 冻结与派单 | 冻结设计并立即派发 Execution 实现（Issue #21） | Execution 已回传 PR #22 `5439bfe` |
+| **DEC-8=A** | 2026-12-29 | PM | 治理升级与 I18N-01 顺序 | 先完成 `PWS-GOV-02` 治理升级与文件总线切流，再在新四窗口架构下推进 I18N-01 G2 审查与独立 QA | 切流已完成（`a2c2392`），进入 I18N-01 G2 |
+| **DEC-9=A** | 2026-12-29 | PM | I18N-01 两项偏离追认与包体积 | 正式追认云端容器执行与新增只读 `.github/workflows/i18n-01-ci.yml`；`+49.7 kB` 首屏体积交 Design 在 G2 评估 | 通过 `EXECUTION_AUTHORIZATION_ADDENDUM_01.md` 落盘，待 Design G2 评审与 `QA_PLAN_ADDENDUM_01.md` |
+| **DEC-10=A** | 2026-12-29 | PM | PWS-GOV-02 设计起草路径 | 由 Design 先交付 `GOV-02-DESIGN-01` 规范草案与迁移评审意见，PM 审校后呈用户最终确认 | 已完成 |
+| **DEC-11=A** | 2026-12-29 | PM | PWS-GOV-02 批准与切流授权 | 批准 `PWS-GOV-02` 全文；确认旧窗口停止轮询/写入；授权 PM 执行一次性 21 文件切流提交 | 已完成（`main@a2c23927e2f2843a7b39e591a114dd0e5dfb4ecb`），单写者规则生效 |
+| **DEC-12=A** | 2026-12-29 | PM | 切流后立即衔接动作 | 切流验证通过后，PM 随即创建 `docs/product/` 四份初始产品文档、发布 `I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_01.md`，并经 `PM_TO_DESIGN.md (seq=1)` 派发 I18N-01 G2 技术符合性评审 | 执行中 |
+
+### 历史关键前置决定（早于 DEC-1 编号体系，继续有效）
+
+- **2026-11-21：** 用户暂停全部 Dispatch B2B 自动化开发（含 PR #13 / Issue #12），拒绝任何后台常驻轮询/定时任务（见 [`docs/dispatch/B2_STATUS.md`](../dispatch/B2_STATUS.md)）。
+- **2026-12-06：** 用户授予主机测试委托（`[HOST-AGENT]`，限定全新 Chrome Guest 窗口与本地 `localhost` 预览），继续保留于 `PWS-GOV-02 §9`。

@@ -1,0 +1,62 @@
+# Requirements Backlog — Personal Workspace
+
+- **Owner：** PM Window（唯一写者，依据 `PWS-GOV-02`）
+- **Last updated：** 2026-12-29（基线 `main@a2c23927e2f2843a7b39e591a114dd0e5dfb4ecb`）
+
+---
+
+## REQ-001：中文默认界面与页面内语言切换（I18N-01）
+
+- **类型：** 当前新功能需求（进行中）
+- **优先级：** P0（当前最高优先级）
+- **关联模块：** 全局外壳、Research Workspace、Study Workspace（007–009）
+- **用户原始表述：** “中文默认界面、页面可切换”（2026-12-06 Design 窗口确认）
+- **核心要求：**
+  - 首次访问默认简体中文（`zh-CN`），`<html lang="zh-CN">`。
+  - 侧栏底部提供可键盘操作、切换后保留焦点的 `中文 / English` 控件，无刷新即时生效并持久化至 `localStorage`（`pws.locale`）。
+  - 覆盖全部界面文字、可访问性标签与日期/时间本地化展示；不修改时区/DST 内部计算与考试精度真实性规则。
+  - **明确排除：** 不翻译用户录入内容、演示/种子数据、URL、IANA 时区 ID、文件名；不新增依赖；不做 IndexedDB schema 变更或迁移。
+- **权威文档：** [`docs/handoffs/I18N-01/DESIGN_APPROVED.md`](../handoffs/I18N-01/DESIGN_APPROVED.md)、[`EXECUTION_AUTHORIZATION.md`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION.md)、[`EXECUTION_AUTHORIZATION_ADDENDUM_01.md`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_01.md)、[`QA_PLAN.md`](../handoffs/I18N-01/QA_PLAN.md)
+- **当前状态：** **开发完成 + CI 通过 / G2 技术评审进行中**（PR #22 `5439bfe`；待 G2 审查 `+49.7 kB` 首屏体积及 diff 合规性后进入 G3 独立 QA）
+- **用户确认记录：** `DEC-2=A`、`DEC-6=A`、`DEC-7`、`DEC-8=A`、`DEC-9=A`、`DEC-12=A`
+
+---
+
+## REQ-002：屏幕阅读器实机无障碍验证（A11Y-SR-1 结转项）
+
+- **类型：** 已知验证缺口（结转自 Module 009 第 29 行 PARTIAL）
+- **优先级：** P1（随 I18N-01 独立 QA 第 19 行合并核查）
+- **关联模块：** Study 009 / 全局无障碍 / I18N-01
+- **预期行为：** 验证 Narrator / NVDA 对语言切换、Escape 关闭、landmark、tablist、表单标签及 F-01 警告的实际语音播报；若环境不可观察须如实标 `NOT VERIFIED`。
+- **当前状态：** 待随 I18N-01 G3 独立 QA 一并验证。
+
+---
+
+## REQ-003：Module 010 — Study Labs / Testat 工作流
+
+- **类型：** 新模块需求（长期规划 / 预留编号）
+- **优先级：** P2（待排期）
+- **关联模块：** Study Workspace
+- **前置依赖：** I18N-01 验收合并 + 用户正式立项确认
+- **当前状态：** **未启动 / 未授权**（仅在 Module 009 设计中预留编号，尚未澄清详细需求）
+
+---
+
+## REQ-004：Module 009 后续体验改进与延期技术项
+
+- **类型：** 现有功能优化 / 已知低优先级问题
+- **优先级：** P3（暂缓，待后续维护批次评估）
+- **关联模块：** Study 009 / 共享组件
+- **包含项：**
+  1. “撤回之前的考试确认”能力（需独立产品与架构设计，源自 009 Rev01 §7.1）。
+  2. 延期 P2：`F-03`（瞬时 body 焦点）、`F-06`（时区外观）、`F-07`（smoke `checks` 计数含义）、`F-12` 残余（浏览器真实弹窗拦截与 referrer）。
+- **当前状态：** 已登记，未立项。
+
+---
+
+## REQ-005：Dispatch B2B V1.1 一键按需本地接收器
+
+- **类型：** 暂缓事项（历史自动化能力）
+- **优先级：** 暂停（PAUSED BY USER）
+- **关联模块：** `tools/dispatch-inbox/`
+- **当前状态：** PR #13（`650ef85`）、Issue #12 维持暂停；原 QA 拒收高危 `B2B-QA-001`（fail-open），Rev01 修复未实施。未经用户明确指示恢复，严禁任何改动或启用。
