@@ -1,3 +1,5 @@
+import { ContinueResearch } from '../features/research/components/ContinueResearch'
+import { AddResourceDialog } from '../features/research/resources/components/AddResourceDialog'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -131,6 +133,7 @@ function untranslated(text:string){
 }
 
 const routes=[
+  '/research/venues/venue-atlas/opportunities/opp-atlas-main', '/research/submissions/submission-atlas-draft',
   ...['overview','literature','tasks','experiments','experiments/exp-evaluation','experiments/exp-evaluation/runs','experiments/exp-evaluation/runs/run-baseline','experiments/exp-evaluation/results','experiments/exp-evaluation/artifacts','experiments/exp-evaluation/notes','experiments/exp-evaluation/compare?runs=run-baseline,run-reflection','files','timeline','submissions'].map(path=>`${PROJECT}/${path}`),
   '/research/projects/empty-project/overview','/research/literature','/research/venues','/resources','/calendar','/tasks',
   '/study/courses',...['overview','materials','progress','exercises','exams'].map(section=>`${COURSE}/${section}`),
@@ -150,9 +153,82 @@ describe('Chinese coverage',()=>{
 
   it.each(routes)('has no untranslated UI text or fallback on %s',async route=>{
     renderAt(route);await settled()
+    if(route.includes('/opportunities/')) expect(await screen.findByRole('complementary',{name:'投稿机会详情面板'})).toBeInTheDocument()
+    if(route.startsWith('/research/submissions/')) expect(await screen.findByRole('complementary',{name:'投稿详情面板'})).toBeInTheDocument()
     expect(within(document.body).getByRole('group',{name:'语言'})).toBeInTheDocument()
     const leftovers=visibleStrings().filter(text=>untranslated(text)).map(text=>`${text} -> ${untranslated(text)!.join(',')}`)
     expect([...new Set(leftovers)]).toEqual([])
     expect([...fallbacks]).toEqual([])
   },15000)
+})
+
+function switchLanguage(name: '中文' | 'English') {
+  const button = screen.getByRole('button', { name })
+  button.focus()
+  fireEvent.click(button)
+  expect(button).toHaveFocus()
+}
+
+describe('research context across locales', () => {
+  it('keeps all four missing resources disabled in both directions', async () => {
+    renderAt('/research/projects/empty-project/overview')
+    await screen.findByText('继续研究')
+    const check = () => {
+      const buttons = document.querySelectorAll('.context-grid button')
+      expect(buttons).toHaveLength(4)
+      buttons.forEach(button => expect(button).toBeDisabled())
+    }
+    check()
+    switchLanguage('English')
+    check()
+    switchLanguage('中文')
+    check()
+  })
+
+  it('opens a real note whose title starts with No ', () => {
+    const title = 'No shortcuts'
+    let opened = ''
+    render(<ContinueResearch context={{ nextAction: '', note: { title, available: true } }}
+      onInspect={item => { opened = item.data.title }} onResume={() => {}} />)
+    const note = screen.getByRole('button', { name: /No shortcuts/ })
+    expect(note).toBeEnabled()
+    fireEvent.click(note)
+    expect(opened).toBe(title)
+  })
+
+  it('updates the open folder inspector while preserving title and switcher focus', async () => {
+    renderAt(overview)
+    const title = 'Research / Adaptive Agents'
+    const trigger = await screen.findByRole('button', { name: /Research \/ Adaptive Agents/ })
+    trigger.focus()
+    fireEvent.click(trigger)
+    const panel = screen.getByRole('complementary', { name: '详情面板' })
+    const check = (status: string) => {
+      expect(within(panel).getByRole('heading', { name: title })).toBeInTheDocument()
+      expect(panel.querySelector('dd')).toHaveTextContent(status)
+    }
+    check('不可用')
+    switchLanguage('English')
+    check('Unavailable')
+    switchLanguage('中文')
+    check('不可用')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(panel).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+  })
+})
+
+it('scans the Chinese add resource dialog and unsupported protocol error', async () => {
+  render(<AddResourceDialog onClose={() => {}} onAdded={() => {}} />)
+  const dialog = within(screen.getByRole('dialog', { name: '添加资料' }))
+  const scan = () => {
+    expect(visibleStrings().filter(text => untranslated(text))).toEqual([])
+    expect([...fallbacks]).toEqual([])
+  }
+  scan()
+  fireEvent.click(dialog.getByText('添加外部链接'))
+  fireEvent.change(dialog.getByLabelText('外部资料网址'), { target: { value: 'ftp://example.org' } })
+  fireEvent.click(dialog.getByText('登记链接'))
+  expect(await dialog.findByText('仅支持 HTTP 或 HTTPS 链接')).toBeInTheDocument()
+  scan()
 })

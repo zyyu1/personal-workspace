@@ -1,10 +1,10 @@
 import { t, td, tx } from '../i18n'
 import { ExternalLink } from 'lucide-react'
-import type { LiteratureItem, ResearchTask } from '../features/research/types'
+import type { IntegrationState, LiteratureItem, ResearchTask } from '../features/research/types'
 import { safeExternalUrl } from '../services/safeExternalUrl'
 import { InspectorShell } from './InspectorShell'
 
-export type InspectorItem = { kind: 'task'; data: ResearchTask } | { kind: 'paper'; data: LiteratureItem } | { kind: 'resource'; data: { title: string; state: string } }
+export type InspectorItem = { kind: 'task'; data: ResearchTask } | { kind: 'paper'; data: LiteratureItem } | { kind: 'resource'; data: { title: string; state: IntegrationState | 'Available' | 'Unavailable' } }
 
 export function Inspector({ item, onClose, onStartTimer }: { item: InspectorItem; onClose: () => void; onStartTimer: (task: ResearchTask) => void }) {
   const safeZoteroUrl=item.kind==='paper'?safeExternalUrl(item.data.zoteroUrl):undefined
@@ -21,6 +21,6 @@ export function Inspector({ item, onClose, onStartTimer }: { item: InspectorItem
       {safeZoteroUrl ? <a className="primary-button full" href={safeZoteroUrl} target="_blank" rel="noreferrer">{t('Open in Zotero')} <ExternalLink size={16}/></a> : <button className="primary-button full" disabled>{t('Zotero link unavailable')}</button>}
       <p className="helper">{t('Bibliographic metadata can remain visible while the source PDF is unavailable.')}</p>
     </>}
-    {item.kind === 'resource' && <><dl><dt>{t('Availability')}</dt><dd>{tx(item.data.state)}</dd></dl><button className="primary-button full" disabled>{t('Resource unavailable')}</button><p className="helper">{t('Connect the authorized device or integration before opening this resource.')}</p></>}
+    {item.kind === 'resource' && <><dl><dt>{t('Availability')}</dt><dd>{td(item.data.state)}</dd></dl><button className="primary-button full" disabled>{t('Resource unavailable')}</button><p className="helper">{t('Connect the authorized device or integration before opening this resource.')}</p></>}
   </InspectorShell>
 }
