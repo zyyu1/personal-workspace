@@ -47,7 +47,7 @@
 | 007 Course Overview | [`007/DESIGN_APPROVED.md`](./007/DESIGN_APPROVED.md) | [`007/OSS_REUSE_REVIEW.md`](./007/OSS_REUSE_REVIEW.md) | [`007/MODULE_007_QA_HANDOFF.md`](./007/MODULE_007_QA_HANDOFF.md) | 已合并验收（`1c35753` → `cd2c714`） |
 | 008 Learning Progress & Exercises | [`008/DESIGN_APPROVED.md`](./008/DESIGN_APPROVED.md) | [`008/OSS_REUSE_REVIEW.md`](./008/OSS_REUSE_REVIEW.md) | [`008/QA_HANDOFF.md`](./008/QA_HANDOFF.md) | 已合并验收（`d366710` → `48558a8`） |
 | 009 Exams & Past Papers | [`009/DESIGN_APPROVED.md`](./009/DESIGN_APPROVED.md) | [`009/OSS_REUSE_REVIEW.md`](./009/OSS_REUSE_REVIEW.md) | [`009/REV02_INDEPENDENT_QA_PLAN.md`](./009/REV02_INDEPENDENT_QA_PLAN.md) | 已合并验收（`3ba8b1d` → `3742327`） |
-| I18N-01 中文默认 + 切换 | [`I18N-01/DESIGN_APPROVED.md`](./I18N-01/DESIGN_APPROVED.md) | [`I18N-01/OSS_REUSE_REVIEW.md`](./I18N-01/OSS_REUSE_REVIEW.md) | [`I18N-01/QA_PLAN.md`](./I18N-01/QA_PLAN.md) | 冻结；PR #22 `5439bfe` 待 G2 评审 |
+| I18N-01 中文默认 + 切换 | [`I18N-01/DESIGN_APPROVED.md`](./I18N-01/DESIGN_APPROVED.md) | [`I18N-01/OSS_REUSE_REVIEW.md`](./I18N-01/OSS_REUSE_REVIEW.md) | [`I18N-01/QA_PLAN.md`](./I18N-01/QA_PLAN.md) | 冻结；PR #22 `5439bfe` Design 已提交 G2 技术意见，待 PM 裁定 |
 
 ## 7. Architecture Decision History
 
@@ -69,10 +69,8 @@
 
 ## 9. Pending Technical Review Topics
 
-- **I18N-01 G2 架构符合性评审（待 PM 通过 `PM_TO_DESIGN.md` 正式派单）：**
-  1. 核验 PR #22（`5439bfe`）diff、CI run `51604926292` 与白名单一致性（对照 `DEC-9=A` 追认的指定只读 `.github/workflows/i18n-01-ci.yml` 与云端执行例外）。
-  2. 评估首屏预加载 JS 增加约 **+49.7 kB gzip**（133.66 → 183.34 kB，双语词典打入预加载 `persistence` 分包）的技术影响，提出“按语言动态拆分/懒加载”或“接受并登记限制”的专业建议（不提前下结论）。
-  3. 出具 `docs/handoffs/I18N-01/QA_PLAN_ADDENDUM_01.md`（明确 QA 如何按 `DEC-9=A` 核验指定例外，同时保留其余全部禁止项与 20 行冻结矩阵）。
+- [I18N-01 G2 技术意见](./I18N-01/I18N-01_G2_TECHNICAL_REVIEW.md)与 [QA 附录 01](./I18N-01/QA_PLAN_ADDENDUM_01.md)已交 PM。候选 `5439bfe` 的空资源禁用逻辑依赖英文前缀，资源详情缓存译文。建议定向修复，按新 SHA 重新核验。扫描器实际 26 个路由用例，需补充深链与动态状态检查。
+- 包体积单项建议 B，记录首屏 +49.68 kB gzip，保留同步切换。PM 负责门禁及后续安排。
 
 ## 10. Design and QA Plan Authoring Rules
 
@@ -97,6 +95,8 @@
 - 2026-12-24：用户指示停用 Management 窗口，Design 兼任派单（PWS-GOV-01 §9）。
 - 2026-12-24 15:32：Execution 交回 I18N-01（seq 2、3 曾 STOP：执行环境、exact-head CI；用户在 Execution 聊天中直接授权云端容器执行和新增 `.github/workflows/i18n-01-ci.yml`——超出 §2 禁止项，需 Design 追认或处理）。首屏 JS +49.7 kB gzip（词典打进预加载的 persistence 分包）。用户 15:33 要求暂停。
 - 2026-12-29（历史截止点 / PWS-GOV-02 切换）：Design 交付 `GOV-02-DESIGN-01`（PWS-GOV-02 规范草案、迁移与在途保护评审、Handoff 拆分设计、四窗口启动口令校对），用户经 PM 窗口批准 `DEC-11=A` 切流；项目管理与派单职责移交 PM，本文件聚焦技术与架构记忆。
+
+- 2026-12-29：I18N-01-G2-REV-01 完成静态审计与 CI 日志核验，建议按原始资源状态控制交互、渲染时翻译，详见 §9。
 
 ## 12. Reading Order and Authoritative Sources
 
