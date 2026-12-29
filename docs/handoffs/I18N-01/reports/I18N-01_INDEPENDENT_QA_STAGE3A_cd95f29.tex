@@ -1,0 +1,334 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.65cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Sans CJK SC}
+\setmonofont{DejaVu Sans Mono}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{array,longtable,booktabs,xurl,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\sloppy
+\title{I18N-01 独立 QA 报告 · G3 阶段 3A}
+\author{yu ziyi · Independent Review Only QA}
+\date{2026-12-29 UTC}
+\begin{document}
+\maketitle
+
+\textbf{仅阶段 3A，阶段 3B 尚未完成，不构成最终 G3 PASS。}
+
+\textbf{3A 核验完成，候选存在缺陷。矩阵 10 PASS / 3 PARTIAL / 5 FAIL / 2 NOT VERIFIED。} 按当前证据，阶段 3A 的验收要求未全部满足。G2 状态取自 PM 授权，3B、最终 G3、G4 和 G5 维持 HOLD。`DONE` 表示本次 3A 证据交付结束。
+
+\section{任务和精确锚点}
+任务 \texttt{I18N-01-QA-3A-01}，配对 \texttt{PM\_TO\_QA.md@3}，依据 DEC-15=A。仓库 \texttt{zyyu1/personal-workspace}，\href{https://github.com/zyyu1/personal-workspace/pull/22}{PR 22} OPEN / DRAFT，\texttt{i18n-01} → \texttt{main}，\href{https://github.com/zyyu1/personal-workspace/issues/21}{Issue 21} OPEN。
+
+起点 \nolinkurl{cec428511eec1060f838feece68f8c32cc83e74d}。父提交 \nolinkurl{5439bfe6ea81133b56ed14d05506d6cdcc93b985}。唯一候选 \nolinkurl{cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8}。2026-12-29 约 22:00:49 UTC 首次用 \verb|git ls-remote origin refs/pull/22/head refs/heads/i18n-01| 查到两个引用均匹配，并和 API、detached HEAD、PM 派单交叉核对。初始 main 为 \nolinkurl{4d75517d8661e98e9e02cd8d33a3206fec0d7358}。交付前复核见本文末尾。
+
+合读 main 上的 PWS-GOV-02、QA Window Start、两份方向相反的活动总线文件、阶段 3A 授权和原独立 QA 授权、冻结设计、QA Plan 与附录 01--03、执行授权与附录 01--02、G2 Rev02 技术复审。阶段 3A 授权与 \nolinkurl{4dd9f1fc2a692b2a0d5e5ea189c940cb8260f2b8} 同 blob，附录 03 与 \texttt{1b2f8a2} 同 blob。当前派单消费上次 QA \texttt{seq=1}。DEC-13 授权三项 workflow 差异，DEC-14 接受同步词典的体积权衡。
+
+\textbf{独立环境。} 新开 Codex Cloud Linux QA 会话，独立从 GitHub 克隆并 detached checkout。依赖、构建、命令日志和 Chromium 配置均从本次会话生成。探针在候选仓库之外，浏览器只访问回环上的独立 Vite 构建和合成测试数据。Execution 原实现云端 Node 24.24.0 和 R2/R3 云端 Node 24.22.3 属授权与开发记录，无法独立观察当时容器与推送请求，作者和 Git 图已独立核查。Execution 的报告、STOP-03、历史证据均仅供参考。
+
+\section{范围、原始 CI 与命令}
+\textbf{范围。} 起点至候选 61 文件，+4108/−339。父至候选 5 文件，+106/−9。逐文件模式和路径见附录。五次单父连续提交（无合并提交）为 \texttt{93f9e89 → 8f7fddc → 45af60d → 5439bfe → cd95f29}，作者全为 \texttt{yu ziyi}。候选 tree \nolinkurl{53067d48277e56e7194a6d414c2cc78e149a1c66}。返工五文件为两个组件、两份词典各增两个键、i18n 测试追加 76 行。原 i18n 断言保留，原 12 个测试文件的 Git blob 逐一相同。\texttt{setupTests} 增加英文偏好初始化，CI smoke 仅增加英文偏好初始化，原 smoke 断言保留。依赖、锁文件、持久化、schema/types、迁移、种子以及冻结文档无变更。\texttt{examDates} 与 \texttt{deadlineTime} 的时区运算逻辑未变，改动在显示格式。构建 npm 锁文件 SHA-256 为 \nolinkurl{f58f01ec425997d02d91bc41715ec1f780d791df292a6e2175f5108df8241f9d}。
+
+\textbf{Workflow。} Module 009 原 blob 在起止均为 \nolinkurl{6171a245917b8a680e3702654af2bed0115040f8}。唯一新增 workflow 与原件逐行差异仅 \texttt{name}、\texttt{concurrency.group}、\texttt{github.head\_ref}。仅目标 main 的 \texttt{pull\_request}，限定 \texttt{zyyu1/personal-workspace} 同仓 \texttt{i18n-01} head，\texttt{contents: read}，精确 checkout，\texttt{persist-credentials: false}。固定 checkout \nolinkurl{3d3c42e5aac5ba805825da76410c181273ba90b1}、setup-node \nolinkurl{949feb2413d6458794dcd2491c4babbbce0c15c1}。无额外 secrets、写入、部署或自动合并。返工范围里 workflow 零改动。
+
+\textbf{原始 CI。} 通过 GitHub Actions job 日志接口读取两份原始日志及元数据。run \texttt{52572429917} event 为 \texttt{pull\_request}。两个 job 的 head、实际 checkout 和 \texttt{Tested HEAD} 均为候选完整 SHA。Node 24.24.0。两次 lint 均 0 errors / 12 warnings，Chrome 159.0.8154.58 smoke 均为 30 checks / 0 failures。\href{https://github.com/zyyu1/personal-workspace/actions/runs/52572429917/job/162667741261}{Attempt 1 / job 162667741261}，12 步成功、Test 失败、Post Setup Node 跳过，258 项中通过 257，StudyLearning 23/24、1435 ms。\texttt{StudyLearning.test.tsx:200} Escape 后预期新学习单元输入框，实际仍为关闭学习单元详情按钮。原始日志保留 DOM 和堆栈。\href{https://github.com/zyyu1/personal-workspace/actions/runs/52572429917/job/162678532026}{Attempt 2 / job 162678532026}，14/14 步成功、13 文件 258/258，StudyLearning 24/24、450 ms。首次失败仍有效，第二次不能确定根因。QA 未复跑远端 CI。历史 run 51604926292 是父提交的证据。
+
+\textbf{独立命令。} Debian GNU/Linux 13.7、Linux 6.18.64 x86\_64，Node 24.22.3 / npm 11.19.1 / Git 2.56.1 / ICU 78.3，UTC。AMD EPYC，3 可见 CPU，cgroup quota 2，\texttt{availableParallelism=2}。Vitest 5.1.1 独立读取配置为 forks / 1 worker / fileParallelism=true / isolate=true / maxConcurrency=5，jsdom，CI、TZ、Vitest worker 环境变量未设置。命令串行，使用本次专用 npm 缓存。原始命令、逐次输出、起止和退出码保存于本次 QA 证据。
+
+\begin{longtable}{p{0.56\linewidth}rrp{0.22\linewidth}}
+\toprule 命令 & 退出 & 毫秒 & 实测 \\ \midrule
+npm ci & 0 & 6387 & 锁定依赖安装 \\
+npm run typecheck & 0 & 9020 & 通过 \\
+npm run lint & 0 & 3653 & 0 errors / 12 warnings \\
+npm run build & 0 & 9404 & Vite 8.3.8 \\
+npm test -- --run & 0 & 58632 & 13 文件，258/258 \\
+git diff --check 起点至候选 & 0 & 13 & 无输出 \\
+git diff --check 工作区 & 0 & 6 & 无输出 \\
+\bottomrule
+\end{longtable}
+
+全量 QA 从 22:02:41 UTC 开始，Vitest Duration 58.08 秒，StudyLearning 24/24，i18n 42/42。随后预固定且仅执行五轮 \verb|npx vitest run src/features/study/StudyLearning.test.tsx|，同一环境与默认配置：
+\begin{longtable}{rrrrrl}
+\toprule 轮 & UTC 开始 & 退出 & 墙钟毫秒 & Vitest 秒 & 结果 \\ \midrule
+1 & 22:03:39 & 0 & 2905 & 2.19 & 24/24 \\
+2 & 22:03:42 & 0 & 2821 & 2.01 & 24/24 \\
+3 & 22:03:45 & 0 & 2771 & 2.14 & 24/24 \\
+4 & 22:03:48 & 0 & 3611 & 2.78 & 24/24 \\
+5 & 22:03:51 & 0 & 3003 & 2.24 & 24/24 \\
+\bottomrule
+\end{longtable}
+Execution 参考记录为 5/5，各 24/24，Vitest Duration 1.90、1.29、1.20、1.18、1.57 秒，未见其五份原始终端日志。它与 QA 独跑分别记录。QA 单测首轮至第五轮均正常。真实浏览器独立探针另有英文 Progress 异常，详见缺陷 4。
+
+\section{独立构建、实际入口及预加载资源}
+\texttt{npm run build} 在清洁候选上执行一次，使用锁文件和上述工具版本，复核 Vite 预览入口和 SPA 深链。由 \texttt{dist/index.html} 抽取唯一模块入口与 modulepreload JS 四项，按路径去重。GNU gzip 1.13 \texttt{-n -c -6} 精确字节，同时使用 Node zlib \nolinkurl{1.3.2.1-motley-285e94b} 默认 \texttt{gzipSync} 作第二独立测量。
+
+\begin{longtable}{p{0.49\linewidth}rrrr}
+\toprule JS & 原始字节 & GNU gzip & Node gzip & Vite kB \\ \midrule
+\nolinkurl{index-o-PuZiPF.js} & 410197 & 120499 & 120682 & 121.87 \\ \hline
+\nolinkurl{persistence-D2DR4aHd.js} & 180138 & 55047 & 55442 & 55.68 \\ \hline
+\nolinkurl{globalResourceService-DbP9aPqf.js} & 14674 & 3953 & 3952 & 3.96 \\ \hline
+\nolinkurl{globalTaskService-B-_-CsW1.js} & 4063 & 1322 & 1319 & 1.32 \\ \hline
+\nolinkurl{timeEntryService-CQ_3vj8_.js} & 1106 & 606 & 603 & 0.60 \\ \hline
+合计（5 JS） & 610178 & 181427 & 181998 & 183.43 \\ \hline
+\bottomrule
+\end{longtable}
+按总字节除 1000，GNU = 181.427 kB，Node = 181.998 kB。Vite 报告计算由其 Rolldown 构建报告器执行，上表 Vite 列只提供分项两位小数显示值，合计 183.43 kB。未取得底层未舍入的 Vite 压缩字节。GNU/Node 与 Vite 显示合计分别差 −2.003 / −1.432 kB，差距大于五个小数显示项的精度范围，也反映实现与默认压缩差异。相同 Vite 口径下，独立结果对原基线 133.66 为 +49.77 kB，对父参考 183.34 为 +0.09 kB，对本候选历史记录 183.43 为 +0.00 kB。DEC-14 初始接受 +49.68 kB，随后已由 PM 登记 +49.77 kB。原版、父版数值取自参考证据，未使用它们的构建产物。
+
+本次 \texttt{dist/} 共 28 文件、1\,138\,891 字节，无符号链接。附录清单标准行为 \texttt{path<TAB>bytes<TAB>SHA-256<LF>}，UTF-8 按相对路径排序、无表头。清单 SHA-256：\nolinkurl{1f5042a9470e6d481412128d42599ea694dfd3e50870ce657f3469332e952ea3}。仅作为未来由 PM 单独授权的产物一致性基线。
+
+\section{冻结矩阵逐行}
+静态证据来自 Git 和源码。自动化证据来自独立 Node 24 命令或仓库外 QA 探针。浏览器使用 Chromium 156.0.8078.79 on Debian 13，独立隔离配置，规定路径、额外的实验选项卡与三视口实测。浏览器记录共 28 个规定 URL × 3 宽度 × 2 语言，包含 3 个预期显示错误页的扫描路径，另走有效实验查询参数。1440×900、1024×768、390×844，设备比例 1。语义属性证据只用于第 7 行。
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.035\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.76\linewidth}}
+\toprule 行 & 结论 & 预期、操作、结果与证据定位 \\ \midrule \endhead
+1 & PASS & 空存储首访中文和 html lang。清除隔离 origin 存储后从 / 进入，继续研究及 zh-CN 同时出现，pws.locale 缺失。静态 index.html 与浏览器 fresh-default。 \\ \hline
+2 & FAIL & 所有路由有可达且有标签的切换器、键盘保持焦点。全 28 路由渲染语言组，普通页面 Tab/Space 可切换并聚焦。两类详情深链及运行详情自动抢焦点，Research 目录详情打开时 Tab 和 Shift+Tab 各八次均停在关闭按钮。浏览器 routes 和 folder-real-keyboard-and-pointer，缺陷 1。 \\ \hline
+3 & FAIL & 双语即时更新且保留当前状态。普通页面和 Research 详情指针切换保持同一 document、原标题和面板，状态实时更新。材料成功结果在 en 页面仍显示中文。浏览器 material-result-locale，缺陷 2。 \\ \hline
+4 & PASS & 重载保存偏好，非法值回退。en 切换后重载显示英文，pws.locale=en。写入 fr 后导航显示 zh-CN。浏览器 persistence。 \\ \hline
+5 & FAIL & 导航、标题、标签页、按钮、表单及界面标签完整中文。附录 55 项双语采样与 28+4 路由检查。Venue Explorer 中文表头仍为 Track，代码字典同值、扫描允许该词。浏览器 venue-track，缺陷 5。 \\ \hline
+6 & PASS & 空态、危险提示、验证和错误本地化。空项目、空日历、无材料及无练习、实验无效路由、HTTP(S) 拒绝、DST gap/fold 和重确认警告均有对应语言。未知服务文本由 tm 加中文前缀保留原始详情，已记录覆盖边界。浏览器 behaviors 和附录。 \\ \hline
+7 & PASS & 地标、标签、title 和读屏专用文本语义本地化。比较了导航、课程区、详情面板 aria、控件 aria 与 title、输入 placeholder 和错误 note。深链详情分别有投稿机会详情面板、投稿详情面板。原始数据插值保持不变。浏览器 routes、semantic 采样和静态源码。实际发声列第 19 行。 \\ \hline
+8 & PASS & 日历月份、星期及日期时间按语言。两语保存折叠时点后取同一日历，中文 2027年10月／周日／00:30，英文 October 2027／SUN／12:30 AM。应用日期显示通过 Intl，原始日期输入由浏览器原生控件呈现。浏览器 study-009-dates 和独立 dates 探针。 \\ \hline
+9 & PASS & unknown 和 date-only 不虚构时间，exact 保留本地值和 IANA，DST gap/fold 保持。两语 UI 日期 2027-02-14 无时间，exact 显示 2027-10-31 02:30 (Europe/Berlin)，gap 拒绝，fold 要求选择。早/晚为 00:30Z/01:30Z，返回同一个本地 02:30。浏览器日期行为加独立 dates。 \\ \hline
+10 & PASS & 用户及演示内容、URL、文件名、IANA、计时标题保持。目录原题、Review 相关任务/学习标题、同名演示阶段 Experiments、QA-Review.pdf URL、Review-001.pdf、Europe/Berlin 和开始计时任务名跨语言保持。浏览器 behaviors、routes 与独立 fixture-note。 \\ \hline
+11 & PASS & 切换不改 IndexedDB 成员、schema 或备份。独立配置中生成实际任务计时、课程、考核和资料数据，植入一个明确标识的既有备份夹具。切换、切回与重载的两仓全内容指纹一致。DB 版本 1，records=10 域，migration-backups=1，学习 schema 3、planning schema 2、其他 schema 1。自动化原持久化及迁移套件通过，边界见正文。 \\ \hline
+12 & PARTIAL & 双词典、参数及零回退通过。独立 1608/1608 非空、无重复，参数集合一致。测试的 28 URL 和协议弹窗为零回退。原扫描在三个实验假深链得到错误页，且允许 UI 表头 Track 及掩码盲区。补走了真实 tab，不能把扫描通过当成全面覆盖。自动化与浏览器 supplement。 \\ \hline
+13 & PASS & 12 个旧英文套件断言不减并通过。同 Git blob，合计 216 旧测试通过。原 smoke 断言原样，i18n 新增测试 42 项。静态、独立 258/258 及细目。 \\ \hline
+14 & FAIL & 三宽度无控件溢出截断。在 390 时间线，375 客户宽、全页 scrollWidth 中文 429、英文 444。不同于正常局部滚动。1024 英文 Venue Explorer 快捷按钮右界 144.3 超出 78 px 侧栏。浏览器 layout-measurements 和 venue-1024-en，缺陷 3。 \\ \hline
+15 & FAIL & 全局计时、任务和详情 Escape 正确。双语任务按键归焦及计时启停、切语言标题保持、目录指针切换后归焦实测。英文 Progress 现有单元打开后立即 Escape 一次失败，6 秒后焦点仍为关闭按钮。浏览器 behaviors，缺陷 4。目录键盘限制见缺陷 1。 \\ \hline
+16 & PASS & 无新依赖，报告首屏 JS。两个依赖文件 Git blob 原样。实际 5 JS 610178 B，GNU gzip 181427 B，Vite 同口径 183.43 kB。静态、构建和清单。 \\ \hline
+17 & PARTIAL & 精确 head 的独立命令和 smoke 通过，原始 CI 保留矛盾。QA 258/258、五轮 24/24、独立 Chromium smoke 30/0。CI attempt 1 257/258 为失败，attempt 2 258/258 为成功，根因仍未确定。命令及两次原始 CI。 \\ \hline
+18 & NOT VERIFIED & NOT VERIFIED（留待阶段 3B 真机补验）。未执行 Windows Chrome Guest 三尺寸双语及 Windows Progress 时序。独立 Linux 渲染限本阶段。 \\ \hline
+19 & NOT VERIFIED & NOT VERIFIED（留待阶段 3B 核查 / 保留 A11Y-SR-1）。已查语言属性、焦点和语义，当前阶段无实际读屏发声证据。 \\ \hline
+20 & PARTIAL & 007–009 双语回归。课程概览、学习单元、双语建题、考核、创建往年试卷及安排练习、Calendar 确认警告有实测。008 英文现有单元立即 Escape 出现异常，007 材料完成文案切换残留中文。既有英文自动化通过，不冲销浏览器缺陷。 \\ \hline
+\bottomrule
+\end{longtable}
+
+\section{缺陷及证据细节}
+P0 = 0，P1 = 0，P2 = 5。缺陷按已观察的范围和可绕过的交互分级，未作产品修复。
+\begin{enumerate}
+\item \textbf{P2 · 已打开详情时键盘不能抵达语言切换器（行 2、15）。} 正常浏览 Research / Adaptive Agents 概览，Tab 到目录按钮并按 Space。面板已挂载，关闭按钮自动获焦。连续 Tab 8 次，再 Shift+Tab 8 次，焦点均停在关闭详情按钮。另在两类投稿深链与运行详情观测到焦点受限。保持同一目录面板，用真实指针点击 English、中文，状态 不可用 → Unavailable → 不可用，标题仍是 \texttt{Research / Adaptive Agents}，两次焦点均在相应切换按钮。按 Escape 关闭并回目录按钮。源码 \texttt{InspectorShell.tsx} 自身循环 Tab。测试中的程序聚焦可越过它，不等同键盘可达。单项返工的内容更新通过，真实键盘部分失败。
+\item \textbf{P2 · 材料导入完成提示保留原语言（行 3、20）。} Study → System Theory I → Materials → 添加课程资料，用既有合成演示资料 \texttt{evaluation-config.yaml} 执行关联。中文提示“已关联 evaluation-config.yaml，未复制资料。”，通过 9 次 Tab 到 English 并按 Space，按钮保有焦点，同一 document 的窗口标题立即显示 Add course materials，成功提示仍为中文。源码 \texttt{MaterialImportWizard.tsx} 把已译字符串作为 result 存入状态。证据 \texttt{extra-ui.jsonl}。
+\item \textbf{P2 · 响应式时间线和英文 Venue Explorer 分栏（行 14）。} 390×844 打开研究时间线。15 px 纵向滚动条后 document.clientWidth=375，中文和英文 scrollWidth 分别 429/444。里程碑输入中文为 client 187 / scroll 212，输入已存在标题容纳受限。超出的是整页，区别于 1440/1024 处的时间轴局部滚动。1024×768 打开英文 Venue Explorer，侧栏 x=0--78，快捷按钮 x=36--144.3，文字 x=43--105.9。页面 client/scroll 都为 1009，属于局部越界。截图与数值分别见 \texttt{route-15-390-zh.png}、\texttt{venue-1024-en.png}、\texttt{layout-measurements}。三尺寸均有真实 Chromium 渲染，不代替 Windows 补验。
+\item \textbf{P2 · 英文 Progress 从已有单元打开后立即 Escape 未关闭（行 15、20）。} 在 System Theory I 的 Progress 先创建 \texttt{QA 008 en Review}。新建路径的稳定后 Escape 回输入框。让原有单元按钮获焦，按 Enter 打开，等待详情首次可见后立即发出 Escape，预期卸载并把焦点交还该按钮。首次实测等待 6000 ms 后仍有同一标题的面板，\texttt{document.activeElement} 为 \texttt{button[aria-label="Close learning unit inspector"]}。保留首个观察的堆栈、DOM、活动元素和上述时序，没有重跑该步骤。该浏览器操作不同于原始 CI 在创建后按 Escape 的路径，不能认定二者根因相同。中文版创建后和从单元按钮打开后的操作通过。未取得按键到 effect 注册的毫秒级时间，也未区分监听未注册、关闭失败和重新打开。\texttt{behaviors.jsonl} 的 \texttt{study-007-008-en} 保存第一份证据。英文 Exercises 在全量旧测试通过并由路由实测打开，同一序列在该异常处停止。另从 Exercises 正常入口独立创建英文集合与编码 QA-en-01，打开了 Exercise inspector。该补充只检查独立的 Exercises 入口。
+\item \textbf{P2 · 中文 Venue Explorer 表头仍显示 Track，扫描器未检出（行 5、12）。} 打开 /research/venues，切换 zh-CN，表头 Track 保持原文，词典同值且扫描 keep 列表排除该词。它是界面栏目名，分别记录为缺陷。Main Track 等演示数据保持原题。另发现 28 用例中编号 10--12 进入已本地化的无效路径页而非三个实验功能。用产品真实查询参数补走。\texttt{venue-track}、\texttt{experiment-real-tab-entry-points} 提供独立证据。
+\end{enumerate}
+
+空项目四个资源按钮在 zh-CN → en → zh-CN 中全部禁用，四个原始状态指示点保持。实际项目种子四项为离线或未连接，切换后图标一致。独立渲染夹具提供可用的 No shortcuts 笔记和 connected 仓库，按钮实际点击返回原始标题与 Available，两语均显示外链图标，离线项继续用状态点。\texttt{empty-resource-icons-live} 和 \texttt{fixture-note}。两类深链正确进入 Atlas Research Conference 和 Adaptive Research Agents — Manuscript 的详情。在已打开的 Add Resource 对话框中，\texttt{ftp://example.org} 两语均拒绝，输入保持原值。\texttt{resource-protocol-and-file-literal}。
+
+独立词典探针遍历全部键，1608/1608、键集合/占位参数一致、无空项，无 \texttt{t} 回退。已执行整套扫描。同名演示字面量如 Experiments、Artifacts 可被掩码，带数字/点/连字符的片段（如 P2.1 Controls）可整个被遮罩。\texttt{tx} 未知内容可原样通过且不计回退，\texttt{tm} 对未知内容可显示中文前缀＋原文。中文词典采用考核、考试、往年试卷、详情面板、资料等术语。Track 的界面残留见缺陷 5。
+
+隔离 IndexedDB 检查读取两仓全部记录，包括已有标识的合成备份。四次序列化 SHA-256 都为 \nolinkurl{9613fc1bb82f5b1ea826da3ae40dc8d882514acdb09d46db5dd0f782019c7618}（中文、英文、回中文、重载）。浏览器证据范围是已有记录/备份跨切换和重载，迁移备份的失败重试与并发由原 Persistence 自动化验证。操作对象均为本次隔离夹具。
+
+007/009 补充入口实测：经材料窗口对合成 ZIP 作 metadata-only 索引（1 项），再在英文和中文分别以 QA-year-2026.pdf 建往年试卷、打开资料权限状态、安排一次练习，均进入对应语种详情。文件名和标题均保留。记录见 \texttt{past-papers.jsonl}。
+
+\section{附录 A · 28 条扫描路由及实际状态}
+下表保留测试原顺序。浏览器实测比较同一 document 的双语 DOM 和地点，并留存真实布局数据。\texttt{/research/projects/adaptive-agents} 缩写为 \texttt{P}，\texttt{/study/courses/offering-system-theory-ws26} 缩写为 \texttt{C}。
+\begin{longtable}{rp{0.59\linewidth}p{0.31\linewidth}}
+\toprule 编号 & 路径 & 实际界面 \\ \midrule \endhead
+1 & \nolinkurl{/research/venues/venue-atlas/opportunities/opp-atlas-main} & 会议机会详情：Atlas Research Conference \\ \hline
+2 & \nolinkurl{/research/submissions/submission-atlas-draft} & 投稿详情：Adaptive Research Agents — Manuscript \\ \hline
+3 & \nolinkurl{P/overview} & 研究概览 \\ \hline
+4 & \nolinkurl{P/literature} & 项目文献库 \\ \hline
+5 & \nolinkurl{P/tasks} & 项目任务 \\ \hline
+6 & \nolinkurl{P/experiments} & 实验列表 \\ \hline
+7 & \nolinkurl{P/experiments/exp-evaluation} & 实验概览 \\ \hline
+8 & \nolinkurl{P/experiments/exp-evaluation/runs} & 实验默认页（真实 runs 用 ?tab=runs） \\ \hline
+9 & \nolinkurl{P/experiments/exp-evaluation/runs/run-baseline} & 运行详情：Baseline · no reflection \\ \hline
+10 & \nolinkurl{P/experiments/exp-evaluation/results} & 本地化无效路径页 \\ \hline
+11 & \nolinkurl{P/experiments/exp-evaluation/artifacts} & 本地化无效路径页 \\ \hline
+12 & \nolinkurl{P/experiments/exp-evaluation/notes} & 本地化无效路径页 \\ \hline
+13 & \nolinkurl{P/experiments/exp-evaluation/compare?runs=run-baseline,run-reflection} & 运行比较 \\ \hline
+14 & \nolinkurl{P/files} & 文件与资料 \\ \hline
+15 & \nolinkurl{P/timeline} & 研究时间线 \\ \hline
+16 & \nolinkurl{P/submissions} & 投稿工作区 \\ \hline
+17 & \nolinkurl{/research/projects/empty-project/overview} & 空项目概览 \\ \hline
+18 & \nolinkurl{/research/literature} & 全局文献 \\ \hline
+19 & \nolinkurl{/research/venues} & 会议期刊浏览 \\ \hline
+20 & \nolinkurl{/resources} & 全局资料 \\ \hline
+21 & \nolinkurl{/calendar} & 全局日历 \\ \hline
+22 & \nolinkurl{/tasks} & 全局任务 \\ \hline
+23 & \nolinkurl{/study/courses} & 课程列表 \\ \hline
+24 & \nolinkurl{C/overview} & 课程概览 \\ \hline
+25 & \nolinkurl{C/materials} & 课程资料 \\ \hline
+26 & \nolinkurl{C/progress} & 学习进度 \\ \hline
+27 & \nolinkurl{C/exercises} & 习题及作答记录 \\ \hline
+28 & \nolinkurl{C/exams} & 考试及往年试卷 \\ \hline
+\bottomrule
+\end{longtable}
+补充真实实验选项卡：\nolinkurl{P/experiments/exp-evaluation?tab=runs}、\nolinkurl{P/experiments/exp-evaluation?tab=results}、\nolinkurl{P/experiments/exp-evaluation?tab=artifacts}、\nolinkurl{P/experiments/exp-evaluation?tab=notes}。两语均进入有效内容。两类投稿详情在三视口均确认打开目标面板。非目标账号和真实旧数据不参与。
+
+\section{附录 B · 55 项中文文案实测}
+编号引用附录 A。宽度表示可辨认的双语文本样本。“无控件裁切”表示匹配采样的控件未测到 scrollWidth 超出 clientWidth，纯段落/标题以 DOM 可见文字核对。术语统一检查涵盖研究、复现、资料、考核、往年试卷及详情面板。整页时间线与英文窄栏缺陷另见第 14 行。
+\begin{longtable}{rp{0.16\linewidth}p{0.29\linewidth}p{0.23\linewidth}p{0.20\linewidth}}
+\toprule 路由 & 位置 & 英文原文 & 中文实测 & 宽度及裁切 \\ \midrule \endhead
+1 & 主标题 & Venue Explorer & 会议期刊浏览 & 1440/1024/390。无控件裁切 \\ \hline
+1 & 详情小节 & Identity \& source & 标识与来源 & 1440/1024/390。无控件裁切 \\ \hline
+1 & 详情小节 & Scope \& fit & 范围与匹配度 & 1440/1024/390。无控件裁切 \\ \hline
+1 & 详情小节 & All deadlines & 全部截止日期 & 1440/1024/390。无控件裁切 \\ \hline
+1 & 详情小节 & Requirements & 投稿要求 & 1440/1024/390。无控件裁切 \\ \hline
+1 & 详情小节 & Evidence \& change history & 依据与变更历史 & 1440/1024/390。无控件裁切 \\ \hline
+1 & 详情地标 & Opportunity inspector & 投稿机会详情面板 & 1440/1024/390。无控件裁切 \\ \hline
+2 & 详情小节 & Actual workflow & 实际流程 & 1440/1024/390。无控件裁切 \\ \hline
+2 & 详情小节 & Submitted package snapshot & 已提交稿件快照 & 1440/1024/390。无控件裁切 \\ \hline
+2 & 详情小节 & Status history & 状态历史 & 1440/1024/390。无控件裁切 \\ \hline
+3 & 导航地标 & Global navigation & 全局导航 & 1440/1024/390。无控件裁切 \\ \hline
+3 & 研究卡片 & Continue research & 继续研究 & 1440/1024/390。无控件裁切 \\ \hline
+3 & 研究卡片 & Project progress & 项目进度 & 1440/1024/390。无控件裁切 \\ \hline
+3 & 研究卡片 & Next actions & 下一步 & 1440/1024/390。无控件裁切 \\ \hline
+3 & 研究卡片 & Recent literature & 最近文献 & 1440/1024/390。无控件裁切 \\ \hline
+3 & 研究卡片 & Experiment activity & 实验动态 & 1440/1024/390。无控件裁切 \\ \hline
+3 & 研究卡片 & Quick resources & 常用资料 & 1440/1024/390。无控件裁切 \\ \hline
+3 & 研究卡片 & Time investment & 时间投入 & 1440/1024/390。无控件裁切 \\ \hline
+3 & 研究卡片 & Research roadmap & 研究路线图 & 1440/1024/390。无控件裁切 \\ \hline
+3 & 研究卡片 & Upcoming milestones & 即将到来的里程碑 & 1440/1024/390。无控件裁切 \\ \hline
+5 & 任务栏目 & Unscheduled backlog & 未排期待办 & 1440/1024/390。无控件裁切 \\ \hline
+7 & 实验栏目 & Objective & 目标 & 1440/1024/390。无控件裁切 \\ \hline
+7 & 实验栏目 & Recent runs & 最近运行 & 1440/1024/390。无控件裁切 \\ \hline
+7 & 实验栏目 & Key results & 主要结果 & 1440/1024/390。无控件裁切 \\ \hline
+7 & 实验栏目 & Reproduction context & 复现信息 & 1440/1024/390。无控件裁切 \\ \hline
+7 & 实验栏目 & Evidence \& resources & 证据与资料 & 1440/1024/390。无控件裁切 \\ \hline
+7 & 实验栏目 & Research context & 研究背景 & 1440/1024/390。无控件裁切 \\ \hline
+7 & 实验栏目 & Reproduction readiness & 复现准备度 & 1440/1024/390。无控件裁切 \\ \hline
+9 & 运行详情 & Edit manual metadata & 编辑手动元数据 & 1440/1024/390。无控件裁切 \\ \hline
+9 & 运行详情 & Parameter \& metric context & 参数与指标信息 & 1440/1024/390。无控件裁切 \\ \hline
+9 & 运行详情 & Code \& environment & 代码与环境 & 1440/1024/390。无控件裁切 \\ \hline
+9 & 运行详情 & Dataset \& protocol & 数据集与评测协议 & 1440/1024/390。无控件裁切 \\ \hline
+10 & 错误态 & Experiment route not found & 实验页面不存在 & 1440/1024/390。无控件裁切 \\ \hline
+13 & 实验比较 & Comparison note & 比较备注 & 1440/1024/390。无控件裁切 \\ \hline
+14 & 资料栏目 & Virtual collections & 虚拟分类 & 1440。无控件裁切 \\ \hline
+15 & 时间线栏目 & Milestones & 里程碑 & 1440/1024/390。无控件裁切 \\ \hline
+15 & 时间线栏目 & Submission deadlines & 投稿截止日期 & 1440/1024/390。无控件裁切 \\ \hline
+17 & 空项目 & No resumable context yet & 还没有可恢复的工作状态 & 1440/1024/390。无控件裁切 \\ \hline
+17 & 空项目 & No research stages configured & 未配置研究阶段 & 1440/1024/390。无控件裁切 \\ \hline
+17 & 空项目 & No literature linked & 未关联文献 & 1440/1024/390。无控件裁切 \\ \hline
+17 & 空项目 & No tracked time & 没有计时记录 & 1440/1024/390。无控件裁切 \\ \hline
+18 & 页标题 & Global literature & 全局文献 & 1440/1024/390。无控件裁切 \\ \hline
+21 & 空日历 & No items in this month & 本月没有条目 & 1440/1024/390。无控件裁切 \\ \hline
+22 & 页标题 & Global tasks & 全局任务 & 1440/1024/390。无控件裁切 \\ \hline
+23 & 页标题 & Courses & 课程 & 1440/1024/390。无控件裁切 \\ \hline
+24 & 课程栏目 & Course tasks & 课程任务 & 1440/1024/390。无控件裁切 \\ \hline
+24 & 课程栏目 & Canonical course progress & 课程统一进度 & 1440/1024/390。无控件裁切 \\ \hline
+24 & 课程栏目 & Indexed resources & 已索引资料 & 1440/1024/390。无控件裁切 \\ \hline
+25 & 材料空态 & No matching materials & 没有匹配的资料 & 1440/1024/390。无控件裁切 \\ \hline
+26 & 进度表单标签 & New learning unit & 新学习单元 & 1440/1024/390。无控件裁切 \\ \hline
+26 & 进度按钮 & Add unit & 添加单元 & 1440/1024/390。无控件裁切 \\ \hline
+27 & 练习栏目 & Exercise sets and attempts & 习题集与作答记录 & 1440/1024/390。无控件裁切 \\ \hline
+27 & 练习空态 & No exercise sets yet & 还没有习题集 & 1440/1024/390。无控件裁切 \\ \hline
+28 & 考试表单标签 & New assessment title & 新考核名称 & 1440/1024/390。无控件裁切 \\ \hline
+28 & 考试标签页 & Past Papers & 往年试卷 & 1440/1024/390。无控件裁切 \\ \hline
+\bottomrule
+\end{longtable}
+
+\section{附录 C · 改动文件与模式}
+起点至候选以 \texttt{git diff --raw --no-abbrev} 枚举。M 是 100644 → 100644，A 是 000000 → 100644。未出现删除、重命名或可执行权限变化。星号为父至候选五个返工文件。逐文件归类与起止完整 diff 存于本次 QA 证据。
+\begin{longtable}{lp{0.60\linewidth}p{0.28\linewidth}}
+\toprule 模式 & 路径 & 核查范围 \\ \midrule \endhead
+A & \nolinkurl{.github/workflows/i18n-01-ci.yml} & DEC-13 只读 CI \\ \hline
+M & \nolinkurl{index.html} & 首访语言 \\ \hline
+M & \nolinkurl{src/App.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/components/AppShell.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/components/GlobalCalendarPage.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/components/GlobalTasksPage.tsx} & 原有界面、标签及文案 \\ \hline
+M* & \nolinkurl{src/components/Inspector.tsx} & 实时翻译原始状态 \\ \hline
+M & \nolinkurl{src/components/InspectorShell.tsx} & 原有界面、标签及文案 \\ \hline
+A & \nolinkurl{src/components/LanguageSwitcher.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/components/TaskInspector.tsx} & 原有界面、标签及文案 \\ \hline
+M* & \nolinkurl{src/features/research/components/ContinueResearch.tsx} & 语义资源状态和图标 \\ \hline
+M & \nolinkurl{src/features/research/components/NextActions.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/components/ProjectHeader.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/components/ProjectProgress.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/components/RecentLiterature.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/components/ResearchRoadmap.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/components/ResearchTabs.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/components/TimeInvestment.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/components/UpcomingMilestones.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/experiments/components/CompareRuns.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/experiments/components/ExperimentDetail.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/experiments/components/ExperimentDialog.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/experiments/components/ExperimentList.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/experiments/components/ExperimentsWorkspace.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/experiments/components/RecentExperiment.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/experiments/components/RunInspector.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/literature/components/CollectionNavigator.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/literature/components/LiteratureLibrary.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/literature/components/LiteratureToolbar.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/literature/components/PaperInspector.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/literature/components/PaperTable.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/planning/components/ResearchTasks.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/planning/components/ResearchTimeline.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/resources/components/AddResourceDialog.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/resources/components/QuickResources.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/resources/components/ResourceCenter.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/resources/components/ResourceInspector.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/submissions/components/ProjectSubmissions.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/submissions/components/SubmissionInspector.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/submissions/components/VenueExplorer.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/research/submissions/services/deadlineTime.ts} & 显示格式和服务文案 \\ \hline
+M & \nolinkurl{src/features/study/components/CourseLibrary.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/study/components/CourseResourceInspector.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/study/components/CourseWorkspace.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/study/components/ExamsView.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/study/components/ExercisesView.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/study/components/LearningProgressView.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/study/components/MaterialImportWizard.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/study/components/StudyTabs.tsx} & 原有界面、标签及文案 \\ \hline
+M & \nolinkurl{src/features/study/services/examDates.ts} & 显示格式和服务文案 \\ \hline
+A & \nolinkurl{src/i18n/I18nProvider.tsx} & 同步本地化与格式化 \\ \hline
+A & \nolinkurl{src/i18n/core.ts} & 同步本地化与格式化 \\ \hline
+A* & \nolinkurl{src/i18n/i18n.test.tsx} & 新增词典、路由和返工测试 \\ \hline
+A & \nolinkurl{src/i18n/index.ts} & 同步本地化与格式化 \\ \hline
+A* & \nolinkurl{src/i18n/locales/en.ts} & 双词典、占位参数 \\ \hline
+A* & \nolinkurl{src/i18n/locales/zh-CN.ts} & 双词典、占位参数 \\ \hline
+A & \nolinkurl{src/i18n/patterns.ts} & 同步本地化与格式化 \\ \hline
+M & \nolinkurl{src/setupTests.ts} & 原英文用例初始化 \\ \hline
+M & \nolinkurl{src/styles.css} & 切换器和窄栏布局 \\ \hline
+M & \nolinkurl{src/utils/timeDuration.ts} & 显示格式和服务文案 \\ \hline
+M & \nolinkurl{tools/ci/module-009-browser-smoke.mjs} & 英文 smoke 初始化 \\ \hline
+\bottomrule
+\end{longtable}
+
+\section{附录 D · dist 逐文件完整性清单}
+\begin{longtable}{p{0.35\linewidth}rp{0.53\linewidth}}
+\toprule 相对路径 & 字节 & SHA-256 \\ \midrule \endhead
+\nolinkurl{_redirects} & 19 & {\fontsize{7}{8}\selectfont \nolinkurl{6036983e5fc00f0169c9e939b1816ed771eee00e27f2fcc517b819041460b9ef}} \\ \hline
+\nolinkurl{assets/CourseLibrary-BPqblvFP.js} & 3769 & {\fontsize{7}{8}\selectfont \nolinkurl{541491eaaedcdeee627a0853122df7d6bb30fcaf2cafb0460008ea7d93eeff51}} \\ \hline
+\nolinkurl{assets/CourseWorkspace-BmJVRv9n.js} & 213791 & {\fontsize{7}{8}\selectfont \nolinkurl{6af5a85f98129eaaf845a248d66bbd6630b111c456444e4da9ad99032b6af141}} \\ \hline
+\nolinkurl{assets/ExperimentsWorkspace-Csf_7FWK.js} & 48819 & {\fontsize{7}{8}\selectfont \nolinkurl{9ceb0931a376f975c9f1cf711837db835340e0789e804ddd2122d90c253cf270}} \\ \hline
+\nolinkurl{assets/GlobalCalendarPage-B64YSvXi.js} & 10479 & {\fontsize{7}{8}\selectfont \nolinkurl{78ed35a9f5f67055f95acea2be824a0ee3e247a9cf3cfd4cb129cab6d84cd2f7}} \\ \hline
+\nolinkurl{assets/GlobalTasksPage-CErn_lie.js} & 7311 & {\fontsize{7}{8}\selectfont \nolinkurl{d3b59d655921ce87ca1e02911faeb1387d876ceedc965e30359e71623c713e3a}} \\ \hline
+\nolinkurl{assets/LiteratureLibrary-f9YFdKTA.js} & 70606 & {\fontsize{7}{8}\selectfont \nolinkurl{baca046fa057fd87860067c5c90d0a0ffe583eb3d7d337e94bfee8a4445c75f8}} \\ \hline
+\nolinkurl{assets/ProjectSubmissions-Gr_LBu6y.js} & 11443 & {\fontsize{7}{8}\selectfont \nolinkurl{cfcc2437aafb0a38f76d8f04604b1bb31729662296b549b525f5b17a527d8d57}} \\ \hline
+\nolinkurl{assets/ResourceCenter-QWxRbGSR.js} & 26648 & {\fontsize{7}{8}\selectfont \nolinkurl{d0e55749eaa2b56de5129e1d8ab67d1f622046d9b90234e53ea768e2632e6f89}} \\ \hline
+\nolinkurl{assets/SubmissionInspector-Ve1bLfaB.js} & 15671 & {\fontsize{7}{8}\selectfont \nolinkurl{810684c0654023e03f79119fd37b1436b59a4544a9f8dc49cf46764af8447122}} \\ \hline
+\nolinkurl{assets/VenueExplorer-DDLRiies.js} & 8325 & {\fontsize{7}{8}\selectfont \nolinkurl{aa6e47baf69cfa957d5a330af652f6117f825851c3d9e3bd7832342a44ddc731}} \\ \hline
+\nolinkurl{assets/archive-6OtnYFuN.js} & 288 & {\fontsize{7}{8}\selectfont \nolinkurl{032b19d07f07368bc9d3ef9c5321d3d0e57e8d871f9f6fb0ca0b6f00ff1227ab}} \\ \hline
+\nolinkurl{assets/chevron-right-DVMtZuiD.js} & 165 & {\fontsize{7}{8}\selectfont \nolinkurl{0952f56917726ff57af7ee8dd478a9321ae2f50699d30bcbb00ab6f3029764f9}} \\ \hline
+\nolinkurl{assets/cloud-off-Ilc0Qv_Y.js} & 335 & {\fontsize{7}{8}\selectfont \nolinkurl{736431f5a9194e2b1cfdfd9aece4f51aad5ff2b4e6a865077a5772ae80f6e041}} \\ \hline
+\nolinkurl{assets/file-check-corner-yXXOlH96.js} & 375 & {\fontsize{7}{8}\selectfont \nolinkurl{060407a0386e8e2c4a40a024a5748575fc408048af39c64c9fdeefb508e23d26}} \\ \hline
+\nolinkurl{assets/file-question-mark-d5qTfBv0.js} & 395 & {\fontsize{7}{8}\selectfont \nolinkurl{5e4fd110838351501d2f36e62a92b37828f7b20df994bd1e56de4a0287dd283d}} \\ \hline
+\nolinkurl{assets/funnel-zduKyKWu.js} & 310 & {\fontsize{7}{8}\selectfont \nolinkurl{e61871ab1028cd9a59ece9bd59e65118c6f42d221bc22f5e48e29241a0c900d0}} \\ \hline
+\nolinkurl{assets/globalResourceService-DbP9aPqf.js} & 14674 & {\fontsize{7}{8}\selectfont \nolinkurl{1ffd811ffaa2ba1bea6dcb67c16dd14ce9b3b15319981986778083934f280740}} \\ \hline
+\nolinkurl{assets/globalTaskService-B-_-CsW1.js} & 4063 & {\fontsize{7}{8}\selectfont \nolinkurl{4257e58f0d696f3ce6b5b16db8c0155b2ec5fc7745c6d3a470d4ad159cc87aca}} \\ \hline
+\nolinkurl{assets/index-Sn2TW2qh.css} & 107446 & {\fontsize{7}{8}\selectfont \nolinkurl{94c184e837ab264cb32f536399b8458e315f786718b921cbba445230c7eeb58f}} \\ \hline
+\nolinkurl{assets/index-o-PuZiPF.js} & 410197 & {\fontsize{7}{8}\selectfont \nolinkurl{c4a3d9521de937298dfce81ab9fcc48f3167b33962a8b50e63c48b5308fea49b}} \\ \hline
+\nolinkurl{assets/library-BM-BkjB3.js} & 582 & {\fontsize{7}{8}\selectfont \nolinkurl{b7400f3f81f8d6dacba1ffdcfca6d44882cc29a99d25cd993688a16f6e42b797}} \\ \hline
+\nolinkurl{assets/link-2-off-COd21TCJ.js} & 329 & {\fontsize{7}{8}\selectfont \nolinkurl{51b438ac9da602ae46939d6272910b0f0504caae8a21df1eb09afdb064fee4a0}} \\ \hline
+\nolinkurl{assets/persistence-D2DR4aHd.js} & 180138 & {\fontsize{7}{8}\selectfont \nolinkurl{b0fb38ed3857ed7ca23734bd0f2b666761a6cb49dd6b04ddcfecc064ebc4b27d}} \\ \hline
+\nolinkurl{assets/shield-exclamation-point-w3B_hIyK.js} & 425 & {\fontsize{7}{8}\selectfont \nolinkurl{f0863b74d7fec52a6d6cb721db51b609ab4896708cdc2b1baa48ec70bff7c1ac}} \\ \hline
+\nolinkurl{assets/timeEntryService-CQ_3vj8_.js} & 1106 & {\fontsize{7}{8}\selectfont \nolinkurl{a5eb0be48200157872cf6a9549b7c2318ef6888b66fe71a87e0a77e9ec65f355}} \\ \hline
+\nolinkurl{assets/triangle-exclamation-point-CpfZ1dUm.js} & 356 & {\fontsize{7}{8}\selectfont \nolinkurl{4b93baba0c9225b096b9228de888d12412dd89c0381de5629106d842a8e74f4d}} \\ \hline
+\nolinkurl{index.html} & 826 & {\fontsize{7}{8}\selectfont \nolinkurl{7a9a7d219b4fb9956d149e1ca20d98b1814fe5dd89a71246133f9d9bfd0791cf}} \\ \hline
+\bottomrule
+\end{longtable}
+
+\section{交付前复核}
+2026-12-29 22:16:55 UTC 再查 \texttt{refs/pull/22/head} 与 \texttt{refs/heads/i18n-01}，与本地 detached HEAD 和报告构建 SHA 均为 \nolinkurl{cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8}。候选工作区 \texttt{git status --porcelain=v1 -uall} 无输出。PR 仍 OPEN / DRAFT，Issue 仍 OPEN。使用保留清单对 dist 逐文件复验，摘要一致。
+
+\textbf{仅阶段 3A，阶段 3B 尚未完成，不构成最终 G3 PASS。}
+\end{document}
