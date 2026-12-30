@@ -24,15 +24,15 @@
 ## 2. 权威文件（必须完整合读）
 
 1. `docs/governance/PWS_FILE_BUS_WORKFLOW.md`（`PWS-GOV-02`）与 `docs/windows/EXECUTION_WINDOW_START.md`
-2. `docs/handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_03.md` 与 `EXECUTION_AUTHORIZATION_ADDENDUM_03A.md`（**本轮主授权**）
+2. `docs/handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_03.md`、`EXECUTION_AUTHORIZATION_ADDENDUM_03A.md` 与 `EXECUTION_AUTHORIZATION_ADDENDUM_03B.md`（**本轮主授权，03B 覆盖旧条件许可**）
 3. `docs/handoffs/I18N-01/I18N-01_STAGE3A_REMEDIATION_DESIGN.md`（**§1–§6 全部技术细节**）
 4. `docs/handoffs/I18N-01/DESIGN_APPROVED.md`、`EXECUTION_AUTHORIZATION.md`、`ADDENDUM_01`、`ADDENDUM_02`
 5. 阶段 3A 原始 QA 报告：`i18n-01-run-reports@3889bc4677807399ae12b143542a7fcfb62ead28:docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_STAGE3A_cd95f29.tex`
 6. **冻结 QA 计划路径（仅抄路径，不执行独立 QA）：** `docs/handoffs/I18N-01/QA_PLAN.md`（及附录 01–03；新 SHA 后续由 Design 另发附录 04 重锚）
 
-## 3. 详细返修任务与白名单（逐字同 Addendum 03 §1–§3）
+## 3. 详细返修任务与白名单（Addendum 03 §1–§3，受 03B 禁改约束）
 
-- **5 项 P2 返修：** ① 方案 A 面板/向导内语言切换 + 深链关闭安全落点（`VenueExplorer.tsx`、`App.tsx`）；② 先在旧 SHA `cd95f29` 仓库外探针记录 Progress Escape 轨迹，`InspectorShell` 改有序 `useLayoutEffect` 先注册后聚焦（`LearningProgressView.tsx` 仅在轨迹证实监听收到 Escape 但路由选择仍回写时条件修改并附前后轨迹）；③ `MaterialImportWizard` 与 `ResourceInspector` 结构化结果消除缓存译文；④ 390px 时间线 `.timeline-module` 作用域 CSS 与 1024px 侧栏两快捷图标；⑤ `Track → 投稿方向` 6 处译值、`evaluation, robotics → 评估, 机器人`、`Module 008 → 模块 008`、校正实验编号 8/10–12 为 `?tab=` 路由 + 单列 `/results` 负例、收紧扫描掩码与新增 `src/i18n/stage3a-remediation.test.tsx`。
+- **5 项 P2 返修：** ① 方案 A 面板/向导内语言切换 + 深链关闭安全落点（`VenueExplorer.tsx`、`App.tsx`）；② 先在旧 SHA `cd95f29` 仓库外探针记录 Progress Escape 轨迹，`InspectorShell` 改有序 `useLayoutEffect` 先注册后聚焦（本轮 `LearningProgressView.tsx` 禁改；轨迹若证实需改，留证 STOP）；③ `MaterialImportWizard` 与 `ResourceInspector` 结构化结果消除缓存译文；④ 390px 时间线 `.timeline-module` 作用域 CSS 与 1024px 侧栏两快捷图标；⑤ `Track → 投稿方向` 6 处译值、`evaluation, robotics → 评估, 机器人`、`Module 008 → 模块 008`、校正实验编号 8/10–12 为 `?tab=` 路由 + 单列 `/results` 负例、收紧扫描掩码与新增 `src/i18n/stage3a-remediation.test.tsx`。
 - **直接授权修改（`i18n-01`）：** `src/components/InspectorShell.tsx`、`src/components/LanguageSwitcher.tsx`、`src/components/AppShell.tsx`、`src/features/study/components/MaterialImportWizard.tsx`、`src/features/research/resources/components/ResourceInspector.tsx`、`src/styles.css`、`src/i18n/locales/zh-CN.ts`、`src/i18n/locales/en.ts`、`src/i18n/i18n.test.tsx`、`src/i18n/stage3a-remediation.test.tsx`（新增）、`src/features/research/submissions/components/VenueExplorer.tsx`（仅直达机会关闭落点）、`src/App.tsx`（仅 `SubmissionDeepLinkPage` 关闭落点）。
 - **本轮明确禁止修改：** `src/features/study/components/LearningProgressView.tsx`；即使新轨迹指向此路径，也须留证 STOP 并回 PM，不能自行扩权。
 - **严禁修改：** 原 12 个测试文件、`setupTests.ts`、`module-009-browser-smoke.mjs`、`.github/workflows/**`、`package.json`、lockfile、构建配置、持久化、schema/types、迁移、种子、服务、`CourseWorkspace.tsx`、`WorkspaceResumeService.ts`、`ResearchTimeline.tsx`、时区计算、同步词典架构、冻结文档；禁止提交探针、禁止合并 `main` 进 `i18n-01`、禁止强推、禁止降级使用非 Node 24、禁止自行复跑失败 CI、禁止自动关 WSL/改宿主系统、禁止代写独立 QA verdict / 转 Ready / 合并 / 关 Issue。
@@ -48,3 +48,5 @@
 ## 5. STOP 条件
 
 若独立环境、权限或会话/工作区隔离不能证实、发现需要改 LearningProgressView.tsx、远端 `i18n-01` / PR #22 HEAD 不等于 `cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8`、容器无法合法取得 Node 24.x 或仓库外无头 Chromium 能力、需要白名单外文件、出现超出 §2 路径的并发导航问题、新 exact-head CI 失败或环境阻断，立即在 `docs/bus/EXECUTION_TO_PM.md` 写 `seq=5 status=STOP`（`re=PM_TO_EXECUTION.md@7`，`task_id=I18N-01-3A-REWORK-01R3`）附完整证据回流 PM 并停止。
+
+> **派发前勘误（非新业务消息）：** 本 seq7 首次落盘 `198b9e66dea3311fca6d36a1d23789a98e3ea50b` 后、转发执行者前修正 §2 文件列表和 §3 一处继承的旧条件括注；重复之前已经明确的 03B 禁改要求，非增加任务或许可，不重新消费 seq4。原提交留档。
