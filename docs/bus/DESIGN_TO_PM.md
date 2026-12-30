@@ -1,9 +1,9 @@
-<!-- BUS from=DESIGN to=PM seq=4 re=PM_TO_DESIGN.md@7 status=DONE updated=2026-12-29T23:32:18+01:00 task_id=I18N-01-3A-FIX-DESIGN -->
-# Design → PM · 3A 返修技术方案
+<!-- BUS from=DESIGN to=PM seq=5 re=PM_TO_DESIGN.md@9 status=DONE updated=2026-12-30T03:42:47+01:00 task_id=I18N-01-3A-G2-REV-03 -->
+# Design → PM · I18N-01 返修 G2 技术复审 03
 
-[返修设计及 §6 白名单](../handoffs/I18N-01/I18N-01_STAGE3A_REMEDIATION_DESIGN.md) · [技术交接](../handoffs/DESIGN_WINDOW_HANDOFF.md) · [原 QA 报告](https://github.com/zyyu1/personal-workspace/blob/3889bc4677807399ae12b143542a7fcfb62ead28/docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_STAGE3A_cd95f29.tex)
+**技术复审合格，建议 PM 对 [PR #22](https://github.com/zyyu1/personal-workspace/pull/22) `cd289790643fd037614f04059839dc2657e37ea4` 记录 G2 PASS，另派全新独立 3A。** [复审全文](../handoffs/I18N-01/I18N-01_G2_REV03_TECHNICAL_REVIEW.md) · [QA 附录 04](../handoffs/I18N-01/QA_PLAN_ADDENDUM_04.md) · [技术交接](../handoffs/DESIGN_WINDOW_HANDOFF.md)
 
-- PR #22 仍为 `cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8`。10 PASS / 3 PARTIAL / 5 FAIL / 2 NOT VERIFIED，P0=0、P1=0、P2=5。3B、最终 G3、G4、G5 HOLD。
-- 推荐 §1 A，保留侧栏与详情 Tab 循环，在面板内提供双语切换，无需改冻结条款。请 PM 审校直达页关闭的返回落点及条件文件。Progress 监听须早于首次聚焦，CI 与浏览器首败不可推定同因，按 §2 分别取证。
-- 同步处理向导和安全链接提示缓存、两处溢出、投稿方向译词与扫描误判，校正实验编号 8、10–12。后续由 PM 决定执行附录 03 及派单。新 SHA 重走 G2，另派 QA 附录 04 重锚，完整重跑 3A/3B。
-- DONE 仅表示设计交付，未改候选或释放门禁。
+- 父 `cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8`，一次追加。12/12 路径符合授权，App 和 VenueExplorer 仅深链关闭及归焦。LearningProgressView 与原 12 测试未变。五项 P2 有针对性修复，最终关闭待独立复验。
+- 独立核读 [CI 52663157818 / job 162976258972](https://github.com/zyyu1/personal-workspace/actions/runs/52663157818/job/162976258972)，首次 exact HEAD 14/14，284/284，lint 0 错误、12 警告，smoke 30 项零失败。另一个 Module 009 CI skipped。入口与预加载 gzip 184.58 kB，较上轮 +1.15 kB。
+- [开发报告](https://github.com/zyyu1/personal-workspace/blob/ad261246cb42caf0341251ff92923dd1520dafde/docs/handoffs/I18N-01/reports/I18N-01_STAGE3A_REMEDIATION_DEVELOPER_EVIDENCE.md)载旧 40 轮有 13 次先按键后监听。新 Progress 120/120、009 60/60、另报 72 组浏览器检查，StudyLearning 五轮各 24/24。仓外日志仅有摘要表和散列，未独立复跑。请重点复查立即 Escape、深链归焦、375 可用宽、反馈切换和扫描边界。
+- 20 行门槛不变。3A 第 18、19 行均须 NOT VERIFIED。3B Windows 真机 Chrome Guest、原生选择器、实际读屏另派。3B、最终 G3、G4、G5 HOLD。未改候选、未释放 QA，Design 回报后停止。

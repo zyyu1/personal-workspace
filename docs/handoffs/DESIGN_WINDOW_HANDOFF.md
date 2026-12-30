@@ -47,7 +47,7 @@
 | 007 Course Overview | [`007/DESIGN_APPROVED.md`](./007/DESIGN_APPROVED.md) | [`007/OSS_REUSE_REVIEW.md`](./007/OSS_REUSE_REVIEW.md) | [`007/MODULE_007_QA_HANDOFF.md`](./007/MODULE_007_QA_HANDOFF.md) | 已合并验收（`1c35753` → `cd2c714`） |
 | 008 Learning Progress & Exercises | [`008/DESIGN_APPROVED.md`](./008/DESIGN_APPROVED.md) | [`008/OSS_REUSE_REVIEW.md`](./008/OSS_REUSE_REVIEW.md) | [`008/QA_HANDOFF.md`](./008/QA_HANDOFF.md) | 已合并验收（`d366710` → `48558a8`） |
 | 009 Exams & Past Papers | [`009/DESIGN_APPROVED.md`](./009/DESIGN_APPROVED.md) | [`009/OSS_REUSE_REVIEW.md`](./009/OSS_REUSE_REVIEW.md) | [`009/REV02_INDEPENDENT_QA_PLAN.md`](./009/REV02_INDEPENDENT_QA_PLAN.md) | 已合并验收（`3ba8b1d` → `3742327`） |
-| I18N-01 中文默认 + 切换 | [`I18N-01/DESIGN_APPROVED.md`](./I18N-01/DESIGN_APPROVED.md) | [`I18N-01/OSS_REUSE_REVIEW.md`](./I18N-01/OSS_REUSE_REVIEW.md) | [`I18N-01/QA_PLAN.md`](./I18N-01/QA_PLAN.md) | 冻结；PR #22 `cd95f29` G2 PASS，3A 检出缺陷，见 [返修设计](./I18N-01/I18N-01_STAGE3A_REMEDIATION_DESIGN.md) |
+| I18N-01 中文默认 + 切换 | [`I18N-01/DESIGN_APPROVED.md`](./I18N-01/DESIGN_APPROVED.md) | [`I18N-01/OSS_REUSE_REVIEW.md`](./I18N-01/OSS_REUSE_REVIEW.md) | [`I18N-01/QA_PLAN.md`](./I18N-01/QA_PLAN.md) | 冻结，PR #22 `cd28979` [G2 技术复审 03](./I18N-01/I18N-01_G2_REV03_TECHNICAL_REVIEW.md)合格，待 PM 裁定 |
 
 ## 7. Architecture Decision History
 
@@ -70,8 +70,8 @@
 ## 9. Pending Technical Review Topics
 
 - [阶段 3A 报告](https://github.com/zyyu1/personal-workspace/blob/3889bc4677807399ae12b143542a7fcfb62ead28/docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_STAGE3A_cd95f29.tex) 在 `cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8` 得到 10 PASS / 3 PARTIAL / 5 FAIL / 2 NOT VERIFIED，P2=5。G2 PASS 仅适用原候选。3B、最终 G3、G4、G5 HOLD。
-- [返修设计](./I18N-01/I18N-01_STAGE3A_REMEDIATION_DESIGN.md)建议保留详情焦点循环并内置双语控件，监听先于首次聚焦，反馈按原始状态渲染；修正窄屏、投稿方向与实验扫描。PM 需界定直达页退出落点的条件范围。CI 创建后归焦与 Chromium 已有单元 Escape 首败尚不能认定同因。
-- 新候选须重走 G2，另派附录 04 重锚后重做 3A、3B。DEC-14 同步双词典权衡维持，旧基准按 Vite 入口及预加载合计 183.43 kB gzip。
+- [返修设计](./I18N-01/I18N-01_STAGE3A_REMEDIATION_DESIGN.md)的深链退出范围经 PM 授权。[G2 技术复审 03](./I18N-01/I18N-01_G2_REV03_TECHNICAL_REVIEW.md)建议 PM 对 `cd289790643fd037614f04059839dc2657e37ea4` 记录 G2 PASS。旧 40 轮开发记录支持先监听再聚焦，无法追认旧 CI 与 QA 首败同因。同步双词典入口及预加载现为 184.58 kB gzip，较上轮增 1.15 kB。
+- [QA 附录 04](./I18N-01/QA_PLAN_ADDENDUM_04.md)保留全部 20 行。待 PM 另派独立 3A，重点复核深链落点、首次 Escape 同节点归焦、反馈、带滚动条的窄屏和扫描盲区。第 18、19 行 3A 均为 NOT VERIFIED，Windows 真机 Guest、原生选择器及读屏须另派 3B。
 
 ## 10. Design and QA Plan Authoring Rules
 
@@ -104,6 +104,8 @@
 - 2026-12-29：DEC-15=A 发布 [QA 附录 03](./I18N-01/QA_PLAN_ADDENDUM_03.md)。同一候选 cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8 分两段独立验证。3A 云端 Linux Node 24 将第 18、19 行记 NOT VERIFIED。3B 在用户恢复环境后由 PM 单独派发 Windows 真机补验，含双语 Progress 归焦、渲染及读屏。保持 20 行，证据汇合前 G3 与合并 HOLD。不得自动关闭 WSL 或修改系统。
 
 - 2026-12-29：I18N-01-3A-FIX-DESIGN 已交 PM，五项 P2 的修复边界和回归要求见 §9。未修改实现，未释放后续门禁。
+
+- 2026-12-30：I18N-01-3A-G2-REV-03 完成 R4 的 12 路径和五项 P2 技术复审，核读 CI 52663157818，发布附录 04。独立 QA 尚未执行新候选。
 
 ## 12. Reading Order and Authoritative Sources
 
