@@ -1,8 +1,13 @@
 import { t, td } from '../i18n'
 import { useState, type ReactNode } from 'react'
-import { BookOpen, BriefcaseBusiness, CalendarDays, CheckSquare, Clock3, FolderKanban, LayoutDashboard, Menu, Search, X } from 'lucide-react'
+import { BookOpen, BriefcaseBusiness, CalendarDays, CheckSquare, Clock3, Compass, FolderKanban, LayoutDashboard, Menu, Search, Send, X } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { LanguageSwitcher } from './LanguageSwitcher'
+
+const researchShortcuts = [
+  [Compass, 'Venue Explorer', '/research/venues'],
+  [Send, 'Submissions', '/research/projects/adaptive-agents/submissions'],
+] as const
 
 const navigation = [
   [LayoutDashboard, 'Dashboard'], [BookOpen, 'Study'], [FolderKanban, 'Research'],
@@ -16,7 +21,16 @@ export function AppShell({ children, inspector, timer }: { children: ReactNode; 
     <aside className={`sidebar ${mobileNav ? 'is-open' : ''}`} aria-label={t('Global navigation')}>
       <div className="brand"><span className="brand-mark">P</span><span>Personal Workspace</span></div>
       <nav>{navigation.map(([Icon, label]) => {const enabled=['Study','Research','Resources','Calendar','Tasks'].includes(label),active=label==='Resources'?location.pathname==='/resources':label==='Calendar'?location.pathname==='/calendar':label==='Tasks'?location.pathname==='/tasks':label==='Study'?location.pathname.startsWith('/study'):label==='Research'?location.pathname.startsWith('/research'):false;return <button className={active?'nav-item active':'nav-item'} key={label} disabled={!enabled} title={!enabled?t('Not implemented in this increment'):td(label)} aria-current={active?'page':undefined} onClick={()=>{navigate(label==='Resources'?'/resources':label==='Calendar'?'/calendar':label==='Tasks'?'/tasks':label==='Study'?'/study/courses':'/research/projects/adaptive-agents/overview');setMobileNav(false)}}><Icon size={18}/><span>{td(label)}</span></button>})}</nav>
-      {location.pathname.startsWith('/research')&&<div className="research-shortcuts"><span>{t('Research')}</span><button className={location.pathname==='/research/venues'?'active':''} onClick={()=>{navigate('/research/venues');setMobileNav(false)}}>{t('Venue Explorer')}</button><button className={location.pathname.includes('/submissions')?'active':''} onClick={()=>{navigate('/research/projects/adaptive-agents/submissions');setMobileNav(false)}}>{t('Submissions')}</button></div>}
+      {location.pathname.startsWith('/research') && <div className="research-shortcuts"><span>{t('Research')}</span>
+        {researchShortcuts.map(([Icon, name, path]) => {
+          const label = t(name)
+          const active = name === 'Venue Explorer' ? location.pathname === path : location.pathname.includes('/submissions')
+          return <button key={name} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined}
+            aria-label={label} title={label} onClick={() => { navigate(path); setMobileNav(false) }}>
+            <Icon size={18} aria-hidden="true"/><span>{label}</span>
+          </button>
+        })}
+      </div>}
       <div className="sidebar-foot"><span className="status-dot"/><span className="sidebar-foot-note">{t('Demo data · local-first')}</span><LanguageSwitcher/></div>
     </aside>
     {mobileNav && <button className="scrim" aria-label={t('Close navigation')} onClick={() => setMobileNav(false)}/>}

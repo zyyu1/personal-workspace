@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AppShell, MiniTimer } from './components/AppShell'
 import { Inspector, type InspectorItem } from './components/Inspector'
+import { InspectorShell } from './components/InspectorShell'
 import { ProjectHeader } from './features/research/components/ProjectHeader'
 import { ResearchTabs } from './features/research/components/ResearchTabs'
 import { ResearchOverview } from './features/research/pages/ResearchOverview'
@@ -72,7 +73,60 @@ function StudyCoursePage({timerControls}:{timerControls:TimerControls}){const {c
 
 function VenueExplorerPage({timerControls,initialOpportunityId}:{timerControls:TimerControls;initialOpportunityId?:string}){return <AppShell timer={timerControls.timer}><LazyRoute><VenueExplorer initialOpportunityId={initialOpportunityId}/></LazyRoute></AppShell>}
 function VenueDeepLinkPage({timerControls}:{timerControls:TimerControls}){const {opportunityId}=useParams();return <VenueExplorerPage timerControls={timerControls} initialOpportunityId={opportunityId}/>}
-function SubmissionDeepLinkPage({timerControls}:{timerControls:TimerControls}){const {submissionId}=useParams(),[data,setData]=useState<SubmissionSnapshot>();useEffect(()=>{void SubmissionService.getSnapshot().then(setData)},[]);return <AppShell timer={timerControls.timer}><div className="breadcrumbs">{t('Research')} <span>/</span> {t('Submission record')}</div>{data&&submissionId?<div className="deep-link-stage"><LazyRoute><SubmissionInspector selection={{kind:'submission',id:submissionId}} snapshot={data} onClose={()=>history.back()} onChanged={()=>void SubmissionService.getSnapshot().then(setData)}/></LazyRoute></div>:<div className="submission-loading"><span/><span/><span/></div>}</AppShell>}
+function SubmissionDeepLinkPage({ timerControls }: { timerControls: TimerControls }) {
+  const { submissionId } = useParams()
+  const [data, setData] = useState<SubmissionSnapshot>()
+  const location = useLocation()
+  const navigate = useNavigate()
+  useEffect(() => { void SubmissionService.getSnapshot().then(setData) }, [])
+
+  const submission = data?.submissions.find(item => item.id === submissionId)
+  const target = data?.targets.find(item => item.id === submission?.targetId)
+  const hasOpportunity = data?.opportunities.some(item => item.id === target?.opportunityId)
+
+  const close = () => {
+    if (location.key !== 'default' && (window.history.state?.idx ?? 0) > 0) {
+      navigate(-1)
+      return
+    }
+
+    const projectId = target?.projectId
+    if (!projectId || !/^[a-z0-9][a-z0-9-]*$/i.test(projectId)) {
+      navigate('/research/venues', { replace: true, state: { focusVenueHeading: true } })
+      return
+    }
+
+    const destination = `/research/projects/${projectId}/submissions`
+    const sourcePath = window.location.pathname
+    const focusHeading = new MutationObserver(() => {
+      const currentPath = window.location.pathname
+      if (currentPath !== sourcePath && currentPath !== destination) {
+        focusHeading.disconnect()
+        return
+      }
+      const heading = document.querySelector<HTMLElement>('.main-content .submission-heading h2, .main-content .library-state.error h2')
+      if (!heading) return
+      focusHeading.disconnect()
+      if (document.activeElement === document.body) {
+        heading.tabIndex = -1
+        heading.focus()
+      }
+    })
+    focusHeading.observe(document.body, { childList: true, subtree: true })
+    navigate(destination, { replace: true })
+  }
+
+  return <AppShell timer={timerControls.timer}>
+    <div className="breadcrumbs">{t('Research')} <span>/</span> {t('Submission record')}</div>
+    {data && submissionId ? <div className="deep-link-stage">
+      {hasOpportunity
+        ? <LazyRoute><SubmissionInspector selection={{ kind: 'submission', id: submissionId }} snapshot={data}
+            onClose={close} onChanged={() => void SubmissionService.getSnapshot().then(setData)}/></LazyRoute>
+        : <InspectorShell className="submission-inspector" label="submission inspector" title={t('Submission record')}
+            state="empty" onClose={close}/>}
+    </div> : <div className="submission-loading"><span/><span/><span/></div>}
+  </AppShell>
+}
 
 export function App() {
   return <I18nProvider><AppRoutes/></I18nProvider>

@@ -16,7 +16,6 @@ const PROJECT='/research/projects/adaptive-agents'
 const COURSE='/study/courses/offering-system-theory-ws26'
 const overview=`${PROJECT}/overview`
 const renderAt=(route:string)=>render(<MemoryRouter initialEntries={[route]}><App/></MemoryRouter>)
-const settled=async()=>{await new Promise(resolve=>setTimeout(resolve,60));await waitFor(()=>expect(document.querySelector('.route-loading,.loading-page,.library-state[role="status"]')).toBeNull(),{timeout:4000});await new Promise(resolve=>setTimeout(resolve,250))}
 
 /** Start the way a first-time visitor does: nothing stored. */
 const firstVisit=()=>{window.localStorage.clear();syncLocale()}
@@ -107,37 +106,176 @@ describe('user data is never translated',()=>{
 })
 
 /* ---- coverage scanner ---- */
-// Demo records live as literals in the service layer; they are data, so the scanner ignores them.
-const sources=import.meta.glob(['../services/*.ts','../features/**/services/*.ts','!../**/*.test.ts'],{query:'?raw',import:'default',eager:true}) as Record<string,string>
-const uiWords=new Set(Object.keys(en).filter(key=>(zhCN as Record<string,string>)[key]!==key))
-const demoData=Object.values(sources).flatMap(source=>Array.from(source.matchAll(/'((?:[^'\\\n]|\\.){2,})'|"((?:[^"\\\n]|\\.){2,})"/g),match=>(match[1]??match[2]).replace(/\\(.)/g,'$1')))
-// Demo literals that are spelled like a UI word and are stored data where they appear.
-const dataSpelledLikeUi=['Method design','Literature review','Experiments','Paper writing','Robotics','Evaluation','Demo data','Abstract registration (Demo)','outline','false','Artifacts','Source']
-// Names, units and formats that stay as they are in Chinese text.
-const keep=['Personal Workspace','Research','English','Zotero','GitHub','MLflow','DVC','Aim','Markdown','Typora','PDF','DOI','arXiv','IANA','HTTP','HTTPS','HTML','SHA','MIME','CFP','ECTS','KGU','Testat','Klausur','Europe/Berlin','America/Los_Angeles','Winter','AoE','UTC','GMT','KB','MB','GB','ZIP','URL','ID','Hash','Module','TimeEntry','Git','GPU','track','Track','Demo','Workspace','https','evaluation','robotics','AI','RWTHonline','WS','Windows']
-const masks=[...new Set([...demoData.filter(value=>!uiWords.has(value)&&/[A-Za-z]{2}/.test(value)),...dataSpelledLikeUi,...keep])].sort((a,b)=>b.length-a.length)
+// Read only the fixture declarations. Service implementation strings are never data exemptions.
+const fixtureDeclarations: Record<string, readonly string[]> = {
+  '../features/research/services/researchProjectService.ts': ['projectMetadata', 'emptyProject'],
+  '../features/research/experiments/services/experimentRepository.ts': ['initialExperiments', 'initialRuns'],
+  '../features/research/literature/services/literatureService.ts': ['initialPapers', 'snapshot'],
+  '../features/research/planning/services/planningService.ts': ['initialStages', 'initialMilestones', 'events'],
+  '../features/research/submissions/services/submissionService.ts': [
+    'venues', 'editions', 'tracks', 'evidence', 'deadlines', 'requirementSnapshots', 'opportunities', 'outputs',
+    'seedTargets', 'seedSubmissions',
+  ],
+  '../features/study/services/studyCourseService.ts': ['initial', 'sections'],
+  '../services/globalResourceService.ts': ['initialResources'],
+  '../services/globalTaskService.ts': ['seedTasks'],
+}
+const sources = import.meta.glob(['../services/*.ts', '../features/**/services/*.ts', '!../**/*.test.ts'],
+  { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const fixtureData = new Set(Object.entries(fixtureDeclarations).flatMap(([path, declarations]) => {
+  const blocks = sources[path].split(/\n(?=(?:export )?(?:const|type|function|interface) )/)
+  return blocks.filter(block => declarations.some(name => block.startsWith(`const ${name}:`) ||
+    block.startsWith(`const ${name}=`))).flatMap(block => Array.from(
+      block.matchAll(/'((?:[^'\\\n]|\\.){2,})'|"((?:[^"\\\n]|\\.){2,})"/g),
+      match => match[1] ?? match[2],
+    ))
+}))
+const fixtureIds = new Set([...fixtureData].filter(text => /^[a-z][a-z0-9]*(?:[-_:][a-z0-9]+)+$/.test(text)))
+const technicalTerms = [
+  'Personal Workspace', 'Zotero', 'GitHub', 'MLflow', 'DVC', 'Aim', 'Markdown', 'Typora', 'PDF', 'DOI', 'arXiv',
+  'IANA', 'HTTP', 'HTTPS', 'HTML', 'SHA', 'MIME', 'CFP', 'ECTS', 'KGU', 'Testat', 'Klausur', 'AoE', 'UTC', 'GMT',
+  'KB', 'MB', 'GB', 'ZIP', 'URL', 'ID', 'Hash', 'TimeEntry', 'Git', 'GPU', 'AI', 'RWTHonline', 'WS', 'Windows',
+]
+const properTerms = new RegExp(`\\b(?:${technicalTerms.join('|')})\\b`, 'g')
+const dataNodes = [
+  '.project-header :is(h1,p,.tag)', '.breadcrumbs', '.context-grid button strong',
+  '.overview-grid :is(strong,small,.resume-title,.continue-card p)',
+  '.course-card :is(h2,h3,p,.course-code)', '.study-library .course-term h2', '.course-header :is(h1,p)',
+  '.exam-card strong', '.study-module-toolbar h2', '.course-exam-summary h2', '.study-overview-grid h2', '.learning-unit-row strong',
+  '.literature-main :is(td,.paper-card,.collection-picker option,.literature-toolbar option)',
+  '.literature-layout .collection-nav button span',
+  '.experiment-cards :is(h3,strong,small,p,.tag)', '.experiment-table td', '.experiment-detail-header :is(h2,p,.tag)',
+  '.experiment-panel :is(strong,p,li,dd,small,a)', '.experiment-detail .eyebrow', '.experiment-toolbar option',
+  '.runs-page :is(strong,small,td)', '.observation :is(strong,p)', '.artifact-library :is(strong,small)',
+  '.run-inspector :is(h2,h3,dd,strong,textarea,.observation, label span, .kv-row span, .metric-record span)',
+  '.compare-table td', '.compare-cards :is(strong,small,span)', '.metric-bar :is(span,strong)',
+  '.venue-table td', '.venue-card-main :is(h3,p,.eyebrow)',
+  '.submission-inspector :is(h2,dd,.inspector-subtitle,.fit-row span,.deadline-detail small,.official-req,.requirement-row strong,.evidence-row small,.revision-history span,.status-event small,option)',
+  '.target-card :is(strong,small,h4), .submission-history-row h4', '.output-group :is(h3,p)',
+  '.task-table td', '.task-mobile-card :is(strong,small)', '.task-card :is(strong,small), .backlog-card strong', '.task-toolbar select option',
+  '.resource-table td', '.resource-card :is(strong,small)', '.library-summary h2',
+  '.timeline-module :is(.deadline-detail strong,.stage-dates input)', 'dd.mono',
+  '.calendar-page :is(option,.calendar-item strong)',
+].join(',')
+const attributeNames = ['aria-label', 'title', 'placeholder', 'alt']
+type Fragment = { text: string; element: Element; attribute?: string }
 
-function visibleStrings(){
-  const found:string[]=[]
-  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
-  while(walker.nextNode())found.push(walker.currentNode.textContent??'')
-  for(const element of document.body.querySelectorAll('[aria-label],[title],[placeholder],[alt]'))for(const name of ['aria-label','title','placeholder','alt']){const value=element.getAttribute(name);if(value)found.push(value)}
+function visibleStrings(): Fragment[] {
+  const found: Fragment[] = []
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  while (walker.nextNode()) {
+    const { parentElement, textContent } = walker.currentNode
+    if (parentElement && textContent?.trim() && !parentElement.closest('[hidden],script,style')) {
+      found.push({ text: textContent, element: parentElement })
+    }
+  }
+  for (const element of document.body.querySelectorAll('[aria-label],[title],[placeholder],[alt]')) {
+    if (element.closest('[hidden]')) continue
+    for (const attribute of attributeNames) {
+      const text = element.getAttribute(attribute)
+      if (text) found.push({ text, element, attribute })
+    }
+  }
   return found
 }
-function untranslated(text:string){
-  let rest=text
-  for(const mask of masks)if(rest.includes(mask))rest=rest.split(mask).join(' ')
-  // identifiers, file names and MIME types (contain a digit, dot, slash, dash or underscore)
-  rest=rest.replace(/\S*[0-9_./-]\S*/g,' ')
+
+function isFixtureValue(text: string, element: Element) {
+  const value = text.replace(/^(?:·\s*)|(?:\s*·)$/g, '').trim()
+  if (fixtureData.has(value)) return true
+  if (element.matches('.evidence-row small')) {
+    const verifier = value.match(/^(.+) 于 [\d/]+ 核实$/)?.[1]
+    if (verifier && fixtureData.has(verifier)) return true
+  }
+  if (element.matches('.metric-bar strong, .compare-cards span, .metric-record span')) {
+    const unit = value.match(/^[\d.]+\s+(.+)$/)?.[1]
+    if (unit && fixtureData.has(unit)) return true
+  }
+  if (element.closest('.project-deadline, .overview-grid') && element.matches('strong') &&
+      value === 'Atlas Research Conference · Abstract registration (Demo)') return true
+  if (element.matches('.status-event small') && fixtureData.has(value.split(' · ').at(-1) ?? '')) return true
+  const composite = value.replace(/\s\+\d+$/, '').split(/ · |, /)
+  if (composite.length > 1 && composite.every(part => fixtureData.has(part))) return true
+  return element.closest('.run-inspector') !== null && /^(true|false)$/.test(value)
+}
+
+function isFixtureLabel(value: string, element: Element) {
+  const templates: [string, RegExp][] = [
+    ['.experiment-table button', /^归档 (.+)$/],
+    ['.star-button', /^(?:取消关注|关注) (.+)$/],
+    ['.runs-page input', /^选择(?:卡片)? (.+)$/],
+    ['.task-table select', /^(?:任务状态：(.+)|(.+) 的状态)$/],
+    ['.task-table a, .task-mobile-card a', /^打开所属项目：(.+)$/],
+    ['.timeline-stage input, .timeline-stage select', /^(.+) 的(?:顺序|开始日期|结束日期|阶段状态)$/],
+  ]
+  return templates.some(([selector, template]) => {
+    if (!element.matches(selector)) return false
+    const name = value.match(template)?.slice(1).find(Boolean)
+    return name !== undefined && fixtureData.has(name)
+  })
+}
+
+function untranslated({ text, element, attribute }: Fragment) {
+  const value = text.trim()
+  const data = element.closest(dataNodes)
+  if (element.matches('.language-switch button[lang="en"]') &&
+      (value === 'English' || (attribute === 'aria-label' && /^English（(?:详情|导入)语言）$/.test(value)))) return null
+  if (!attribute && data && isFixtureValue(value, element)) return null
+  if (attribute === 'aria-label' && isFixtureLabel(value, element)) return null
+  if (attribute === 'placeholder' && value === 'https://…') return null
+  const rest = value
+    .replace(/\b(?:https?|workspace):\/\/[^\s，。）》]+/g, ' ')
+    .replace(/\b(?:[A-Za-z]+\/[A-Za-z_]+)(?:\/[A-Za-z_]+)?\b/g, match => {
+      try { Intl.DateTimeFormat('en', { timeZone: match }); return ' ' } catch { return match }
+    })
+    .replace(/\b[\w-]+(?:\.[\w-]+)*\.(?:md|pdf|json|ya?ml|csv|zip|txt|docx|html|py|png|jpe?g)\b/gi, ' ')
+    .replace(/\b(?:application|text|image)\/[a-z\d.+-]+\b/gi, ' ')
+    .replace(/\b[a-z\d]+(?:[-_:][a-z\d]+)+\b/gi, match => fixtureIds.has(match) ? ' ' : match)
+    .replace(/\b[0-9a-f]{8,40}\b/gi, match => [...fixtureData].some(value => value.startsWith(match)) ? ' ' : match)
+    .replace(properTerms, ' ')
   return rest.match(/[A-Za-z]{2,}/g)
 }
 
-const routes=[
-  '/research/venues/venue-atlas/opportunities/opp-atlas-main', '/research/submissions/submission-atlas-draft',
-  ...['overview','literature','tasks','experiments','experiments/exp-evaluation','experiments/exp-evaluation/runs','experiments/exp-evaluation/runs/run-baseline','experiments/exp-evaluation/results','experiments/exp-evaluation/artifacts','experiments/exp-evaluation/notes','experiments/exp-evaluation/compare?runs=run-baseline,run-reflection','files','timeline','submissions'].map(path=>`${PROJECT}/${path}`),
-  '/research/projects/empty-project/overview','/research/literature','/research/venues','/resources','/calendar','/tasks',
-  '/study/courses',...['overview','materials','progress','exercises','exams'].map(section=>`${COURSE}/${section}`),
-]
+function languageLeaks() {
+  return [...new Set(visibleStrings().flatMap(fragment => {
+    const words = untranslated(fragment)
+    const { text, element, attribute } = fragment
+    const location = element.className && typeof element.className === 'string'
+      ? `${element.localName}.${element.className.trim().replace(/ +/g, '.')}` : element.localName
+    return words ? [`${location}${attribute ? `[${attribute}]` : ''}: ${text.trim()} -> ${words.join(',')}`] : []
+  }))]
+}
+
+const EXPERIMENT = `${PROJECT}/experiments/exp-evaluation`
+const routes: Array<[route: string, ready: string, tab?: string]> = [
+  ['/research/venues/venue-atlas/opportunities/opp-atlas-main', '.submission-inspector'],
+  ['/research/submissions/submission-atlas-draft', '.deep-link-stage .submission-inspector'],
+  [overview, '.context-grid'],
+  [`${PROJECT}/literature`, '.library-summary'],
+  [`${PROJECT}/tasks`, '.task-toolbar'],
+  [`${PROJECT}/experiments`, '.experiment-list-page'],
+  [EXPERIMENT, '.experiment-detail'],
+  [`${EXPERIMENT}?tab=runs`, '.runs-page tbody tr', '运行记录'],
+  [`${EXPERIMENT}/runs/run-baseline`, '.inspector-shell'],
+  [`${EXPERIMENT}?tab=results`, '.results-intro h3', '结果'],
+  [`${EXPERIMENT}?tab=artifacts`, '.artifact-library article', '产物'],
+  [`${EXPERIMENT}?tab=notes`, '.experiment-panel .observation', '备注'],
+  [`${EXPERIMENT}/compare?runs=run-baseline,run-reflection`, '.experiment-detail .module-heading'],
+  [`${PROJECT}/files`, '.resource-table'],
+  [`${PROJECT}/timeline`, '.timeline-module'],
+  [`${PROJECT}/submissions`, '.submission-layout'],
+  ['/research/projects/empty-project/overview', '.context-grid'],
+  ['/research/literature', '.library-summary'],
+  ['/research/venues', '.venue-table'],
+  ['/resources', '.resource-table'],
+  ['/calendar', '.calendar-page :is(.calendar-agenda,.empty-state)'],
+  ['/tasks', '.global-tasks-main'],
+  ['/study/courses', '.study-library .course-card'],
+  [`${COURSE}/overview`, '.study-overview-grid'],
+  [`${COURSE}/materials`, '.materials-page'],
+  [`${COURSE}/progress`, '.learning-unit-list,.study-progress-summary'],
+  [`${COURSE}/exercises`, '.study-module-toolbar form'],
+  [`${COURSE}/exams`, '.exam-create-form'],
+] as const
 
 describe('Chinese coverage',()=>{
   it('keeps both dictionaries in step with no empty entry',()=>{
@@ -151,19 +289,51 @@ describe('Chinese coverage',()=>{
     expect(t('Retry')).toBe('重试')
   })
 
-  it.each(routes)('has no untranslated UI text or fallback on %s',async route=>{
-    renderAt(route);await settled()
-    if(route.includes('/opportunities/')) expect(await screen.findByRole('complementary',{name:'投稿机会详情面板'})).toBeInTheDocument()
-    if(route.startsWith('/research/submissions/')) expect(await screen.findByRole('complementary',{name:'投稿详情面板'})).toBeInTheDocument()
-    expect(within(document.body).getByRole('group',{name:'语言'})).toBeInTheDocument()
-    const leftovers=visibleStrings().filter(text=>untranslated(text)).map(text=>`${text} -> ${untranslated(text)!.join(',')}`)
-    expect([...new Set(leftovers)]).toEqual([])
+  it.each(routes)('has no untranslated UI text or fallback on %s', async (route, selector, tab) => {
+    renderAt(route)
+    await waitFor(() => expect(document.querySelector(selector)).toBeInTheDocument(), { timeout: 4000 })
+    if (route.includes('/opportunities/')) expect(await screen.findByRole('complementary', { name: '投稿机会详情面板' })).toBeInTheDocument()
+    if (route.startsWith('/research/submissions/')) expect(await screen.findByRole('complementary', { name: '投稿详情面板' })).toBeInTheDocument()
+    if (typeof tab === 'string') {
+      expect(within(document.querySelector<HTMLElement>('.experiment-subtabs')!).getByRole('button', { name: tab })).toHaveClass('active')
+      expect(document.querySelector('.library-state.error')).toBeNull()
+    }
+    if (tab === '运行记录') expect(document.querySelector(selector)).toHaveTextContent('Baseline · no reflection')
+    if (tab === '产物') expect(document.querySelector('.artifact-library')).toHaveTextContent('evaluation-config.yaml')
+    if (tab === '结果') expect(screen.getByRole('heading', { name: '结果' })).toBeInTheDocument()
+    if (tab === '备注') expect(screen.getByRole('heading', { name: '笔记与观察' })).toBeInTheDocument()
+    if (route === '/research/venues') expect(screen.getByRole('columnheader', { name: '投稿方向' })).toBeInTheDocument()
+    expect(within(document.body).getByRole('group', { name: '语言' })).toBeInTheDocument()
+    expect(languageLeaks()).toEqual([])
     expect([...fallbacks]).toEqual([])
-  },15000)
+  }, 15000)
+
+  it('reports the invalid experiment path in both languages', async () => {
+    renderAt(EXPERIMENT + '/results')
+    const error = await screen.findByRole('heading', { name: '实验页面不存在' })
+    expect(document.querySelector('.results-intro')).toBeNull()
+    switchLanguage('English')
+    expect(error).toHaveTextContent('Experiment route not found')
+    expect(document.querySelector('.results-intro')).toBeNull()
+  })
+
+  it.each(['Track', 'track', 'Source', 'Artifacts', 'Experiments', 'Research', 'Review-008', 'Review/008', 'Read_Now'])(
+    'reports untranslated UI text and accepts the same literal in a marked user title: %s', label => {
+      render(<><button title={label}>{label}</button><input placeholder={label}/><button className="learning-unit-row"><strong>{label}</strong></button></>)
+      // The fixture is a user-supplied title at the same DOM site as real learning units.
+      const alreadyFixture = fixtureData.has(label)
+      fixtureData.add(label)
+      const leaked = visibleStrings().filter(item => item.text === label && untranslated(item))
+      if (!alreadyFixture) fixtureData.delete(label)
+      expect(leaked.map(({ element, attribute }) => [element.localName, attribute])).toEqual([
+        ['button', undefined], ['button', 'title'], ['input', 'placeholder'],
+      ])
+    },
+  )
 })
 
 function switchLanguage(name: '中文' | 'English') {
-  const button = screen.getByRole('button', { name })
+  const button = within(screen.getByRole('group', { name: /^(Language|语言)$/ })).getByRole('button', { name })
   button.focus()
   fireEvent.click(button)
   expect(button).toHaveFocus()
@@ -222,7 +392,7 @@ it('scans the Chinese add resource dialog and unsupported protocol error', async
   render(<AddResourceDialog onClose={() => {}} onAdded={() => {}} />)
   const dialog = within(screen.getByRole('dialog', { name: '添加资料' }))
   const scan = () => {
-    expect(visibleStrings().filter(text => untranslated(text))).toEqual([])
+    expect(languageLeaks()).toEqual([])
     expect([...fallbacks]).toEqual([])
   }
   scan()

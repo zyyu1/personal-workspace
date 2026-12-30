@@ -500,9 +500,87 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .language-switch{flex-direction:column;margin-top:0}
   .language-switch button{padding:4px 0;font-size:.68rem}
 }
-/* The collapsed rail is too narrow for Chinese sub-navigation at full size. */
-@media (min-width:768px) and (max-width:1279px){
-  html[lang="zh-CN"] .research-shortcuts{margin-left:2px;margin-right:2px;padding-left:0;padding-right:0}
-  html[lang="zh-CN"] .research-shortcuts>span{padding:0;text-align:center}
-  html[lang="zh-CN"] .research-shortcuts button{padding-left:0;padding-right:0;font-size:.72rem;line-height:1.35;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+/* The compact shortcuts keep the same names at every sidebar width. */
+.research-shortcuts button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.research-shortcuts button > svg { flex: none; }
+@media (min-width: 768px) and (max-width: 1279px) {
+  .sidebar { overflow-y: auto; }
+  .research-shortcuts {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .research-shortcuts > span { display: none; }
+  .research-shortcuts button {
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+  }
+  .research-shortcuts button > span {
+    display: none;
+    position: fixed;
+    inset-inline-start: var(--sidebar-width);
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    background: var(--card);
+    white-space: nowrap;
+  }
+  .research-shortcuts button:focus-visible > span { display: block; }
+}
+
+.inspector-shell > .inspector-shell-header, .material-wizard > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 8px 12px;
+}
+.inspector-shell-header .language-switch-inline,
+.material-wizard > header .language-switch-inline {
+  grid-column: 1 / -1;
+  justify-self: start;
+  flex-direction: row;
+  margin: 0;
+  font-size: .82rem;
+}
+.language-switch-inline button { min-block-size: 32px; padding: 4px 10px; }
+.language-switch-inline button:focus-visible,
+.research-shortcuts button:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: -2px;
+}
+
+.timeline-module,
+.timeline-module :is(.timeline-two-column, .timeline-card, .milestone-line > span,
+  .timeline-stage, .stage-dates, .quick-add, .deadline-detail, .review-table-card) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.timeline-module .timeline-two-column {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+}
+.timeline-module .milestone-line.editable span { grid-template-columns: minmax(0, 1fr) 145px; }
+.timeline-module :is(.milestone-line.editable, .stage-dates) input {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+.timeline-module :is(.deadline-detail, .timeline-card, .review-table-card) { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .timeline-module .timeline-two-column,
+  .timeline-module .milestone-line.editable span,
+  .timeline-module .stage-dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .timeline-module .milestone-line.editable > svg { flex: none; }
+  .timeline-module .milestone-line.editable { align-items: flex-start; }
+  .timeline-module :is(.roadmap-controls, .segmented, .timeline-tabs, .quick-add) { flex-wrap: wrap; }
+  .timeline-module .timeline-tabs { margin-inline-start: 0; overflow: visible; }
+  .timeline-module .quick-add input { flex-basis: 12rem; }
 }

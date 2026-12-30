@@ -1,4 +1,9 @@
 export const en={
+  "Inspector language": "Inspector language",
+  "Import language": "Import language",
+  "{label} (inspector language)": "{label} (inspector language)",
+  "{label} (import language)": "{label} (import language)",
+  "Unable to copy the safe link.": "Unable to copy the safe link.",
   "Language": "Language",
   "Loading workspace…": "Loading workspace…",
   "Project data unavailable": "Project data unavailable",
