@@ -1,7 +1,8 @@
 import { t, td } from '../../../../i18n'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CalendarClock, CloudOff, ExternalLink, Filter, Search, Star } from 'lucide-react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom'
+import { bindCalendarOpportunity } from '../../../../components/GlobalCalendarPage'
 import { deadlineDisplay } from '../services/deadlineTime'
 import { SubmissionService } from '../services/submissionService'
 import type { SubmissionSnapshot, VenueType } from '../types'
@@ -10,6 +11,13 @@ import { SubmissionInspector, type SubmissionInspectorSelection } from './Submis
 export function VenueExplorer({initialOpportunityId}:{initialOpportunityId?:string}){const [params,setParams]=useSearchParams(),[data,setData]=useState<SubmissionSnapshot>(),[query,setQuery]=useState(''),[type,setType]=useState<VenueType|'all'>('all'),[verification,setVerification]=useState('all'),[followedOnly,setFollowedOnly]=useState(false),[offline,setOffline]=useState(false),mainRef=useRef<HTMLDivElement>(null),selectedId=initialOpportunityId??params.get('opportunity')??undefined
  const navigate = useNavigate()
  const location = useLocation()
+ const navigationType = useNavigationType()
+ const calendarVisit = useRef<ReturnType<typeof bindCalendarOpportunity>>(undefined)
+ useLayoutEffect(() => {
+   const visit = bindCalendarOpportunity(location, navigationType, initialOpportunityId)
+   calendarVisit.current = visit
+   return () => visit?.release()
+ }, [location,navigationType,initialOpportunityId])
  const headingRef = useRef<HTMLHeadingElement>(null)
  const loaded = Boolean(data)
  const closedFromDeepLink = location.state?.focusVenueHeading === true
@@ -23,11 +31,11 @@ export function VenueExplorer({initialOpportunityId}:{initialOpportunityId?:stri
  const close = () => {
    if (!initialOpportunityId) {
      select()
-   } else if (location.key !== 'default' && (window.history.state?.idx ?? 0) > 0) {
-     navigate(-1)
-   } else {
-     navigate('/research/venues', { replace: true, state: { focusVenueHeading: true } })
+     return
    }
+   const calendarReturn = calendarVisit.current?.requestReturn()
+   if (calendarReturn === 'return') navigate(-1)
+   if (!calendarReturn) navigate('/research/venues', { replace: true, state: { focusVenueHeading: true } })
  }
  const selected=selectedId?{kind:'opportunity',id:selectedId} as SubmissionInspectorSelection:undefined
  return <div className={`submission-layout ${selected?'with-submission-inspector':''}`}><main className="submission-main" ref={mainRef}><header className="submission-heading"><div><span className="eyebrow">{t('Global research discovery')}</span><h1 ref={headingRef} tabIndex={closedFromDeepLink ? -1 : undefined}>{t('Venue Explorer')}</h1><p>{t('Discover opportunities, then verify every real decision against the official track-level CFP.')}</p></div><span className="demo-pill">{t('Demo catalog · Not persisted')}</span></header><div className="truth-banner"><CloudOff/><span><strong>{t('Fictional opportunities only.')}</strong> {t('Community imports remain unverified and never become official automatically.')}</span><button onClick={()=>setOffline(v=>!v)}>{offline?t('Return online'):t('Preview offline')}</button></div>{offline&&<div className="offline-banner"><CloudOff/> {t('Offline cache · facts may be stale; verification status is unchanged.')}</div>}<div className="venue-filters"><label className="task-search"><Search/><input aria-label={t('Search venues')} placeholder={t('Search venue, topic or track')} value={query} onChange={e=>setQuery(e.target.value)}/></label><select aria-label={t('Filter venue type')} value={type} onChange={e=>setType(e.target.value as never)}><option value="all">{t('All venue types')}</option><option value="conference">{t('Conference')}</option><option value="journal">{t('Journal')}</option><option value="workshop">{t('Workshop')}</option><option value="special-issue">{t('Special issue')}</option></select><select aria-label={t('Filter verification')} value={verification} onChange={e=>setVerification(e.target.value)}><option value="all">{t('Any verification')}</option><option value="verified">{t('Verified sample')}</option><option value="unverified">{t('Unverified')}</option><option value="changed">{t('Changed')}</option><option value="needs-recheck">{t('Needs recheck')}</option></select><button className={followedOnly?'filter-toggle active':'filter-toggle'} onClick={()=>setFollowedOnly(v=>!v)}><Star/> {t('Followed')}</button></div>{rows.length?<><div className="venue-table-wrap"><table className="venue-table"><thead><tr><th>{t('Venue / opportunity')}</th><th>{t('Track')}</th><th>{t('Next key deadline')}</th><th>{t('Local time')}</th><th>{t('Source')}</th><th>{t('Interest')}</th></tr></thead><tbody>{rows.map(o=><VenueRow key={o.id} opportunity={o} data={data} onOpen={()=>select(o.id)} onChanged={load}/>)}</tbody></table></div><div className="venue-cards">{rows.map(o=><VenueCard key={o.id} opportunity={o} data={data} onOpen={()=>select(o.id)} onChanged={load}/>)}</div></>:<div className="library-state empty"><Filter/><h2>{t('No matching opportunities')}</h2><p>{t('Change filters. Unknown and rolling opportunities are not assigned invented dates.')}</p><button className="secondary-button" onClick={()=>{setQuery('');setType('all');setVerification('all');setFollowedOnly(false)}}>{t('Clear filters')}</button></div>}</main>{selected&&<SubmissionInspector selection={selected} snapshot={data} onClose={close} onChanged={load}/>}</div>}

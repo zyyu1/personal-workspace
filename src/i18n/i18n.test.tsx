@@ -214,12 +214,56 @@ function isFixtureLabel(value: string, element: Element) {
   })
 }
 
+const interactiveText = 'button,a[href],input,select,textarea,option,summary,[contenteditable]:not([contenteditable="false"]),[tabindex]:not([tabindex^="-"]),[role~="button"],[role~="link"],[role~="menuitem"],[role~="tab"],[role~="option"],[role~="checkbox"],[role~="radio"],[role~="switch"],[role~="combobox"],[role~="slider"],[role~="spinbutton"],[role~="textbox"],[role~="treeitem"],[role~="menuitemcheckbox"],[role~="menuitemradio"]'
+
+const displayDataFields = [
+  '.venue-table tbody > tr > td:first-child > :is(strong,small)',
+  '.literature-main .paper-table td > .paper-title-cell > :is(strong,small)',
+  '.literature-main .paper-table td > .table-tags > span',
+  '.planning-main .task-table tbody > tr > td:first-child > strong',
+  '.experiment-table tbody > tr > td:first-child > :is(strong,small)',
+  '.resource-table tbody > tr > td:first-child > span > strong',
+].join(',')
+
+// These controls display data as part of their label. Only the named field and its direct
+// structure qualify. A nested interactive element becomes the nearest control and fails the pair.
+const controlDataFields: [control: string, field: string][] = [
+  ['button.learning-unit-row','.learning-unit-row > strong,.learning-unit-row > span > strong'],
+  ['.literature-main button.paper-card','button.paper-card > :is(strong,p,small)'],
+  ['.collection-nav button.collection-item','.collection-nav button.collection-item > span:nth-child(2)'],
+  ['.literature-main .paper-table tbody > tr[tabindex="0"]',
+    '.paper-table tbody > tr > td > .paper-title-cell > :is(strong,small),.paper-table tbody > tr > td > .table-tags > span'],
+  ['.overview-grid button.resume-title','.overview-grid button.resume-title'],
+  ['button.context-item','.context-grid button.context-item > span:nth-child(2) > strong'],
+  ['button.action-row','.action-list button.action-row > .action-main > :is(strong,small)'],
+  ['button.paper-row','.paper-list button.paper-row > .paper-main > :is(strong,small)'],
+  ['button.global-task-title','.task-table button.global-task-title > strong'],
+  ['button.task-mobile-card','.task-mobile-list button.task-mobile-card > :is(strong,small)'],
+  ['.backlog-card button','.backlog-card > button > span > strong'],
+  ['.experiment-cards > button','.experiment-cards > button > :is(strong,p,small)'],
+  ['button.run-summary-row','button.run-summary-row > span > :is(strong,small)'],
+  ['.run-cards > button','.runs-page .run-cards > button > strong'],
+  ['a.experiment-link-row','a.experiment-link-row > span > strong'],
+  ['.experiment-panel > dl > dd > a[href*="/literature?paper="]','.experiment-panel > dl > dd > a'],
+  ['.manual-run-fields textarea','.run-inspector .manual-run-fields label > textarea'],
+  ['button.venue-card-main','.venue-cards button.venue-card-main > :is(h3,p,.eyebrow)'],
+  ['button.target-card','.target-grid button.target-card > :is(h4,p,.risk-note)'],
+  ['button.resource-card','.resource-mobile-list button.resource-card > small,.resource-mobile-list button.resource-card > div:first-child > span > strong'],
+  ['button.exam-card','.exam-card-grid button.exam-card > .exam-card-head > strong'],
+]
+
+function isDataField(element: Element) {
+  const control = element.closest(interactiveText)
+  if (!control) return element.matches(dataNodes) || element.matches(displayDataFields)
+  if (control === element && element.matches('option')) return element.matches(dataNodes)
+  return controlDataFields.some(([owner, field]) => control.matches(owner) && element.matches(field))
+}
+
 function untranslated({ text, element, attribute }: Fragment) {
   const value = text.trim()
-  const data = element.closest(dataNodes)
   if (element.matches('.language-switch button[lang="en"]') &&
       (value === 'English' || (attribute === 'aria-label' && /^English（(?:详情|导入)语言）$/.test(value)))) return null
-  if (!attribute && data && isFixtureValue(value, element)) return null
+  if (!attribute && isDataField(element) && isFixtureValue(value, element)) return null
   if (attribute === 'aria-label' && isFixtureLabel(value, element)) return null
   if (attribute === 'placeholder' && value === 'https://…') return null
   const rest = value
@@ -330,6 +374,40 @@ describe('Chinese coverage',()=>{
       ])
     },
   )
+  it.each(['Source', 'Artifacts', 'Experiments', 'Read_Now'])('separates data and controls in the same literature cell for %s', value => {
+    const mark = (id: string) => ({ 'data-case': id })
+    render(<><section className="literature-main"><table><tbody><tr>
+      <td {...mark('leaf')}>{value}</td>
+      <td><span {...mark('unmarked')}>{value}</span><button {...mark('button')}>{value}</button>
+        <button><span {...mark('nested')}>{value}</span></button>
+        <button {...mark('attributes')} aria-label={value} title={value}>{value}</button>
+        <input {...mark('placeholder')} placeholder={value}/><img {...mark('alt')} alt={value}/>
+        <span role="link"><span {...mark('role')}>{value}</span></span></td>
+      <td><button><span {...mark('moved-to-button')}>{value}</span></button></td>
+      <td {...mark('moved-to-leaf')}>{value}</td>
+    </tr></tbody></table></section><button {...mark('bare')}>{value}</button></>)
+    const matches = visibleStrings().filter(fragment => fragment.text === value && untranslated(fragment))
+    const got = matches.map(({element,attribute}) => [element.getAttribute('data-case'), attribute ?? 'text'])
+    const expected = [
+      ['unmarked','text'], ['button','text'], ['nested','text'], ['attributes','text'], ['role','text'],
+      ['moved-to-button','text'], ['bare','text'],
+      ['attributes','aria-label'], ['attributes','title'], ['placeholder','placeholder'], ['alt','alt'],
+    ]
+    if (value === 'Read_Now') expected.push(['leaf','text'], ['moved-to-leaf','text'])
+    expect(got.sort()).toEqual(expected.sort())
+  })
+
+  it('preserves explicit fields without granting exceptions to their interactive descendants', () => {
+    render(<><aside className="submission-inspector"><span className="official-req">Artifacts</span>
+      <span className="manual-req">Source</span></aside>
+      <table className="task-table"><tbody><tr><td>Experiments</td></tr></tbody></table>
+      <div className="literature-main"><table className="paper-table"><tbody><tr><td>
+        <div className="paper-title-cell"><strong>Source</strong><span>Artifacts</span>
+          <a href="#"><strong>Experiments</strong></a></div></td></tr></tbody></table></div></>)
+    expect(visibleStrings().filter(fragment => untranslated(fragment)).map(fragment => fragment.text))
+      .toEqual(['Source','Artifacts','Experiments'])
+  })
+
 })
 
 function switchLanguage(name: '中文' | 'English') {

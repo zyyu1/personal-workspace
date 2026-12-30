@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { StrictMode, useLayoutEffect, useState } from 'react'
-import { MemoryRouter } from 'react-router-dom'
+import { BrowserRouter, MemoryRouter, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
 import { InspectorShell } from '../components/InspectorShell'
@@ -13,6 +13,7 @@ import { StudyCourseService } from '../features/study/services/studyCourseServic
 import { StudyExamService } from '../features/study/services/studyExamService'
 import { StudyLearningService } from '../features/study/services/studyLearningService'
 import type { ManifestPreview } from '../features/study/types'
+import { GlobalCalendarService, type CalendarItem } from '../services/globalCalendarService'
 import { GlobalResourceService } from '../services/globalResourceService'
 import { I18nProvider, setLocale, useI18n } from '.'
 
@@ -261,5 +262,195 @@ describe('existing errors remain localizable after a language change', () => {
     fireEvent.click(within(group).getByRole('button', { name: /^English/ }))
     expect(error).toHaveTextContent('Unable to open the original')
     expect(open).toHaveBeenCalledTimes(1)
+  })
+})
+
+function deferred<Value = void>() {
+  let resolve!: (value: Value) => void
+  let reject!: (reason: Error) => void
+  const promise = new Promise<Value>((yes, no) => { resolve = yes; reject = no })
+  return {promise,resolve,reject}
+}
+
+const atlasRoute = '/research/venues/venue-atlas/opportunities/opp-atlas-main'
+const calendarUrl = '/calendar?retained=yes#view'
+const copyStatus = () => document.querySelector('.resource-inspector .capability-message')
+
+describe('Calendar opportunity return', () => {
+  function calendarItems(): CalendarItem[] {
+    const month = new Date()
+    month.setDate(1)
+    month.setMonth(month.getMonth() + 1)
+    const date = [month.getFullYear(),String(month.getMonth() + 1).padStart(2,'0'),'14'].join('-')
+    return ['abstract','paper'].map(suffix=>({
+      id:'calendar-submission:deadline-atlas-'+suffix, canonicalSourceId:'deadline-atlas-'+suffix,
+      title:'Atlas '+suffix, sourceType:'submission-deadline', kind:'deadline',
+      projectId:'adaptive-agents', route:atlasRoute, date,
+    }))
+  }
+
+  function renderCalendar() {
+    window.history.replaceState({idx:0},'',calendarUrl)
+    return render(<StrictMode><BrowserRouter><App/></BrowserRouter></StrictMode>)
+  }
+
+  it.each([
+    ['abstract','submission-deadline','escape','full'],
+    ['paper','all','button','full'],
+    ['paper','submission-deadline','escape','missing'],
+    ['abstract','all','escape','move focus'],
+    ['paper','submission-deadline','button','failed'],
+  ] as const)('restores %s via %s/%s with %s results', async (suffix, source, exit, result) => {
+    const items = calendarItems()
+    const returning = deferred<CalendarItem[]>()
+    let leaving = false
+    vi.spyOn(GlobalCalendarService,'query').mockImplementation(()=>leaving ? returning.promise : Promise.resolve(items))
+    renderCalendar()
+    fireEvent.click(await screen.findByRole('button',{name:'Next month'}))
+    if (source !== 'all') fireEvent.change(screen.getByRole('combobox',{name:'Calendar source'}),{target:{value:source}})
+    const opener = within((await screen.findByRole('heading',{name:'Atlas '+suffix})).closest('article')!).getByRole('button',{name:'Open original'})
+    const month = document.querySelector('.calendar-month strong')?.textContent
+    fireEvent.click(opener)
+    const dialog = await screen.findByRole('complementary',{name:/^opportunity inspector$/i})
+    expect(window.location.pathname).toBe(atlasRoute)
+    leaving = true
+    if (exit === 'escape') fireEvent.keyDown(window,{key:'Escape'})
+    else fireEvent.click(within(dialog).getByRole('button',{name:'Close opportunity inspector'}))
+    const heading = await screen.findByRole('heading',{name:'Global calendar'})
+    expect(document.querySelector('.calendar-month strong')).toHaveTextContent(month!)
+    expect(screen.getByRole('combobox',{name:'Calendar source'})).toHaveValue(source)
+    expect(screen.getByRole('combobox',{name:'Calendar project'})).toHaveValue('adaptive-agents')
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe(calendarUrl)
+    expect(heading).not.toHaveFocus()
+    const alternate = screen.getByRole('combobox',{name:'Calendar project'})
+    if (result === 'move focus') alternate.focus()
+    await act(async () => {
+      if (result === 'failed') returning.reject(new Error('Calendar query failed'))
+      else returning.resolve(result === 'missing' ? items.filter(item=>!item.id.endsWith(suffix)) : items)
+    })
+    if (result === 'missing' || result === 'failed') expect(heading).toHaveFocus()
+    else if (result === 'move focus') expect(alternate).toHaveFocus()
+    else {
+      const next = within((await screen.findByRole('heading',{name:'Atlas '+suffix})).closest('article')!).getByRole('button',{name:'Open original'})
+      expect(next).toHaveFocus()
+      expect(next).not.toBe(opener)
+      expect(opener).not.toBeInTheDocument()
+    }
+  })
+
+  it('uses the venue fallback for a push without a proven Calendar origin', async () => {
+    function Entry() {
+      const navigate = useNavigate()
+      return <button onClick={()=>navigate(atlasRoute,{state:{calendarOpportunity:'forged'}})}>Unproven origin</button>
+    }
+    window.history.replaceState({idx:0},'',calendarUrl)
+    render(<BrowserRouter><Entry/><App/></BrowserRouter>)
+    fireEvent.click(screen.getByText('Unproven origin'))
+    await screen.findByRole('complementary',{name:/^opportunity inspector$/i})
+    fireEvent.keyDown(window,{key:'Escape'})
+    await waitFor(()=>expect(window.location.pathname).toBe('/research/venues'))
+    expect(await screen.findByRole('heading',{name:'Venue Explorer'})).toHaveFocus()
+  })
+})
+
+describe('copy feedback belongs to the current resource and newest request', () => {
+  const aTitle = 'evaluation-config.yaml'
+  const bTitle = 'pilot-run.log'
+  const aLink = 'workspace://resource/resource-eval-config'
+  const bLink = 'workspace://resource/resource-run-log'
+
+  async function startResources(writeText: (link: string) => Promise<void>) {
+    vi.stubGlobal('navigator',{clipboard:{writeText}})
+    window.history.replaceState({idx:0},'','/resources')
+    render(<BrowserRouter><App/></BrowserRouter>)
+    const choose = async (title: string) => {
+      const row = within(document.querySelector<HTMLElement>('.resource-table')!).getByText(title,{exact:true})
+      fireEvent.click(row)
+      const panel = await screen.findByRole('complementary',{name:/^resource inspector$/i})
+      expect(await within(panel).findByRole('heading',{name:title})).toBeInTheDocument()
+      expect(window.location.search).toBe('?resourceId=' + (title === aTitle ? 'resource-eval-config' : 'resource-run-log'))
+      return panel
+    }
+    await waitFor(()=>expect(document.querySelector('.resource-table')).toBeInTheDocument())
+    const panel = await choose(aTitle)
+    const copy = () => fireEvent.click(within(panel).getByRole('button',{name:/^(Copy safe link|复制安全链接)$/}))
+    return {panel,choose,copy}
+  }
+
+  it.each(['shown','late success','late failure','B wins','A→B→A','after close'] as const)('isolates resource ownership when %s',async mode=>{
+    const first = deferred()
+    const write = vi.fn<(link:string)=>Promise<void>>().mockReturnValueOnce(first.promise).mockResolvedValue(undefined)
+    const {panel,choose,copy} = await startResources(write)
+    copy()
+    if (mode === 'shown') {
+      await act(async()=>first.resolve())
+      expect(copyStatus()).toHaveTextContent(aLink)
+    }
+    if (mode === 'after close') {
+      fireEvent.keyDown(window,{key:'Escape'})
+      expect(panel).not.toBeInTheDocument()
+    } else {
+      expect(await choose(bTitle)).toBe(panel)
+      expect(copyStatus()).toBeNull()
+      if (mode === 'B wins') {
+        copy()
+        await waitFor(()=>expect(copyStatus()).toHaveTextContent(bLink))
+      }
+      if (mode === 'A→B→A') expect(await choose(aTitle)).toBe(panel)
+    }
+    await act(async()=>{
+      if (mode === 'late failure' || mode === 'B wins') first.reject(new Error('stale'))
+      else first.resolve()
+    })
+    if (mode === 'B wins') {
+      const chinese = within(panel).getByRole('button',{name:/^中文/})
+      chinese.focus()
+      fireEvent.click(chinese)
+      expect(chinese).toHaveFocus()
+      expect(copyStatus()).toHaveTextContent('已复制安全链接：'+bLink)
+      expect(write.mock.calls).toEqual([[aLink],[bLink]])
+    } else {
+      expect(copyStatus()).toBeNull()
+      expect(write.mock.calls).toEqual([[aLink]])
+    }
+  })
+
+  it('keeps a newer message in the shared slot when a pending copy returns', async () => {
+    const first = deferred()
+    const write = vi.fn<(link:string)=>Promise<void>>().mockReturnValue(first.promise)
+    const {panel,copy} = await startResources(write)
+    copy()
+    fireEvent.click(within(panel).getByRole('button',{name:'Link to…'}))
+    const raw = copyStatus()?.textContent
+    expect(raw).toContain('Choose a relationship')
+    await act(async()=>first.resolve())
+    expect(copyStatus()).toHaveTextContent(raw!)
+    expect(write.mock.calls).toEqual([[aLink]])
+  })
+
+  it.each(['latest success','latest failure','earlier settles first'] as const)('preserves request order for one resource when %s',async mode=>{
+    const first = deferred(), second = deferred()
+    const write = vi.fn<(link:string)=>Promise<void>>().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
+    const {panel,copy} = await startResources(write)
+    copy()
+    copy()
+    const chinese = within(panel).getByRole('button',{name:/^中文/})
+    chinese.focus()
+    fireEvent.click(chinese)
+    expect(chinese).toHaveFocus()
+    if (mode === 'earlier settles first') {
+      await act(async()=>first.resolve())
+      expect(copyStatus()).toBeNull()
+    }
+    const failure = mode === 'latest failure'
+    await act(async()=>{ if (failure) second.reject(new Error('latest')); else second.resolve() })
+    await act(async()=>{ if (failure) first.resolve(); else first.reject(new Error('earlier')) })
+    expect(copyStatus()).toHaveTextContent(failure?'无法复制安全链接。':'已复制安全链接：'+aLink)
+    const english = within(panel).getByRole('button',{name:/^English/})
+    english.focus()
+    fireEvent.click(english)
+    expect(english).toHaveFocus()
+    expect(copyStatus()).toHaveTextContent(failure?'Unable to copy the safe link.':'Safe link copied: '+aLink)
+    expect(write.mock.calls).toEqual([[aLink],[aLink]])
   })
 })
