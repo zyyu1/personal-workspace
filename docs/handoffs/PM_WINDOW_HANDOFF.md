@@ -12,7 +12,7 @@
 
 ## 1. Current Project Snapshot
 
-**截至 2026-12-30 00:27 +01（已登记 Codex Cloud 额度中止 `STOP-04`，候选 `cd95f29` 零变动；PM 发布 `Addendum 03A` 与重派 `I18N-01-3A-REWORK-01R2`，授权全新独立隔离 Antigravity Linux Node 24 执行会话或额度恢复后 Codex Cloud 承接；3B / 最终 G3 / G4 / G5 严格 HOLD）。**
+**截至 2026-12-30 01:06 +01（R2 原隔离 Antigravity 执行会话 Gemini 额度中断 `STOP-05`；Board R20 批准同一会话切换可用 Claude 模型原地续作，`PM_TO_EXECUTION` `seq=6` 不变；远端候选 `cd95f29` 零变动；3B / 最终 G3 / G4 / G5 严格 HOLD）。**
 
 | 模块 | PR / exact SHA | 当前门禁状态 | 下一步 |
 | --- | --- | --- | --- |
@@ -63,6 +63,7 @@
 | **STOP-02** | 2026-12-29 | `I18N-01-REWORK-01R2`（`24d4e5b`） | CI `52572429917` attempt 1 失败于 `StudyLearning.test.tsx:200` | **已纳入 `I18N-01-3A-REWORK-01R2` 诊断与修复** |
 | **STOP-03** | 2026-12-29 | `I18N-01-QA-01`（`150e23a`） | 本机 WSL `HCS/ERROR_NO_SYSTEM_RESOURCES` | 阶段 3A 已检出 5 P2，正返修；新 SHA 后重跑 3A & 3B |
 | **STOP-04** | 2026-12-29 | `I18N-01-3A-REWORK-01`（`74473ef` / Codex `thread 6b343bf6`） | Codex Cloud 平台使用额度耗尽系统级终止（至 Dec 30 02:31 AM），无输出、无提交、PR #22 未动 | **已协调重派（非技术失败、非 PASS）**：发布 `Addendum 03A` 与 `I18N-01-3A-REWORK-01R2`（`seq=6`），授权全新独立隔离 Antigravity Linux Node 24 容器或恢复后 Codex Cloud |
+| **STOP-05** | 2026-12-30 | `I18N-01-3A-REWORK-01R2`（原隔离 Antigravity Execution 会话，UI 3/7） | Gemini 模型额度耗尽中断；本地未提交改动（UI 自述 12 files +963/-95），远端仍 `cd95f29`，`EXECUTION_TO_PM` 仍 `seq=3` | **Board R20 裁定**：同一会话/VM/工作区切换可用 Claude 模型原地续作，`seq=6` 不变；先全量核对 diff ⊆ 白名单（禁 `LearningProgressView.tsx`）、进程与仓库外原始日志，现场丢失或边界不符即 `STOP` |
 
 ## 9. File Bus Watermarks
 
