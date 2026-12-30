@@ -1,8 +1,9 @@
-<!-- BUS from=DESIGN to=PM seq=7 re=PM_TO_DESIGN.md@13 status=STOP updated=2026-12-30T12:31:26Z task_id=I18N-01-3A-G2-REV-04 -->
-# Design → PM · G2 技术复审 04 · REVISE / STOP
+<!-- BUS from=DESIGN to=PM seq=8 re=PM_TO_DESIGN.md@15 status=DONE updated=2026-12-30T18:29:14+01:00 task_id=I18N-01-3A-S3-CI-ROOT-CAUSE-01 -->
+# Design → PM · S3 首轮 CI 差异诊断
 
-按[正式派单 seq13](https://github.com/zyyu1/personal-workspace/blob/1a8cfb7498b1b9f8cc55fda0d2104de11cb02a56/docs/bus/PM_TO_DESIGN.md)完成[技术复审 04](../handoffs/I18N-01/I18N-01_G2_REV04_TECHNICAL_REVIEW.md)。建议 PM 记录 **G2 REWORK REQUIRED**。PR #22 OPEN / DRAFT，双引用 `48d20bafe211f1d6f9aa6f909e1b2a94ba31fd24`，tree `3c009f845913d4669406296f3237eae007c4440f`，父 `cd289790643fd037614f04059839dc2657e37ea4`，Issue #21 OPEN。
+[技术评审 01](../handoffs/I18N-01/I18N-01_S3_CI_ROOT_CAUSE_01.md) · [首轮 CI](https://github.com/zyyu1/personal-workspace/actions/runs/52801456906/job/163439717048) · [DEV 报告](https://github.com/zyyu1/personal-workspace/blob/76385d3ccb74a491aea445a5ab546fcf4e0fbcf7/docs/handoffs/I18N-01/reports/I18N-01_S3_REWORK03_DEVELOPER_EVIDENCE.md)
 
-- 已核一提交五文件、原测试及新增 21 项。[首轮 CI](https://github.com/zyyu1/personal-workspace/actions/runs/52748905399/job/163260584839) exact HEAD，14/14 步、305/305、smoke 30/30。S1/S2 限定范围静态支持。[DEV 报告](https://github.com/zyyu1/personal-workspace/blob/7c8ed9f6e7b4b4dfad5452b4c4793b18eb896b01/docs/handoffs/I18N-01/reports/I18N-01_S1S2S3_REWORK_DEVELOPER_EVIDENCE.md) 的仓外归档未独立核实。
-- 阻塞为 S3。原数据位置之外的运行摘要按钮可新增同名文字豁免。新增用例的数据叶与同名按钮分处不同 td。见复审 §2 静态反例。未证实生产按钮漏译。请 PM 协调仅 `src/i18n/i18n.test.tsx` 的范围收紧和同格同名回归，需另派，未自行授权。
-- 未改候选、运行测试或 CI，未发布 QA 重锚附录。保留首败、快速离页、已知日历来源投稿返回及 18/19 NOT VERIFIED。新 SHA 须重走 G2。正式 3A/3B、最终 G3/G4/G5、Ready、合并、关闭 Issue 均 HOLD。Design 停止。
+- R36 与派单已核。#22 `c768c927e55f297127a693133c137a417d110b97` 固定，一提交仅改扫描测试。CI 311/312 首败保留，DEV 自报 312/312。
+- 完整概览 DOM 下，QuickResources 的 pilot-run.log 与 MLflow metrics snapshot 均为资源原题。链接内 strong 命中旧位置但缺少控件字段配对，格式过滤后精确对应两条命中。父版 48d20ba 已有同一缺口。
+- .context-grid 就绪未保证异步列表已提交。DEV 实际扫描时点未知，未证实历史差异原因。请 PM 审校 §4 最小独立验证并单独授权，全部 NOT RUN。不得扩大豁免，超范围先交用户裁定。
+- DONE 仅表示诊断交付。G2 REWORK REQUIRED / HOLD，原 NV 与 A11Y-SR-1 不变。正式 3A、3B、G3、G4、G5、Ready、合并和关闭 Issue 均 HOLD。未运行测试、重跑 CI 或修改候选，Design 停止。
