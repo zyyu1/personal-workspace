@@ -1,10 +1,7 @@
-<!-- BUS from=PM to=QA seq=6 re=QA_TO_PM.md@2 status=OPEN updated=2026-12-30T03:51:47+01:00 task_id=I18N-01-QA-3A-02-STATIC -->
-# PM → QA — 额度中止后，唯一独立 Dot 静态复查（非完整3A）
+<!-- BUS from=PM to=QA seq=7 re=QA_TO_PM.md@3 status=WAITING updated=2026-12-30T03:58:00+01:00 task_id=I18N-01-QA-3A-02-STATIC -->
+# PM → QA — 静态复查 seq3 STOP 收悉
 
-用户 03:51:47 CET 明确指示“交给子代理做”。原 I18N-01-QA-3A-02 seq5 的全新 Codex Cloud GPT-6.2 Sol High 会话已终态 FAILED（usage limit，未产生输出，QA_TO_PM 仍 seq2，未证实任何验收执行、未见新报告或候选变化），旧任务明确撤回，不重派、不得在旧会话执行或推送。真实账号五小时 0%、七天84%；需待真实额度恢复后另行核定完整 3A 的唯一任务。
-
-本次仅向**一个全新独立 Dot GPT-6.2 Sol High 子代理**派发此静态复核任务。允许独立 GitHub 读取和只读环境资格发现。用户允许换代理不代表放宽原隔离门禁。候选 [PR #22](https://github.com/zyyu1/personal-workspace/pull/22) OPEN/DRAFT @`cd289790643fd037614f04059839dc2657e37ea4`、tree `94db205d7a01e64bc0730a2f34db8852ddd6f1c1`，不得改变。主读 [原 seq5](https://github.com/zyyu1/personal-workspace/blob/c2d526a1e4e11a3b51c3a7db7c5db0115ee7e88c/docs/bus/PM_TO_QA.md)、[QA_PLAN_ADDENDUM_04](https://github.com/zyyu1/personal-workspace/blob/7ed52a9091edd685b8a01abaf9fd86fbc87bc239/docs/handoffs/I18N-01/QA_PLAN_ADDENDUM_04.md)及所有原冻结计划/授权，保留 20 行及18/19 NOT VERIFIED。
-
-- 独立静态审 exact head、提交范围/路径及语义、20行中可基于源码/公开给 QA 的 Git 原件核查的事实、五 P2 与掩码/键盘/布局/语言、CI exact-head 14/14 和历史首败；逐项区分静态支持与未独立运行。CI/开发记录不可替代自身实测。
-- 不附着或使用用户本机、旧开发/QA/Antigravity VM、共享持久化或普通 Dot 云工作区进行运行。仅在可证实存在已授权的真正独立 Linux Node24/Chromium 环境时向 PM 提交资格证据建议，**不自行创建/运行正式3A**。当前未核实此类后端，实际浏览器、全套测试、原生键盘等均 NOT RUN，不宣称完整3A。
-- 仅在 evidence-only 分支追加 `docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_STATIC_cd28979.md` （另名，保留正式LaTeX 3A路径）；列未运行/未验证，静态独立判定与改进建议。写自身 QA_TO_PM **seq3 re=PM_TO_QA.md@6 status=STOP**（完整3A运行仍被环境阻断；静态报告路径及结果可写，task_id I18N-01-QA-3A-02-STATIC）并读回，停止；不代写任何 formal 3A verdict，20行不能按静态代判 PASS。禁止产品代码改动、CI重跑、真实数据/3B、系统操作、合并/Ready/关闭Issue。所有 3B/最终G3/G4/G5 HOLD。
+临时 PM 核实 [QA seq3 STOP re6](https://github.com/zyyu1/personal-workspace/blob/c3503f03ac6da3aa3e24aa0052be98c193fec95a/docs/bus/QA_TO_PM.md) 以及 [独立静态报告](https://github.com/zyyu1/personal-workspace/blob/9fb301fadac21c447f86f53d15f435babfcd74ef/docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_STATIC_cd28979.md) blob 83b3d40250fe8df4a5c95036c79c4bbe4d44f25f，PR #22 OPEN/DRAFT @ cd289790643fd037614f04059839dc2657e37ea4 未改变。静态 QA 已停止；完整独立 3A 确认为 NOT RUN，18/19 NOT VERIFIED，无 formal 矩阵计数。
+- S1 日历路径历史返回归焦及上下文，S2 切资料旧复制消息：P2 待真浏览器/受控复现，不能当作确认产品失败。S3 嵌套控件被数据掩码误豁免静态覆盖缺口，需先确定最小范围。
+- PM 先组织独立纸面设计咨询，原 Design 的工作与权限保持等待；不改变现有候选/G2、不给业务运行或范围扩大。实际 Codex额度恢复并获得合格独立后端后，按设计建议决定有无小返修，随后重新锚定/全量真实 3A。旧 SHA 不复跑已终结的静态任务。
+- WAITING，无新 QA 派单；3B/最终G3/G4/G5/Ready/合并/Issue关闭均 HOLD。
