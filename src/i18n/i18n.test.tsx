@@ -158,15 +158,16 @@ const dataNodes = [
   '.calendar-page :is(option,.calendar-item strong)',
 ].join(',')
 const attributeNames = ['aria-label', 'title', 'placeholder', 'alt']
-type Fragment = { text: string; element: Element; attribute?: string }
+type Fragment = { text: string; element: Element; node?: Node; attribute?: string }
 
 function visibleStrings(): Fragment[] {
   const found: Fragment[] = []
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   while (walker.nextNode()) {
-    const { parentElement, textContent } = walker.currentNode
+    const node = walker.currentNode
+    const { parentElement, textContent } = node
     if (parentElement && textContent?.trim() && !parentElement.closest('[hidden],script,style')) {
-      found.push({ text: textContent, element: parentElement })
+      found.push({ text: textContent, element: parentElement, node })
     }
   }
   for (const element of document.body.querySelectorAll('[aria-label],[title],[placeholder],[alt]')) {
@@ -241,7 +242,7 @@ const controlDataFields: [control: string, field: string][] = [
   ['button.task-mobile-card','.task-mobile-list button.task-mobile-card > :is(strong,small)'],
   ['.backlog-card button','.backlog-card > button > span > strong'],
   ['.experiment-cards > button','.experiment-cards > button > :is(strong,p,small)'],
-  ['button.run-summary-row','button.run-summary-row > span > :is(strong,small)'],
+  ['button.run-summary-row','button.run-summary-row > span > strong'],
   ['.run-cards > button','.runs-page .run-cards > button > strong'],
   ['a.experiment-link-row','a.experiment-link-row > span > strong'],
   ['.experiment-panel > dl > dd > a[href*="/literature?paper="]','.experiment-panel > dl > dd > a'],
@@ -252,18 +253,32 @@ const controlDataFields: [control: string, field: string][] = [
   ['button.exam-card','.exam-card-grid button.exam-card > .exam-card-head > strong'],
 ]
 
-function isDataField(element: Element) {
+function isRunSummaryUnit(node: Node | undefined) {
+  if (!node || node !== node.parentNode?.lastChild) return false
+  const separator = node.previousSibling
+  const amount = separator?.previousSibling
+  // The run summary renders its numeric measurement, separating space, and unit as
+  // sibling text nodes. Status, source, and the no-metric fallback are UI fragments.
+  return separator?.nodeType === Node.TEXT_NODE && separator.textContent === ' ' &&
+    amount?.nodeType === Node.TEXT_NODE && /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(amount.textContent ?? '')
+}
+
+function isDataField(element: Element, node: Node | undefined) {
+  if (!element.closest(dataNodes)) return false
   const control = element.closest(interactiveText)
   if (!control) return element.matches(dataNodes) || element.matches(displayDataFields)
   if (control === element && element.matches('option')) return element.matches(dataNodes)
+  if (control.matches('button.run-summary-row') && element.matches('button.run-summary-row > span > small')) {
+    return isRunSummaryUnit(node)
+  }
   return controlDataFields.some(([owner, field]) => control.matches(owner) && element.matches(field))
 }
 
-function untranslated({ text, element, attribute }: Fragment) {
+function untranslated({ text, element, node, attribute }: Fragment) {
   const value = text.trim()
   if (element.matches('.language-switch button[lang="en"]') &&
       (value === 'English' || (attribute === 'aria-label' && /^English（(?:详情|导入)语言）$/.test(value)))) return null
-  if (!attribute && isDataField(element) && isFixtureValue(value, element)) return null
+  if (!attribute && isDataField(element, node) && isFixtureValue(value, element)) return null
   if (attribute === 'aria-label' && isFixtureLabel(value, element)) return null
   if (attribute === 'placeholder' && value === 'https://…') return null
   const rest = value
@@ -407,6 +422,78 @@ describe('Chinese coverage',()=>{
     expect(visibleStrings().filter(fragment => untranslated(fragment)).map(fragment => fragment.text))
       .toEqual(['Source','Artifacts','Experiments'])
   })
+
+  it('requires the original data position and value even for a run name', () => {
+    render(<><div id="ordinary-runs">
+      <button className="run-summary-row"><span><strong>Source</strong></span></button>
+    </div><section className="experiment-panel">
+      <button className="run-summary-row"><span><strong>Source</strong></span></button>
+      <button className="run-summary-row"><span><strong>Read_Now</strong></span></button>
+    </section></>)
+    const fields = visibleStrings().filter(({element}) => element.matches('.run-summary-row strong'))
+    expect(fields.map(fragment => [fragment.text, untranslated(fragment)])).toEqual([
+      ['Source', ['Source']], ['Source', null], ['Read_Now', ['Read', 'Now']],
+    ])
+  })
+
+  it('checks mixed run summary UI separately from the original numeric unit', () => {
+    const summary = (id: string, status: string, source: string, metric: number | string, unit: string) =>
+      <button className="run-summary-row"><span><strong>Structured reflection</strong>
+        <small data-case={id}>{status} · {source} · {metric} {unit}</small></span></button>
+    render(<section className="experiment-panel">
+      {summary('measured', 'Source', 'Artifacts', 0.71, 'ratio')}
+      {summary('unmeasured', '已完成', '手动', 'Experiments', '')}
+      {summary('invalid-unit', '已完成', '手动', 0.71, 'Read_Now')}
+    </section>)
+    const fields = visibleStrings().filter(({element, text}) =>
+      element.matches('small[data-case]') && /[a-z]/i.test(text))
+    expect(fields.map(fragment => [fragment.element.getAttribute('data-case'), fragment.text, untranslated(fragment)]))
+      .toEqual([
+        ['measured', 'Source', ['Source']], ['measured', 'Artifacts', ['Artifacts']], ['measured', 'ratio', null],
+        ['unmeasured', 'Experiments', ['Experiments']], ['invalid-unit', 'Read_Now', ['Read', 'Now']],
+      ])
+  })
+
+  it('preserves real run fixture labels and metric units on the experiment overview', async () => {
+    renderAt(EXPERIMENT)
+    const name = await screen.findByText('Structured reflection', { selector: '.run-summary-row strong' })
+    const summary = name.closest('button')?.querySelector('small')
+    expect(summary).toHaveTextContent('0.71 ratio')
+    const fields = visibleStrings().filter(({element, text}) => element === name ||
+      (element === summary && text === 'ratio'))
+    expect(fields.map(fragment => [fragment.text, untranslated(fragment)]))
+      .toEqual([['Structured reflection', null], ['ratio', null]])
+  })
+
+  it.each(['Source', 'Artifacts', 'Experiments', 'Read_Now'])(
+    'tracks the data field and controls before and after a same-cell swap for %s', value => {
+      const {container} = render(<><section className="literature-main"><table className="paper-table"><tbody><tr><td>
+        <div className="paper-title-cell"><strong data-case="field">{value}</strong>
+          <span data-case="unmarked">{value}</span></div>
+        <button data-case="direct" title={value} aria-label={value}>{value}</button>
+        <button data-case="nested-control"><strong data-case="nested">{value}</strong></button>
+        <input data-case="input" placeholder={value}/><img data-case="image" alt={value}/>
+      </td></tr></tbody></table></section><button data-case="bare">{value}</button></>)
+      const field = container.querySelector('[data-case="field"]')!
+      const nested = container.querySelector('[data-case="nested"]')!
+      expect(field.closest('td')).toBe(nested.closest('td'))
+      const hits = () => visibleStrings().filter(fragment => fragment.text === value && untranslated(fragment))
+        .map(({element, attribute}) => [element.getAttribute('data-case'), attribute ?? 'text']).sort()
+      const common = [
+        ['unmarked', 'text'], ['direct', 'text'], ['direct', 'title'], ['direct', 'aria-label'],
+        ['input', 'placeholder'], ['image', 'alt'], ['bare', 'text'],
+      ]
+      expect(hits()).toEqual([...common, ['nested', 'text'],
+        ...(value === 'Read_Now' ? [['field', 'text']] : [])].sort())
+
+      const control = nested.parentElement!
+      field.replaceWith(nested)
+      control.append(field)
+      expect(field.closest('td')).toBe(nested.closest('td'))
+      expect(hits()).toEqual([...common, ['field', 'text'],
+        ...(value === 'Read_Now' ? [['nested', 'text']] : [])].sort())
+    },
+  )
 
 })
 
