@@ -19,6 +19,8 @@
 | **DEC-14=A** | 2026-12-29 | PM | I18N-01 首屏 JS 体积权衡 | 采纳 Design 建议 B：接受并登记首屏预加载 JS `+49.68 kB gzip`（返工后按实更新为 `+49.77 kB / 183.43 kB`）作为本地优先双语应用的已知权衡项，保留同步即时切换，不纳入本轮返工 | 已登记，后续按真实性能需求再评估 |
 | **DEC-15=A** | 2026-12-29 | PM | I18N-01 G3 QA 环境阻塞（STOP-03）处置 | 采纳两段式拆解：先经 Design 发布 `QA_PLAN_ADDENDUM_03.md`，用独立云端 Codex Linux Node 24 QA 会话执行阶段 3A（构建/测试/稳定性/gzip/1608 键/28 路由/40+ 文案/矩阵 1–17、20）；第 18 行真实 Windows Chrome Guest 与第 19 行明确标 `NOT VERIFIED` 留待阶段 3B 补验后再进 G4；保持 G3 与合并 HOLD，不自动 `wsl --shutdown` 或改系统 | 已派发 Design `I18N-01-QA-ADDENDUM-03` |
 
+| **DEC-16=A** | 2026-12-30 | 临时 PM | I18N-01 S1–S3 五文件限定返修 | 用户明确批准新增 GlobalCalendarPage.tsx 及 VenueExplorer.tsx 已知日历来源返回新用途，另三文件限原范围的复制归属、扫描器与回归。只实施和开发证据，重新 G2 / 独立 3A；不得合并或改变其他冻结门禁 | 已登记 [Addendum 04](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_04.md)，待正式唯一执行派单 |
+
 ### 历史关键前置决定（早于 DEC-1 编号体系，继续有效）
 
 - **2026-11-21：** 用户暂停全部 Dispatch B2B 自动化开发（含 PR #13 / Issue #12），拒绝任何后台常驻轮询/定时任务（见 [`docs/dispatch/B2_STATUS.md`](../dispatch/B2_STATUS.md)）。
