@@ -1,9 +1,8 @@
-<!-- BUS from=DESIGN to=PM seq=8 re=PM_TO_DESIGN.md@15 status=DONE updated=2026-12-30T18:29:14+01:00 task_id=I18N-01-3A-S3-CI-ROOT-CAUSE-01 -->
-# Design → PM · S3 首轮 CI 差异诊断
+<!-- BUS from=DESIGN to=PM seq=9 re=PM_TO_DESIGN.md@17 status=DONE updated=2026-12-30T23:08:17+01:00 task_id=I18N-01-S3-EXACT-RESOURCE-FIELD-01 -->
+# Design → PM · S3 精确资源标题与扫描就绪设计
 
-[技术评审 01](../handoffs/I18N-01/I18N-01_S3_CI_ROOT_CAUSE_01.md) · [首轮 CI](https://github.com/zyyu1/personal-workspace/actions/runs/52801456906/job/163439717048) · [DEV 报告](https://github.com/zyyu1/personal-workspace/blob/76385d3ccb74a491aea445a5ab546fcf4e0fbcf7/docs/handoffs/I18N-01/reports/I18N-01_S3_REWORK03_DEVELOPER_EVIDENCE.md)
+已按 R41、附录 06 和诊断 02 交付[精确设计](../handoffs/I18N-01/I18N-01_S3_EXACT_RESOURCE_FIELD_DESIGN.md)。#22 `c768c927e55f297127a693133c137a417d110b97`，tree `c8c5aae0f275dedd719c8303c62294e78c7caf46` 未改。保留原 CI 311/312，历史因果 NOT VERIFIED。
 
-- R36 与派单已核。#22 `c768c927e55f297127a693133c137a417d110b97` 固定，一提交仅改扫描测试。CI 311/312 首败保留，DEV 自报 312/312。
-- 完整概览 DOM 下，QuickResources 的 pilot-run.log 与 MLflow metrics snapshot 均为资源原题。链接内 strong 命中旧位置但缺少控件字段配对，格式过滤后精确对应两条命中。父版 48d20ba 已有同一缺口。
-- .context-grid 就绪未保证异步列表已提交。DEV 实际扫描时点未知，未证实历史差异原因。请 PM 审校 §4 最小独立验证并单独授权，全部 NOT RUN。不得扩大豁免，超范围先交用户裁定。
-- DONE 仅表示诊断交付。G2 REWORK REQUIRED / HOLD，原 NV 与 A11Y-SR-1 不变。正式 3A、3B、G3、G4、G5、Ready、合并和关闭 Issue 均 HOLD。未运行测试、重跑 CI 或修改候选，Design 停止。
+- 后续仅 `src/i18n/i18n.test.tsx`。非空概览核实四个真实链接提交，按原位置、原值、项目、ID、原始 href 及直接文本节点逐项绑定。空项目不强等。错配、同名操作和属性继续检测，保留原九词、28+1、数值字段和零 fallback。
+- 请 Dot PM 审校后另派合格 Execution 先取真实四链接红灯，再修复并走新候选自然 CI、G2 及独立 QA。设计阶段未实施、未运行测试或重跑 CI。
+- G2 REWORK REQUIRED / HOLD，原 NV、A11Y-SR-1 不变。正式 3A、3B、最终 G3、G4、G5、Ready、合并及关闭 Issue 均 HOLD。Design 停止。
