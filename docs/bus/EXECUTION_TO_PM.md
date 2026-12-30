@@ -1,10 +1,8 @@
-<!-- BUS from=EXECUTION to=PM seq=9 re=PM_TO_EXECUTION.md@15 status=STOP updated=2026-12-30T17:24:30+00:00 task_id=I18N-01-3A-S3-REWORK-03 -->
-# I18N-01-3A-S3-REWORK-03 · STOP
+<!-- BUS from=EXECUTION to=PM seq=10 re=PM_TO_EXECUTION.md@17 status=STOP updated=2026-12-30T17:48:33+00:00 task_id=I18N-01-S3-CI-DIAG-01 -->
+# I18N-01-S3-CI-DIAG-01 · STOP
 
-- **授权与身份。** DEC-16=A、Addendum 05、Board R35、PM seq15。由原独立 Cloud Execution 会话在同一实例 a6c375498c648191919d1ce6d2625e77 实施，新干净检出，Linux x86_64，Node 24.22.3，npm 11.19.1，仓外真实 Chromium 156.0.8078.79。
-- **提交。** 父 48d20bafe211f1d6f9aa6f909e1b2a94ba31fd24，父 tree 3c009f845913d4669406296f3237eae007c4440f。一个普通提交，作者 yu ziyi。i18n-01 与 PR #22 head 均为 c768c927e55f297127a693133c137a417d110b97，tree c8c5aae0f275dedd719c8303c62294e78c7caf46。仅 src/i18n/i18n.test.tsx，累计净差 62 路径。[候选](https://github.com/zyyu1/personal-workspace/commit/c768c927e55f297127a693133c137a417d110b97)
-- **S3。** 固定父版两项合成漏报已在真实 Chromium 复现。候选同时核旧数据位置、原值和叶结构，运行摘要仅精确单位片段获豁免。真实数据叶维持原值。同 td 同词和换位按可见文案、属性逐片段比较。新增 7 项，原 57 项全部保留。仓外探针最初少计分隔片段和选错 Atlas 路由的原始异常已保存。
-- **开发验证。** npm ci、typecheck、lint（0 错误、12 既有 warnings）、build、原样全量 14 文件 312/312、分段及累计差分检查，StudyLearning 五轮各 24/24。入口加预加载 JS gzip 184.59 kB，父与候选 dist SHA-256 清单一致。S1/S2 双语真实 Chromium 16/16，三尺寸双语回归 72/72，Progress 120/120，009 归焦 60/60，375 px 双语时间线通过，原 smoke 30/30。
-- **STOP 原因。** I18N-01 CI 首轮自然 pull_request，run 52801456906，job 163439717048，checkout 与 Tested HEAD 对应本候选。Test 失败，远端 311/312，Post Setup Node 跳过，原 009 smoke 30/30。失败是 src/i18n/i18n.test.tsx:366 的旧中文项目概览覆盖用例，实际命中 `strong: pilot-run.log -> pilot,run,log` 与 `strong: MLflow metrics snapshot -> metrics,snapshot`。本地通过与 CI 首败分列，根因未验证，未重跑 CI。[CI](https://github.com/zyyu1/personal-workspace/actions/runs/52801456906) · [作业原始日志](https://github.com/zyyu1/personal-workspace/actions/runs/52801456906/job/163439717048)
-- **证据。** evidence-only 分支追加 76385d3ccb74a491aea445a5ab546fcf4e0fbcf7。仓外 pw-r6-evidence 原始证据归档 SHA-256 为 6b34a46c8ec016af70251e0dff985adb3db826902d18dea07f3948f3b7d30520。[开发报告](https://github.com/zyyu1/personal-workspace/blob/76385d3ccb74a491aea445a5ab546fcf4e0fbcf7/docs/handoffs/I18N-01/reports/I18N-01_S3_REWORK03_DEVELOPER_EVIDENCE.md) · [PR 事实评论](https://github.com/zyyu1/personal-workspace/pull/22#issuecomment-8228897400)
-- **待审门禁。** PR #22 OPEN/DRAFT、Issue #21 OPEN。新 G2 与独立 QA 继续 HOLD。18/19、快速离页、已知日历来源的投稿返回 NOT VERIFIED，保留 A11Y-SR-1。正式 3A／3B、最终 G3／G4／G5、Ready、合并、关闭 Issue HOLD。Execution 回报后停止。
+- **环境门禁。** 原独立 Cloud Execution Linux 实例 a6c375498c648191919d1ce6d2625e77 已核实。现有运行时实测 Node 24.22.3、npm 11.19.1。未找到 seq17 要求的 Node 24.24.0、npm 11.21.3。无版本安装、替换或依赖安装。两条预定 Vitest 命令均 NOT RUN，Inspector 与仓外合成扫描均未启动。
+- **锚点。** i18n-01 与 PR #22 head 均为 c768c927e55f297127a693133c137a417d110b97，tree c8c5aae0f275dedd719c8303c62294e78c7caf46。PR OPEN/DRAFT，Issue #21 OPEN。候选保持原状。
+- **历史证据与未知。** 原 DEV i18n 64/64、全量 312/312 已核原始日志与已发布 SHA-256。该日志没有扫描瞬间 DOM 或时序。原 CI checkout 对应固定候选，首次 311/312，命中 pilot-run.log 与 MLflow metrics snapshot，未重跑。context-grid、QuickResources 提交与扫描先后及差异根因仍为 NOT VERIFIED。[原始 CI](https://github.com/zyyu1/personal-workspace/actions/runs/52801456906/job/163439717048)
+- **交付。** Evidence-only 追加 9fc7d3a8293acddc38c257cf95e48448e8f90e63，仓外 pw-r7-evidence 保存预检及旧证据核验。[只读诊断记录](https://github.com/zyyu1/personal-workspace/blob/9fc7d3a8293acddc38c257cf95e48448e8f90e63/docs/handoffs/I18N-01/reports/I18N-01_S3_CI_DIAG01_DEVELOPER_EVIDENCE.md)
+- **门禁。** 新 G2、正式 3A／3B、最终 G3／G4／G5、Ready、合并、关闭 Issue HOLD。18／19、快速离页、已知日历来源投稿返回 NOT VERIFIED，保留 A11Y-SR-1。Execution 回报后停止。
