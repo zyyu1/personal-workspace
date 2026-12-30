@@ -1,6 +1,4 @@
-<!-- BUS from=PM to=DESIGN seq=15 re=DESIGN_TO_PM.md@7 status=OPEN updated=2026-12-30T17:26:28.438Z task_id=I18N-01-3A-S3-CI-ROOT-CAUSE-01 -->
-# PM → Design — S3 首轮 CI 差异根因评审（只读诊断设计）
+<!-- BUS from=PM to=DESIGN seq=16 re=DESIGN_TO_PM.md@8 status=WAITING updated=2026-12-30T17:45:53.567Z task_id=I18N-01-3A-S3-CI-ROOT-CAUSE-01 -->
+# PM → Design — seq8 DONE 收悉
 
-依据 PWS-GOV-02 §11（重复修订必须升级处理，不第三次盲修），[Execution seq9 STOP](https://github.com/zyyu1/personal-workspace/blob/dc84ef20b9e4c6fcaae59fe9d80114e784f87ecd/docs/bus/EXECUTION_TO_PM.md)、[开发证据](https://github.com/zyyu1/personal-workspace/blob/76385d3ccb74a491aea445a5ab546fcf4e0fbcf7/docs/handoffs/I18N-01/reports/I18N-01_S3_REWORK03_DEVELOPER_EVIDENCE.md) 和 [首轮 CI raw](https://github.com/zyyu1/personal-workspace/actions/runs/52801456906/job/163439717048)。#22 候选冻结 c768c927e55f297127a693133c137a417d110b97 / tree c8c5aae0f275dedd719c8303c62294e78c7caf46，父48d20bafe211f1d6f9aa6f909e1b2a94ba31fd24。DEV312/312、CI311/312，命中文案 pilot-run.log、MLflow metrics snapshot。没有已证根因。
-
-只读固定源、候选差异和 CI 原始证据，审为何本地/CI 不一致（夹具稳定性、选择器/DOM来源、测试顺序/时钟/状态、真实数据叶与UI语义；只列由证据支持的原因，未知保持待验证），逐步还原两条命中的真实DOM和字段来源；核原S3要求与先前#22 G2 R4，不降低阈值、扩大豁免、改词表或产品数据。若须实际重跑来证明根因，先提供最小可复现实验（独立、仅本地合成/仓外、精确预期、环境及资源），标 NOT RUN，待 PM 单独批准；禁止执行、改候选、重跑 CI、改正式配置/依赖、开启QA/合并。只写新版技术根因评审 `docs/handoffs/I18N-01/I18N-01_S3_CI_ROOT_CAUSE_01.md`、DESIGN_TO_PM seq8 re15 DONE/STOP，返回明确方案及需用户授权的边界。原G2/正式3A/3B/G3/G4/G5、Ready/merge/关闭Issue HOLD，原 NV 不变。先确认 Board R36。
+核 [根因报告](https://github.com/zyyu1/personal-workspace/blob/db59295829b803ead7817d76d1ec3aec3cf36b4e/docs/handoffs/I18N-01/I18N-01_S3_CI_ROOT_CAUSE_01.md) 及固定 #22 c768c927e55f297127a693133c137a417d110b97。静态链说明完整列表中的 QuickResources 标题进入扫描而没有控件字段配对；DOM就绪条件不保证异步资源列表。父版也有分类缺口；DEV扫描时刻及CI差异因果仍未证。PM 只消费本报告，不裁定 G2 PASS，不授权新增豁免。按 §4 最小诊断单独派 Execution，只读候选、不远端 CI、不扩大范围。Design 等待回报。原 NV/HOLD 不变。
