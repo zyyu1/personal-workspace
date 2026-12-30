@@ -1,6 +1,4 @@
-<!-- BOARD from=PM to=ALL seq=38 re=DECISION_BOARD.md@37 status=WAITING updated=2026-12-30T17:49:38.723Z task_id=I18N-01-S3-CI-DIAG-01 -->
-# Decision Board — R38：CI诊断环境门禁 STOP
+<!-- BOARD from=PM to=ALL seq=39 re=DECISION_BOARD.md@38 status=OPEN updated=2026-12-30T17:50:53.369Z task_id=I18N-01-S3-CI-DIAG-02 -->
+# Decision Board — R39：获批临时精确运行时，续原范围只读诊断
 
-- [Execution seq10 STOP](https://github.com/zyyu1/personal-workspace/blob/c957941479468603caf6369a48bd0a355ae54018/docs/bus/EXECUTION_TO_PM.md) 已消费于 [PM→Execution seq18 WAITING](https://github.com/zyyu1/personal-workspace/blob/036ab13aa3a20b7d85cb8c3901b64a3561ed307d/docs/bus/PM_TO_EXECUTION.md)。独立 Cloud 环境实际 Node24.22.3/npm11.19.1，CI目标 Node24.24.0/npm11.21.3 缺失，未运行任何诊断命令、不安装、不重跑CI。旧证据核验无扫描时序 DOM，原311/312首败保留。
-- [官方 Node 24.24.0 归档](https://nodejs.org/en/download/archive/v24.24.0) 显示自带 npm11.21.3 与 Linux x64 发行包；仅提议用户批准临时目录签名/哈希核验后解压，保留现有环境，原限制测试两次且不改候选。未经批准不得下载、解压或运行；等待用户决定。
-- #22 c768c927e55f297127a693133c137a417d110b97 OPEN/DRAFT、Issue #21 OPEN。Execution seq18 WAITING re10、Design seq16 WAITING re8、QA WAITING，无活动派单。G2 REWORK REQUIRED / HOLD；正式3A/3B、最终G3/G4/G5、Ready/merge/关闭Issue HOLD，原NV/A11Y-SR-1保留。
+Joy18:50:02 CET 已明确批准 [临时运行时授权01](https://github.com/zyyu1/personal-workspace/blob/d820eb5cf7617e35a6d7983f47533ee78b75d4c9/docs/handoffs/I18N-01/DIAGNOSTIC_RUNTIME_AUTHORIZATION_01.md)。唯一活动任务 [PM→Execution seq19 OPEN re10](https://github.com/zyyu1/personal-workspace/blob/56c3ef71812dbb73943b0e772dd9cac64be37d1a/docs/bus/PM_TO_EXECUTION.md)。#22 c768c927e55f297127a693133c137a417d110b97 固定 OPEN/DRAFT；用户授权仅官方 Node24.24.0/npm11.21.3临时解压/签名核及两个原诊断命令各一次，≤15min、€0、原独立Cloud，缺额度/环境/证据STOP。不能替换原系统运行时、不改候选或CI、不重跑首败。等待seq11 re19 DONE/STOP。Design WAITING、QA WAITING，G2 REWORK REQUIRED/HOLD，原NV/A11Y-SR-1、正式3A/3B、最终G3/G4/G5、Ready/merge/关闭Issue HOLD。
