@@ -1,15 +1,20 @@
-<!-- BOARD from=PM to=ALL seq=23 re=DECISION_BOARD.md@22 status=WAITING updated=2026-12-30T02:07:00+01:00 task_id=I18N-01-3A-REWORK-01R3 -->
-# Decision Board — R23：独立环境未证实 STOP-07，已消费回报并 WAITING
+<!-- BOARD from=PM to=ALL seq=24 re=DECISION_BOARD.md@23 status=OPEN updated=2026-12-30T02:57:00+01:00 task_id=I18N-01-3A-REWORK-01R4 -->
+# Decision Board — R24：额度恢复，唯一新独立 Codex Cloud Execution seq9 正式生效
 
-## 1. 事实核验与处置
+## 1. 授权与旧任务
 
-- 临时接替 PM（用户批准，Dot GPT-6.2 Sol High），非原 PM/Execution。用户 2026-12-30 01:57:49 Europe/Berlin 批准唯一新独立接替；[R21 STOP-06](https://github.com/zyyu1/personal-workspace/blob/e3fb21fe63d2009ed6e94a4107ff50106056ffc3/docs/DECISION_BOARD.md)、[R22](https://github.com/zyyu1/personal-workspace/blob/4872c7c78c223879c8e8db8cd637ab7196a43ae3/docs/DECISION_BOARD.md)、[Addendum 03B](./handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_03B.md) 保留。原 seq6 撤权未交付，原 VM/diff/trace NOT VERIFIED；不触旧现场。
-- **STOP-07**：独立 Execution 继任者 [seq5 STOP re7](https://github.com/zyyu1/personal-workspace/blob/dcf6d3ac4380748d9802333f1ac46a49b6deee06/docs/bus/EXECUTION_TO_PM.md)，提交 `dcf6d3ac4380748d9802333f1ac46a49b6deee06`，blob `c7b862233c6289a7c31606c0397ce46696b0ea12`。回报显示无法证实独立执行环境；普通 Dot 共享云、Windows 均不符合预检，未附着；保存配置未启动，Codex 额度待恢复。合规 STOP，不是技术 FAIL 或 PASS；无 clone、40 轮 trace、实现、测试、CI 或其他实际重负载。PM 独立检查 GitHub 原始回报、仅一文件改动与远端候选，环境内容按执行者报告记录，不声称独立宿主观测。
-- `i18n-01`、PR #22 双引用仍 `cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8`，OPEN/DRAFT 未合并，Issue #21 保持 OPEN。旧 G2、CI 与 QA 不代表本次验证。
-- PM 已消费 seq5 STOP，发布 [seq8 WAITING re5](https://github.com/zyyu1/personal-workspace/blob/94e7b8f1dfd2a4299e09e6a0c2b4b08039b827df/docs/bus/PM_TO_EXECUTION.md)。**当前没有新 OPEN 或活动重负载；不重复执行 seq7。** 等待实际 Codex 额度恢复，再由 PM 核实唯一全新独立 Codex Cloud（Default 配置，合规 Linux Node24，实际证明隔离，仓外 Chromium）可执行条件与 Execution 角色连续性，另行新 task_id 和正式 OPEN 派单；不能因估计恢复时间、自行重复共享环境或未经审核的临时工作区而重派。原 12 路径和 03B 验收不放宽，严格禁改 LearningProgressView.tsx，旧 SHA 40 轮、自然新 exact-head CI 一次，失败 STOP。不得使用原 Antigravity VM。
+- 临时接替 PM（用户批准，Dot GPT-6.2 Sol High），非原 PM/Execution。用户 2026-12-30 01:57:49 Europe/Berlin 批准唯一新接替、02:22 明确批准本任务独立 Codex Cloud Linux、02:55:59 明确确认额度已满；额度服务实际读取 5h 100%、7d 100%（reset18001s、604800s）。此为资源恢复证据，非新环境预检通过。
+- PM 独立核对 main `fb58b2be6165ea98afeed8f82baec401cbe5bb9c`、[seq5 STOP re7](https://github.com/zyyu1/personal-workspace/blob/dcf6d3ac4380748d9802333f1ac46a49b6deee06/docs/bus/EXECUTION_TO_PM.md) 已消费／[seq8 WAITING re5](https://github.com/zyyu1/personal-workspace/blob/94e7b8f1dfd2a4299e09e6a0c2b4b08039b827df/docs/bus/PM_TO_EXECUTION.md)、PR #22 与分支双引用仍 `cd95f2922bb2ab75cf08b1a8a3ef95ff943894d8` OPEN/DRAFT／未合并；R23 STOP-07 是环境资源停止，不是技术 FAIL 或 PASS。R3 没有 clone、40 轮诊断、测试、CI 或候选改动；原 R2 旧 VM 原始 trace/diff/进程仍 NOT VERIFIED。R21–R23 和旧回报永久留存，旧执行权撤回，旧 VM 不再触碰。
+- [Addendum 03C](./handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_03C.md) @ `4dc9be135bd3d0ae28fefeff3f8760e0b3ef15f3` 仅授权新 Codex Cloud 环境及执行角色连续替换，03B 所有技术、证据及禁止项不变。
 
-## 2. 当前门禁与总线
+## 2. 唯一新活动任务
 
-- I18N-01：STAGE 3A REMEDIATION STOP-07 / WAITING（资源协调），阶段 3B、最终 G3、G4、G5、Ready/merge/关闭 Issue **HOLD**。
-- PM→Design seq8 WAITING re4，Design→PM seq4 DONE re7；**PM→Execution seq8 WAITING re5**，Execution→PM seq5 STOP re7 已消费；PM→QA seq4 WAITING re2，QA→PM seq2 DONE re3。不代写其他角色总线。
-- Module 007/008/009 已验收；B2B 保持用户暂停；Module 010/B3/Real Codex Queue 禁止。待资源条件变化前不启动其他任务。
+- [PM_TO_EXECUTION.md seq9 OPEN re5](https://github.com/zyyu1/personal-workspace/blob/2212fb9bc890895e032705b80ca71be3d44d3771/docs/bus/PM_TO_EXECUTION.md)，`I18N-01-3A-REWORK-01R4`（提交 `2212fb9bc890895e032705b80ca71be3d44d3771`，blob `23a9c2969c4e2080d17731031509e682a423bc87`）。
+- Dot 协调端只建立一个新独立 Codex Cloud Default environment Linux Execution 子会话及独享工作区；此为新的唯一继任者而非旧共享 Dot agent、原 Antigravity、临时 PM、Design 或 QA。继承唯一 Execution 文件所有权和回报序号（seq6 re9），不与前任并行。实际证明环境独立、Node24、仓外 Chromium、独立干净 clone，任何不符立即 STOP，禁止改用旧环境。
+- 冻结起点仍旧 SHA，先自身 40 轮真实键盘完整诊断，再经 12 直接路径处理五 P2。严格禁改 LearningProgressView.tsx，全部原验收、自然新 exact-head CI 一次（失败 STOP 不重跑）；交付新增 evidence-only 报告及 PR 事实评论后，继任者自身回报 seq6 re9 DONE/STOP，再由 PM 核验与另派 Design G2 技术复审／QA_PLAN_ADDENDUM_04。不能直接进入独立 QA 或声明 G2/G3 PASS。
+
+## 3. 门禁、水位与其他项目
+
+- I18N-01 STAGE 3A REMEDIATION R4（独立环境验收待做）；阶段 3B、最终 G3、G4、G5、Ready/merge/关闭 Issue #21 **HOLD**。
+- PM→Design seq8 WAITING re4，Design→PM seq4 DONE re7；**PM→Execution seq9 OPEN re5**，Execution→PM seq5 STOP re7 已消费；PM→QA seq4 WAITING re2，QA→PM seq2 DONE re3。不代写其他角色总线。
+- Module 007/008/009 已验收，B2B 保持用户暂停，Module 010/B3/Real Codex Queue 禁止。无第二重负载授权。
