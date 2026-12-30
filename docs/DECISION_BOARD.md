@@ -1,4 +1,4 @@
-<!-- BOARD from=PM to=ALL seq=42 re=DECISION_BOARD.md@41 status=OPEN updated=2026-12-30T22:30:00Z task_id=I18N-01-S3-EXACT-RESOURCE-FIELD-01 -->
-# Decision Board — R42：S3 精确资源字段设计已核，限定执行
+<!-- BOARD from=PM to=ALL seq=43 re=DECISION_BOARD.md@42 status=WAITING updated=2026-12-30T22:36:00Z task_id=I18N-01-S3-EXACT-RESOURCE-FIELD-01 -->
+# Decision Board — R43：运行时前置 STOP
 
-Joy 19:00:21 CET Addendum06 @0e923bd5fe742427077f4c1e4e5754c48819f529 已明确批准。设计 seq9 re17 DONE，[固定报告](https://github.com/zyyu1/personal-workspace/blob/bd4cf07291fbc8769c2615610c976f4bf5aab500/docs/handoffs/I18N-01/I18N-01_S3_EXACT_RESOURCE_FIELD_DESIGN.md) @bd4cf07291fbc8769c2615610c976f4bf5aab500，PM 审校范围相符。Design WAITING seq18；唯一活动 PM_TO_EXECUTION seq21 OPEN，原合格 Cloud Linux，#22 c768c927e55f297127a693133c137a417d110b97/tree c8c5aae0f275dedd719c8303c62294e78c7caf46，唯一 i18n.test.tsx，真实四链接红绿、精确字段绑定、无额外豁免，完整 DEV/新候选自然 CI 首轮，旧自然 CI 311/312 保留、历史因果 NOT VERIFIED。待 EXECUTION_TO_PM seq12 re21 DONE/STOP；PM 核后 Design G2 技术复审，G2 PASS 才新独立 SolHigh QA。G2 REWORK REQUIRED/HOLD，正式门禁与 NV/A11Y-SR-1 不变，不 Ready/merge/关闭Issue。
+seq12 re21 STOP @ebbbc4485b8a880a3970e8f19a0747621ccdfe99；前次临时 Node24.24.0/npm11.21.3 清理后，本合规云环境仅 Node24.22.3/npm11.19.1，精确运行时缺证；没有真实红灯、代码、DEV 或新 CI。#22 c768c927e55f297127a693133c137a417d110b97 固定、历史311/312保留。PM_TO_EXECUTION seq22 WAITING；待 Joy 批准官方签名临时精确运行时后才接续相同单文件范围。G2 REWORK REQUIRED/HOLD、正式各门与 NV/A11Y-SR-1 不变。
