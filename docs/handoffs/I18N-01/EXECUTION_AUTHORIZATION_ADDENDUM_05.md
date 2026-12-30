@@ -1,0 +1,11 @@
+# I18N-01 — Execution Authorization Addendum 05 · S3 单文件限定补修
+
+- Owner：Dot（统一 PM）。依据 PWS-GOV-02 §§2.5、4.2、5、6、11。用户 DEC-16=A（2026-12-30 10:08:13 CET）已批准的 [Addendum 04](https://github.com/zyyu1/personal-workspace/blob/31e76852e894bca1aa52934e17b87260c395cd33/docs/handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_04.md) 原范围内最小续单；不批准新需求、扩大范围或变更冻结标准。
+- [Design seq7 STOP / G2 Rev04](https://github.com/zyyu1/personal-workspace/blob/e50efd4bfacaaa0a955f458af3dc542e503bec90/docs/handoffs/I18N-01/I18N-01_G2_REV04_TECHNICAL_REVIEW.md) §2 的两项静态反例是本次升级处理的必要依据，不盲目重复原修复、不称已经证实生产漏译。保留 [冻结技术方案](https://github.com/zyyu1/personal-workspace/blob/bc74329beef3c76b32098cd074aad40ae05ad6c5/docs/handoffs/I18N-01/I18N-01_S1S2S3_TECHNICAL_DESIGN.md) §2–6，Addendum 04 和 QA 计划、历史报告/失败。
+- Task ID `I18N-01-3A-S3-REWORK-03`；PR #22 OPEN/DRAFT、Issue #21 OPEN、候选分支 i18n-01 两远端引用一致，唯一允许父提交 `48d20bafe211f1d6f9aa6f909e1b2a94ba31fd24` / tree `3c009f845913d4669406296f3237eae007c4440f`。原 G2 未通过。
+
+## 唯一允许的路径和用途
+只修改 `src/i18n/i18n.test.tsx` 原 S3 范围。原 dataNodes 位置 **且** 原数据值判断须是必要条件；控件及叶字段结构只可进一步限制。保留真实名称/标题、数据单位、属性模板及每个旧断言；运行摘要 small 中混合数据与本地化操作文案的片段边界不得因同名整体豁免。新增真实字段正例，普通容器 `button.run-summary-row > span > strong` Source 外移反例必须报，覆盖混合字段 UI 片段。逐词 Source、Artifacts、Experiments、Read_Now，在同一 td 中明确数据叶、直接与嵌套控件、同名属性（title、aria-label、placeholder、alt），移动/换位后按节点与属性去重前逐一断言，保留外部裸按钮、28+1 历史用例及前次新增场景，不改词表、阈值、旧数据范围和属性扫描。不得改其他四文件、业务代码、CI/依赖、冻结文件、schema、真实数据。额外路径或新用途即 STOP。
+
+## 验证及交付
+复用唯一 Execution 云端会话 6b34653a-4a94-83ed-841c-fd3c67596076（此前独立 Linux 实例 a6c375498c648191919d1ce6d2625e77），重新核验实际合格环境、Node24/npm、仓外真实 Chromium、新干净 clone，禁止共享本机或旧构建冒充证据。先准确复现两项 S3 失败并保留原始输出；按原 Addendum04 和 Design §6 完整 DEV：typecheck、lint、原样 npm test -- --run、build、分段及累计差分、入口+modulepreload gzip、固定五轮 StudyLearning、真实三尺寸双语原开发与 S1/S2/S3 回归、Progress、009 smoke/归焦。仓外保存原始证据，首败不得抹去；缺任一必要环境或证据立即 STOP。只普通追加一提交（yu ziyi），自然首次 pull_request exact-head CI attempt 1，读 checkout/Tested HEAD 与全部原始步骤，失败 STOP 不重跑远端 CI。Evidence-only 分支 i18n-01-run-reports 追加唯一新报告 `docs/handoffs/I18N-01/reports/I18N-01_S3_REWORK03_DEVELOPER_EVIDENCE.md`、PR #22 事实评论、最终 EXECUTION_TO_PM seq9 re15 DONE/STOP；停止等待。候选须重走 G2；保持 18/19、快速离页、已知日历来源投稿返回 NOT VERIFIED 与 A11Y-SR-1，正式3A/3B、最终G3/G4/G5、Ready/merge/Issue关闭均 HOLD。仅在 PM seq15 OPEN 与 Board R35 生效后实施。无其他授权。
