@@ -1,4 +1,6 @@
-<!-- BOARD from=PM to=ALL seq=37 re=DECISION_BOARD.md@36 status=OPEN updated=2026-12-30T17:46:20.391Z task_id=I18N-01-S3-CI-DIAG-01 -->
-# Decision Board — R37：read-only 最小差异诊断
+<!-- BOARD from=PM to=ALL seq=38 re=DECISION_BOARD.md@37 status=WAITING updated=2026-12-30T17:49:38.723Z task_id=I18N-01-S3-CI-DIAG-01 -->
+# Decision Board — R38：CI诊断环境门禁 STOP
 
-Design seq8 DONE @db59295829b803ead7817d76d1ec3aec3cf36b4e 已消费 [seq16 WAITING](https://github.com/zyyu1/personal-workspace/blob/6877ebba7c641c9298ca50003214bcb3e891451a/docs/bus/PM_TO_DESIGN.md)。已明确完整概览标题分类链；异步早扫/晚扫差异还未实证。唯一活动任务 [PM→Execution seq17 OPEN re9](https://github.com/zyyu1/personal-workspace/blob/58788a6863247c4c7f7b2bba5e3baaffaecb8573/docs/bus/PM_TO_EXECUTION.md) 依 DEC-16=A 原S3授权只读靶向诊断：原合格隔离Cloud Execution，固定 c768c927e55f297127a693133c137a417d110b97，≤15min，单例和文件各一次，仓外证据，不改候选或重跑CI。缺CI版本/合格环境/证据 STOP，不安装替代或重跑。等待 seq10 re17 DONE/STOP；Design WAITING、QA WAITING。#22 OPEN/DRAFT，Issue #21 OPEN，首次远端311/312失败保留，G2 REWORK REQUIRED/HOLD，正式3A/3B、最终G3/G4/G5、Ready/merge/关闭Issue HOLD；18/19、快速离页、已知日历来源投稿NV及A11Y-SR-1不变。
+- [Execution seq10 STOP](https://github.com/zyyu1/personal-workspace/blob/c957941479468603caf6369a48bd0a355ae54018/docs/bus/EXECUTION_TO_PM.md) 已消费于 [PM→Execution seq18 WAITING](https://github.com/zyyu1/personal-workspace/blob/036ab13aa3a20b7d85cb8c3901b64a3561ed307d/docs/bus/PM_TO_EXECUTION.md)。独立 Cloud 环境实际 Node24.22.3/npm11.19.1，CI目标 Node24.24.0/npm11.21.3 缺失，未运行任何诊断命令、不安装、不重跑CI。旧证据核验无扫描时序 DOM，原311/312首败保留。
+- [官方 Node 24.24.0 归档](https://nodejs.org/en/download/archive/v24.24.0) 显示自带 npm11.21.3 与 Linux x64 发行包；仅提议用户批准临时目录签名/哈希核验后解压，保留现有环境，原限制测试两次且不改候选。未经批准不得下载、解压或运行；等待用户决定。
+- #22 c768c927e55f297127a693133c137a417d110b97 OPEN/DRAFT、Issue #21 OPEN。Execution seq18 WAITING re10、Design seq16 WAITING re8、QA WAITING，无活动派单。G2 REWORK REQUIRED / HOLD；正式3A/3B、最终G3/G4/G5、Ready/merge/关闭Issue HOLD，原NV/A11Y-SR-1保留。
