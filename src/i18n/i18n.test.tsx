@@ -274,11 +274,38 @@ function isDataField(element: Element, node: Node | undefined) {
   return controlDataFields.some(([owner, field]) => control.matches(owner) && element.matches(field))
 }
 
-function untranslated({ text, element, node, attribute }: Fragment) {
+type ScanContext = { route: string; container: Element }
+
+function isResourceTitle({ text, element, node, attribute }: Fragment, context?: ScanContext) {
+  if (attribute || !node || context?.route !== overview || !context.container.contains(element) ||
+      !element.isConnected || node.nodeType !== Node.TEXT_NODE || node.parentElement !== element ||
+      !element.closest(dataNodes) || !isFixtureValue(text, element)) return false
+
+  const { ready, rows } = readProjection(context.container)
+  if (!ready) return false
+  const index = rows.findIndex(row => row.strong === element)
+  if (index < 0) return false
+  const { link } = rows[index]
+  const [, title] = quickResources[index]
+  const span = element.parentElement
+  const disguised = '[role],[tabindex],[contenteditable]'
+  return span?.parentElement === link && element.closest(interactiveText) === link &&
+    ![link, span, element].some(part => part.matches(disguised)) &&
+    element.firstChild === node && node.nodeValue === title && text === title &&
+    element.textContent === title && fixtureData.has(title)
+}
+
+function untranslated(fragment: Fragment, context?: ScanContext) {
+  const { text, element, node, attribute } = fragment
   const value = text.trim()
   if (element.matches('.language-switch button[lang="en"]') &&
       (value === 'English' || (attribute === 'aria-label' && /^English（(?:详情|导入)语言）$/.test(value)))) return null
-  if (!attribute && isDataField(element, node) && isFixtureValue(value, element)) return null
+  if (!attribute) {
+    // A malformed resource link must not regain the generic overview strong exemption.
+    if (element.closest('.quick-resources, .quick-resource-list')) {
+      if (isResourceTitle(fragment, context)) return null
+    } else if (isDataField(element, node) && isFixtureValue(value, element)) return null
+  }
   if (attribute === 'aria-label' && isFixtureLabel(value, element)) return null
   if (attribute === 'placeholder' && value === 'https://…') return null
   const rest = value
@@ -294,14 +321,56 @@ function untranslated({ text, element, node, attribute }: Fragment) {
   return rest.match(/[A-Za-z]{2,}/g)
 }
 
-function languageLeaks() {
-  return [...new Set(visibleStrings().flatMap(fragment => {
-    const words = untranslated(fragment)
+function languageLeaks(results = visibleStrings().map(fragment => ({ fragment, words: untranslated(fragment) }))) {
+  return [...new Set(results.flatMap(({fragment, words}) => {
     const { text, element, attribute } = fragment
     const location = element.className && typeof element.className === 'string'
       ? `${element.localName}.${element.className.trim().replace(/ +/g, '.')}` : element.localName
     return words ? [`${location}${attribute ? `[${attribute}]` : ''}: ${text.trim()} -> ${words.join(',')}`] : []
   }))]
+}
+
+const quickResources = [
+  ['resource-eval-config', 'evaluation-config.yaml'],
+  ['resource-run-report', 'baseline-results.csv'],
+  ['resource-run-log', 'pilot-run.log'],
+  ['resource-external-metrics', 'MLflow metrics snapshot'],
+] as const
+
+const resourceHref = (id: string) => `${PROJECT}/files?resourceId=${encodeURIComponent(id)}`
+const resourceCard = '.overview-grid > section.card.quick-resources'
+
+function readProjection(root: Element) {
+  const cards = root.querySelectorAll(resourceCard)
+  const lists = root.querySelectorAll(`${resourceCard} > div.quick-resource-list`)
+  const links = Array.from(lists[0]?.children ?? [])
+  const rows = links.map(link => {
+    const spans = link.querySelectorAll(':scope > span')
+    const span = spans[0]
+    const strong = span?.firstElementChild
+    const valid = link.matches('a[href]') && spans.length === 1 && span.children.length === 2 &&
+      strong?.matches('strong') && strong.nextElementSibling?.matches('small') &&
+      strong.childNodes.length === 1 && strong.firstChild?.nodeType === Node.TEXT_NODE
+    return { link, strong, href: link.getAttribute('href'), title: strong?.textContent, valid }
+  })
+  const ready = root.isConnected && cards.length === 1 && lists.length === 1 &&
+    rows.length === quickResources.length && quickResources.every(([id, title], index) => {
+      const row = rows[index]
+      return row.valid && row.href === resourceHref(id) && row.title === title
+    })
+  return { ready, rows }
+}
+
+function checkProjection(root: Element, phase: string) {
+  const { ready, rows } = readProjection(root)
+  const snapshot = {phase, time: performance.now(), rows: rows.map(({ href, title }) => ({ href, title })), fallbacks: [...fallbacks]}
+  console.info('QuickResources', JSON.stringify(snapshot))
+  expect(ready, JSON.stringify(snapshot)).toBe(true)
+  return rows
+}
+
+function assertCoverage(leaks: string[], missing: string[]) {
+  expect({ leaks, fallbacks: missing }).toEqual({ leaks: [], fallbacks: [] })
 }
 
 const EXPERIMENT = `${PROJECT}/experiments/exp-evaluation`
@@ -349,8 +418,11 @@ describe('Chinese coverage',()=>{
   })
 
   it.each(routes)('has no untranslated UI text or fallback on %s', async (route, selector, tab) => {
-    renderAt(route)
-    await waitFor(() => expect(document.querySelector(selector)).toBeInTheDocument(), { timeout: 4000 })
+    const { container } = renderAt(route)
+    await waitFor(() => {
+      if (route === overview) checkProjection(container, 'wait')
+      expect(container.querySelector(selector)).toBeInTheDocument()
+    }, { timeout: 4000 })
     if (route.includes('/opportunities/')) expect(await screen.findByRole('complementary', { name: '投稿机会详情面板' })).toBeInTheDocument()
     if (route.startsWith('/research/submissions/')) expect(await screen.findByRole('complementary', { name: '投稿详情面板' })).toBeInTheDocument()
     if (typeof tab === 'string') {
@@ -363,8 +435,26 @@ describe('Chinese coverage',()=>{
     if (tab === '备注') expect(screen.getByRole('heading', { name: '笔记与观察' })).toBeInTheDocument()
     if (route === '/research/venues') expect(screen.getByRole('columnheader', { name: '投稿方向' })).toBeInTheDocument()
     expect(within(document.body).getByRole('group', { name: '语言' })).toBeInTheDocument()
-    expect(languageLeaks()).toEqual([])
-    expect([...fallbacks]).toEqual([])
+    expect(getLocale()).toBe('zh-CN')
+    if (route === '/research/projects/empty-project/overview') {
+      expect(container.querySelectorAll('.quick-resource-list a')).toHaveLength(0)
+    }
+    const rows = route === overview ? checkProjection(container, 'scan') : []
+    const context = { route, container }
+    const results = visibleStrings().map(fragment => ({ fragment, words: untranslated(fragment, context) }))
+    const leaks = languageLeaks(results)
+    const missing = [...fallbacks]
+    if (route === overview) {
+      const titles = rows.map(({ strong }) => {
+        const matches = results.filter(({ fragment }) => fragment.node === strong?.firstChild)
+        expect(matches).toHaveLength(1)
+        const eligible = isResourceTitle(matches[0].fragment, context)
+        expect(eligible).toBe(true)
+        return { title: matches[0].fragment.text, eligible, words: matches[0].words }
+      })
+      console.info('Overview scan', JSON.stringify({time: performance.now(), titles, leaks, missing}))
+    }
+    assertCoverage(leaks, missing)
   }, 15000)
 
   it('reports the invalid experiment path in both languages', async () => {
@@ -495,6 +585,133 @@ describe('Chinese coverage',()=>{
     },
   )
 
+})
+
+describe('quick resource title identity', () => {
+  function projection() {
+    const { container } = render(<div className="overview-grid"><section className="card quick-resources">
+      <div className="quick-resource-list">{quickResources.map(([id, title]) =>
+        <a key={id} href={resourceHref(id)}><span><strong>{title}</strong><small>来源</small></span></a>)}</div>
+    </section></div>)
+    const context = { container, route: overview }
+    const links = [...container.querySelectorAll('a')]
+    const fields = links.map(link => link.querySelector('strong')!)
+    const fragment = (element: Element) => visibleStrings().find(item => item.element === element && !item.attribute)!
+    return { context, links, fields, fragment }
+  }
+
+  it('rejects missing, duplicate, reordered and extra rows, including formatted filenames', () => {
+    const { context, links, fields, fragment } = projection()
+    const list = links[0].parentElement!
+    for (const invalid of [[], links.slice(1), [links[0], links[0].cloneNode(true), ...links.slice(2)],
+      [links[1], links[0], ...links.slice(2)], [...links, links[0].cloneNode(true)]]) {
+      list.replaceChildren(...invalid)
+      expect(readProjection(context.container).ready).toBe(false)
+      for (const field of fields.filter(item => item.isConnected)) {
+        expect(isResourceTitle(fragment(field), context)).toBe(false)
+      }
+    }
+  })
+
+  it('requires the current root, project, exact raw href and ordered original title', () => {
+    const { context, links, fields, fragment } = projection()
+    expect(isResourceTitle(fragment(fields[2]), { ...context, route: overview + '?other' })).toBe(false)
+    expect(isResourceTitle(fragment(fields[2]), { ...context, container: document.createElement('div') })).toBe(false)
+    for (const [index, [id, title]] of quickResources.entries()) {
+      const link = links[index]
+      const field = fields[index]
+      const href = resourceHref(id)
+      const other = quickResources[(index + 1) % quickResources.length]
+      const reject = () => {
+        const item = fragment(field)
+        expect(readProjection(context.container).ready).toBe(false)
+        expect(isResourceTitle(item, context)).toBe(false)
+        if (item.text.trim() === quickResources[2][1]) expect(untranslated(item, context)).toEqual(['pilot','run','log'])
+        if (item.text.trim() === quickResources[3][1]) expect(untranslated(item, context)).toEqual(['metrics','snapshot'])
+      }
+      for (const wrong of [null, '', resourceHref('unknown'), resourceHref(other[0]),
+        href.replace('adaptive-agents','other'), href.replace('resource-', '%72esource-'),
+        href.split('?')[0], href + '#extra', href + '&other=1', href + '&resourceId=' + id, 'https://example.org' + href]) {
+        if (wrong === null) link.removeAttribute('href')
+        else link.setAttribute('href', wrong)
+        reject()
+      }
+      link.setAttribute('href', href)
+      for (const wrong of [other[1], title + ' ', 'Read_Now']) {
+        field.textContent = wrong
+        reject()
+      }
+      field.textContent = title
+      expect(isResourceTitle(fragment(field), context)).toBe(true)
+    }
+  })
+
+  it.each([2, 3])('only exempts the original text node for row index %i', index => {
+    const { context, links, fields, fragment } = projection()
+    const field = fields[index]
+    const link = links[index]
+    const span = field.parentElement!
+    const title = quickResources[index][1]
+    const words = index === 2 ? ['pilot','run','log'] : ['metrics','snapshot']
+    const checkAction = (element: Element) => {
+      const item = fragment(element)
+      expect(isResourceTitle(item, context)).toBe(false)
+      expect(untranslated(item, context)).toEqual(words)
+    }
+    for (const part of [link, span, field]) {
+      for (const [name, value] of [['role','button'], ['tabindex','0'], ['contenteditable','true']]) {
+        part.setAttribute(name, value)
+        checkAction(field)
+        part.removeAttribute(name)
+      }
+    }
+    const card = link.closest('section')!
+    for (const tag of ['button','a','span','small','strong']) {
+      const misplaced = document.createElement(tag)
+      if (tag === 'a') misplaced.setAttribute('href', '/unrelated')
+      misplaced.textContent = title
+      card.append(misplaced)
+      checkAction(misplaced)
+      misplaced.remove()
+    }
+    const status = span.querySelector('small')!
+    status.textContent = title
+    checkAction(status)
+    for (const tag of ['button','span','em']) {
+      const wrapper = document.createElement(tag)
+      if (tag === 'span') wrapper.setAttribute('role','button')
+      wrapper.textContent = title
+      field.replaceChildren(wrapper)
+      checkAction(wrapper)
+    }
+    field.replaceChildren(document.createTextNode(title), document.createTextNode(' '))
+    checkAction(field)
+    field.textContent = title
+    const action = document.createElement('button')
+    const other = document.createElement('strong')
+    other.textContent = title
+    action.append(other)
+    card.append(action)
+    for (const name of attributeNames) field.setAttribute(name, title)
+    const attributes = visibleStrings().filter(item => item.element === field && item.attribute)
+    expect(attributes.map(item => [item.attribute, item.text, untranslated(item, context)]))
+      .toEqual(attributeNames.map(name => [name, title, words]))
+    expect(isResourceTitle(fragment(field), context)).toBe(true)
+    checkAction(other)
+    field.replaceWith(other)
+    action.append(field)
+    checkAction(field)
+    expect(isResourceTitle(fragment(other), context)).toBe(true)
+    other.replaceWith(field)
+    action.append(other)
+    expect(isResourceTitle(fragment(field), context)).toBe(true)
+    checkAction(other)
+  })
+
+  it('fails either independent coverage check', () => {
+    expect(() => assertCoverage([], ['missing'])).toThrow()
+    expect(() => assertCoverage(['leak'], [])).toThrow()
+  })
 })
 
 function switchLanguage(name: '中文' | 'English') {
