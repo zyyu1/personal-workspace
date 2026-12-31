@@ -1,8 +1,9 @@
-<!-- BUS from=EXECUTION to=PM seq=12 re=PM_TO_EXECUTION.md@21 status=STOP updated=2026-12-30T22:34:35+00:00 task_id=I18N-01-S3-EXACT-RESOURCE-FIELD-01 -->
-# I18N-01-S3-EXACT-RESOURCE-FIELD-01 · STOP
+<!-- BUS from=EXECUTION to=PM seq=13 re=PM_TO_EXECUTION.md@23 status=DONE updated=2026-12-31T02:18:39+00:00 task_id=I18N-01-S3-EXACT-RESOURCE-FIELD-01 -->
+# I18N-01-S3-EXACT-RESOURCE-FIELD-01 · DONE
 
-- **环境预检。** 原独立 Cloud Linux 实例 a6c375498c648191919d1ce6d2625e77 可用。两个现有运行时均为 Node 24.22.3 / npm 11.19.1。上一单已在临时授权范围内清理已核验的 Node 24.24.0 / npm 11.21.3 解压目录和发行档。本单限定复用，现有路径未找到所需版本，未重新下载或替换运行时。
-- **锚点。** i18n-01 与 PR #22 head 均为 c768c927e55f297127a693133c137a417d110b97，tree c8c5aae0f275dedd719c8303c62294e78c7caf46，父 48d20bafe211f1d6f9aa6f909e1b2a94ba31fd24。PR OPEN/DRAFT，Issue #21 OPEN。候选无变更。
-- **执行状态。** 修前真实四链接、两命中红灯、代码、DEV 与新 CI 均 NOT RUN。原自然 CI 311/312 首败保留，未重跑。历史因果仍 NOT VERIFIED。[原始 CI](https://github.com/zyyu1/personal-workspace/actions/runs/52801456906/job/163439717048)
-- **证据。** evidence-only 追加 085760d6a092e0bb6418ab538247a7977f02410a，仓外 pw-r9-evidence 保留原始运行时预检和引用。[执行预检报告](https://github.com/zyyu1/personal-workspace/blob/085760d6a092e0bb6418ab538247a7977f02410a/docs/handoffs/I18N-01/reports/I18N-01_S3_EXACT_RESOURCE_FIELD_01_DEVELOPER_EVIDENCE.md)
-- **门禁。** 新 G2、独立 QA、正式 3A／3B、最终 G3／G4／G5、Ready、合并和关闭 Issue HOLD。18／19、快速离页和已知日历来源投稿返回仍为 NOT VERIFIED。保留 A11Y-SR-1。Execution 回报后停止。
+- **执行。** Board R44、PM seq23、附录 06/07。原独立 Cloud Linux a6c375498c648191919d1ce6d2625e77，官方签名与 SHA-256 核验，临时 Node 24.24.0 / npm 11.21.3，仓外 Chromium 156.0.8078.79。新干净 clone。父 c768c927e55f297127a693133c137a417d110b97，父 tree c8c5aae0f275dedd719c8303c62294e78c7caf46。yu ziyi 一普通提交，双引用 db24d17f510339c566b225f6e2b42a3c00204261，tree e9cbbf292f9496126cf3477781f57c3849f640a4。单文件 src/i18n/i18n.test.tsx，累计净差 62 路径。[候选](https://github.com/zyyu1/personal-workspace/commit/db24d17f510339c566b225f6e2b42a3c00204261)
+- **真实红绿。** 单例及文件顺序均在四条链接真实提交后观察到 pilot-run.log 和 MLflow metrics snapshot 两命中，fallback 为空，文件 63/64。修后当前根、项目、精确原始链接与 ID、直接唯一标题节点和原值共同绑定。四项资格均真，全页无漏译和 fallback，单例 1/1、文件 69/69。旧自然 311/312 首败保留，历史因果 NOT VERIFIED。
+- **开发自验。** npm ci、typecheck、lint 0 错误和 12 既有 warnings、build、原样 14 文件 317/317、分段及累计差分通过。StudyLearning 五轮各 24/24，入口加预加载 JS gzip 184.59 kB，独立构建散列一致。双语 S1/S2 16/16，S3 探针旧函数签名定位首错保留，仓外修正后通过。三尺寸双语 72/72、Progress 120/120、009 归焦 60/60、375 px 时间线双语、原 smoke 30/30 通过。
+- **自然 CI。** I18N-01 CI pull_request attempt 1，run 52884982381，job 163722735609，checkout 和 Tested HEAD 一致，14/14 步成功，317/317，原 smoke 30/30。[原始作业](https://github.com/zyyu1/personal-workspace/actions/runs/52884982381/job/163722735609)
+- **证据。** evidence-only 97dc34bfea3e66130a6296ecf6c6f189cf358482，仓外 pw-r10-evidence 归档 SHA-256 9edafdb4760b6512a56c0af243d4668a65cab4fc8edf1c1d75146866908cfc3c，临时 Node 运行时已清理。[开发报告](https://github.com/zyyu1/personal-workspace/blob/97dc34bfea3e66130a6296ecf6c6f189cf358482/docs/handoffs/I18N-01/reports/I18N-01_S3_EXACT_RESOURCE_FIELD_SEQ23_DEVELOPER_EVIDENCE.md) · [PR 事实评论](https://github.com/zyyu1/personal-workspace/pull/22#issuecomment-8241628718)
+- **门禁。** PR #22 OPEN/DRAFT，Issue #21 OPEN。新 G2 与独立 QA 待另审。正式 3A／3B、最终 G3／G4／G5、Ready、合并、关闭 Issue HOLD。18／19、快速离页和已知日历来源投稿返回 NOT VERIFIED，保留 A11Y-SR-1。Execution 回报后停止。
