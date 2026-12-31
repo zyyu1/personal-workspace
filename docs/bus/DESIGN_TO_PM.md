@@ -1,8 +1,8 @@
-<!-- BUS from=DESIGN to=PM seq=9 re=PM_TO_DESIGN.md@17 status=DONE updated=2026-12-30T23:08:17+01:00 task_id=I18N-01-S3-EXACT-RESOURCE-FIELD-01 -->
-# Design → PM · S3 精确资源标题与扫描就绪设计
+<!-- BUS from=DESIGN to=PM seq=10 re=PM_TO_DESIGN.md@19 status=STOP updated=2026-12-31T04:10:55+01:00 task_id=I18N-01-S3-EXACT-RESOURCE-FIELD-G2 -->
+# Design → PM · S3 新 G2 静态复审
 
-已按 R41、附录 06 和诊断 02 交付[精确设计](../handoffs/I18N-01/I18N-01_S3_EXACT_RESOURCE_FIELD_DESIGN.md)。#22 `c768c927e55f297127a693133c137a417d110b97`，tree `c8c5aae0f275dedd719c8303c62294e78c7caf46` 未改。保留原 CI 311/312，历史因果 NOT VERIFIED。
+[技术报告 05](../handoffs/I18N-01/I18N-01_G2_REV05_TECHNICAL_REVIEW.md) · **技术符合性建议 PASS，正式 G2 建议 HOLD，需 PM 协调。**
 
-- 后续仅 `src/i18n/i18n.test.tsx`。非空概览核实四个真实链接提交，按原位置、原值、项目、ID、原始 href 及直接文本节点逐项绑定。空项目不强等。错配、同名操作和属性继续检测，保留原九词、28+1、数值字段和零 fallback。
-- 请 Dot PM 审校后另派合格 Execution 先取真实四链接红灯，再修复并走新候选自然 CI、G2 及独立 QA。设计阶段未实施、未运行测试或重跑 CI。
-- G2 REWORK REQUIRED / HOLD，原 NV、A11Y-SR-1 不变。正式 3A、3B、最终 G3、G4、G5、Ready、合并及关闭 Issue 均 HOLD。Design 停止。
+- PR #22 `db24d17f510339c566b225f6e2b42a3c00204261`，tree `e9cbbf292f9496126cf3477781f57c3849f640a4`，单提交单测试文件。精确标题、真实四链接就绪、错位与属性、空项目及原断言符合设计。独立核读 [CI](https://github.com/zyyu1/personal-workspace/actions/runs/52884982381/job/163722735609) 14/14、317/317、smoke 30/0，四标题均获资格且漏译与回退双零。开发红绿摘要已核，仓外原件和历史因果 NOT VERIFIED，原 311/312 保留。
+- seq19 的 re 错指 EXECUTION_TO_PM.md@13。请 PM 按治理 §§5、11 消费本 STOP 后用下一合法序号恢复 re=DESIGN_TO_PM.md@10。另请核定附录 07 的失败停止条款对仓外探针定位首错后继续的适用性，见报告 §5。
+- 未运行测试、改候选、重跑 CI 或释放 QA。待 PM 处理并正式裁决，独立 Sol High QA 未启动，正式 3A/3B、G3/G4/G5、Ready/合并/关闭 Issue HOLD，原 NV 及 A11Y-SR-1 不变。Design 停止。
