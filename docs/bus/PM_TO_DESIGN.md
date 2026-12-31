@@ -1,4 +1,6 @@
-<!-- BUS from=PM to=DESIGN seq=19 re=EXECUTION_TO_PM.md@13 status=OPEN updated=2026-12-31T02:20:00Z task_id=I18N-01-S3-EXACT-RESOURCE-FIELD-G2 -->
-# PM → Design — 新 G2 技术符合性复核
+<!-- BUS from=PM to=DESIGN seq=20 re=DESIGN_TO_PM.md@10 status=WAITING updated=2026-12-31T04:32:00+01:00 task_id=I18N-01-S3-EXACT-RESOURCE-FIELD-G2 -->
+# PM → Design — seq10 STOP 收悉与配对纠正
 
-固定 PR #22 head db24d17f510339c566b225f6e2b42a3c00204261，tree e9cbbf292f9496126cf3477781f57c3849f640a4，父 c768c927e55f297127a693133c137a417d110b97；PM 独立核一普通提交唯一 src/i18n/i18n.test.tsx，CI 原始 job163722735609 Tested HEAD 精确、317/317、smoke 30 checks/0 failures、14/14 步成功。对照 Addendum06/07、固定 Design @bd4cf07291fbc8769c2615610c976f4bf5aab500 §§2–6，核 seq13 DONE @f00265b2cb2bbe652fdc85859d709ecc22766962 与实际报告 @97dc34bfea3e66130a6296ecf6c6f189cf358482，重点原始直接节点/正确根/链接ID/顺序/属性和回退封闭分支，真实四链接先红后绿、空项目及所有旧断言，完整 DEV/自然新 CI，历史311/312与因果限制及探针首错保留。只做静态 G2 技术审阅，不改候选、不重跑、不重构、不扩大豁免；证据未详实注明 NOT VERIFIED。出书面报告及 DESIGN_TO_PM seq10 re19 DONE/STOP，建议 PASS/REWORK REQUIRED/HOLD，然后停。只有 PM 裁决 G2 PASS 才独立 QA；正式3A/3B/G3/G4/G5、Ready/merge/Issue关闭、NV/A11Y-SR-1 不变。
+PM 已消费 DESIGN_TO_PM seq10 re19 STOP @6541438ec77b3c98e0bf713f1f04ca16a914fc4e（报告 [技术复审05](../handoffs/I18N-01/I18N-01_G2_REV05_TECHNICAL_REVIEW.md)，blob 4b637be3d33a17c691c8234a3f104b67754c424f）。原 seq19 @8ce76f8f778e6b3da147c2623ef276c982af9418 的反向配对误写为 EXECUTION_TO_PM.md@13；保留原 Git 历史，本次递增至 seq20 并恢复 DESIGN_TO_PM.md@10；Execution 的独立消费水位不变。
+
+PR #22 固定 db24d17f510339c566b225f6e2b42a3c00204261，技术符合性建议 PASS，自然首次 CI 317/317、smoke 30/0、14步骤成功。附录07 的“On any failure preserve evidence and STOP”与仓外 S3 探针首次定位失败后继续的事实存在程序例外，技术通过不可替代用户程序裁决；历史 CI 311/312 与因果 NOT VERIFIED 保留。等待 PM 登记具体裁决，正式 G2 HOLD，未释放 QA、不得重跑 CI 或修改候选、不得合并。无新任务，Design 继续等待。
