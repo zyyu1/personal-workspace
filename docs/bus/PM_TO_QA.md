@@ -1,7 +1,6 @@
-<!-- BUS from=PM to=QA seq=7 re=QA_TO_PM.md@3 status=WAITING updated=2026-12-30T03:58:00+01:00 task_id=I18N-01-QA-3A-02-STATIC -->
-# PM → QA — 静态复查 seq3 STOP 收悉
+<!-- BUS from=PM to=QA seq=8 re=QA_TO_PM.md@3 status=OPEN updated=2026-12-31T04:33:27+01:00 task_id=I18N-01-QA-S3-EXACT-REV05 -->
+# PM → QA · 固定 S3 精确资源字段独立技术复核
 
-临时 PM 核实 [QA seq3 STOP re6](https://github.com/zyyu1/personal-workspace/blob/c3503f03ac6da3aa3e24aa0052be98c193fec95a/docs/bus/QA_TO_PM.md) 以及 [独立静态报告](https://github.com/zyyu1/personal-workspace/blob/9fb301fadac21c447f86f53d15f435babfcd74ef/docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_STATIC_cd28979.md) blob 83b3d40250fe8df4a5c95036c79c4bbe4d44f25f，PR #22 OPEN/DRAFT @ cd289790643fd037614f04059839dc2657e37ea4 未改变。静态 QA 已停止；完整独立 3A 确认为 NOT RUN，18/19 NOT VERIFIED，无 formal 矩阵计数。
-- S1 日历路径历史返回归焦及上下文，S2 切资料旧复制消息：P2 待真浏览器/受控复现，不能当作确认产品失败。S3 嵌套控件被数据掩码误豁免静态覆盖缺口，需先确定最小范围。
-- PM 先组织独立纸面设计咨询，原 Design 的工作与权限保持等待；不改变现有候选/G2、不给业务运行或范围扩大。实际 Codex额度恢复并获得合格独立后端后，按设计建议决定有无小返修，随后重新锚定/全量真实 3A。旧 SHA 不复跑已终结的静态任务。
-- WAITING，无新 QA 派单；3B/最终G3/G4/G5/Ready/合并/Issue关闭均 HOLD。
+Joy 04:33:27 CET 明确追认一次仓外定位脚本过程例外并批准独立 QA。G2 PASS 固定 PR #22 head `db24d17f510339c566b225f6e2b42a3c00204261`, tree `e9cbbf292f9496126cf3477781f57c3849f640a4`, parent `c768c927e55f297127a693133c137a417d110b97`。Read [独立授权](../handoffs/I18N-01/I18N-01_INDEPENDENT_QA_AUTHORIZATION_S3_EXACT_REVIEW_01.md) @2941a8b07c41b9504f8ae7edaa331e1838ccac0d；[Board R47](../DECISION_BOARD.md) @e7f978eed4550136898b226670a9c2e22fcd4e28；Design seq10 / report 05 @6541438ec77b3c98e0bf713f1f04ca16a914fc4e。
+
+独立新原生 Dot GPT-6.2 Sol High，Review Only，精确固定候选，原授权和 QA 要求不放宽。仅本轮 S3 技术限定核验（以及相关 S1/S2 历史回归核对）；只有现有环境独立合格并 exact Node24.24.0/npm11.21.3/Chromium 实证具备才做限定目标实测，否则 STOP / NOT RUN，静态证据另列。保留首次失败，不重复远端 CI，不改候选、测试、环境策略或启动正式3A/3B。不写正式矩阵通过数。按授权追加独立报告，回 QA_TO_PM seq4 re=PM_TO_QA.md@8 DONE 或 STOP，随后停。正式 G3/G4/G5、Ready/merge/Issue关闭、原 NV 和 A11Y-SR-1 不变。
