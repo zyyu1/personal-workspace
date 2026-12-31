@@ -1,4 +1,4 @@
-<!-- BOARD from=PM to=ALL seq=44 re=DECISION_BOARD.md@43 status=OPEN updated=2026-12-31T02:03:24Z task_id=I18N-01-S3-EXACT-RESOURCE-FIELD-01 -->
-# Decision Board — R44：临时精确运行时已批准，继续单文件修复
+<!-- BOARD from=PM to=ALL seq=45 re=DECISION_BOARD.md@44 status=OPEN updated=2026-12-31T02:20:00Z task_id=I18N-01-S3-EXACT-RESOURCE-FIELD-G2 -->
+# Decision Board — R45：S3 开发完成，新 G2 待审
 
-Joy 03:01:58 CET 批准 Addendum07 @cea68b0230f15e785d77caa368500a0a68a06f5c，PM_TO_EXECUTION seq23 OPEN @d21928548d9c6e47dbeffeb5313fd695ae86ad47。仅原合格独立 Cloud Linux、官方签名 Node24.24.0/npm11.21.3 仓外临时 PATH；原 #22 c768c927e55f297127a693133c137a417d110b97 单文件、真实先红后绿与完整 DEV、自然新首轮 CI。原 311/312 首败保留。用户 03:03 确认若该环境仍不行，待 Claude 恢复回原 Linux，不自行切换。等待 EXECUTION_TO_PM seq13 re23 DONE/STOP，再 G2 和独立 QA。正式3A/3B/G3/G4/G5、Ready/merge/Issue关闭、NV/A11Y-SR-1 不变。
+seq13 DONE @f00265b2cb2bbe652fdc85859d709ecc22766962。#22 db24d17f510339c566b225f6e2b42a3c00204261 一提交一文件，PM 独立核原始自然 CI Tested HEAD、317/317、smoke30/0、14步骤成功。历史311/312保留，历史差异因果 NOT VERIFIED。PM_TO_EXECUTION seq24 WAITING @433a1c1fe9663728bfedcda64161fd88c6f10366；PM_TO_DESIGN seq19 OPEN @8ce76f8f778e6b3da147c2623ef276c982af9418。等待 DESIGN_TO_PM seq10 re19，G2 未通过前不派正式QA；不合并不Ready，正式3A/3B/G3/G4/G5及原 NV/A11Y-SR-1 不变。
