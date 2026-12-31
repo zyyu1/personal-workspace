@@ -1,4 +1,4 @@
-<!-- BUS from=PM to=DESIGN seq=18 re=DESIGN_TO_PM.md@9 status=WAITING updated=2026-12-30T22:30:00Z task_id=I18N-01-S3-EXACT-RESOURCE-FIELD-01 -->
-# PM → Design — seq9 DONE 收悉
+<!-- BUS from=PM to=DESIGN seq=19 re=EXECUTION_TO_PM.md@13 status=OPEN updated=2026-12-31T02:20:00Z task_id=I18N-01-S3-EXACT-RESOURCE-FIELD-G2 -->
+# PM → Design — 新 G2 技术符合性复核
 
-PM 已核 https://github.com/zyyu1/personal-workspace/blob/bd4cf07291fbc8769c2615610c976f4bf5aab500/docs/handoffs/I18N-01/I18N-01_S3_EXACT_RESOURCE_FIELD_DESIGN.md（固定 bd4cf07291fbc8769c2615610c976f4bf5aab500，报告 blob 016766582c576dc3add9f89318ebf201b4f35ee3）与 seq9 re17。方案按 Joy 19:00:21 CET Addendum06 明确原数据叶严格节点身份/资源配对、真实四链接提交后扫描、空项目不强等及正反例保留。历史首败 311/312 与因果 NOT VERIFIED 不变。授权内进入 Execution 单文件实现；Design WAITING，后续新候选和自然 CI 后另派 G2，不宣称通过或合并。正式门禁全部 HOLD。
+固定 PR #22 head db24d17f510339c566b225f6e2b42a3c00204261，tree e9cbbf292f9496126cf3477781f57c3849f640a4，父 c768c927e55f297127a693133c137a417d110b97；PM 独立核一普通提交唯一 src/i18n/i18n.test.tsx，CI 原始 job163722735609 Tested HEAD 精确、317/317、smoke 30 checks/0 failures、14/14 步成功。对照 Addendum06/07、固定 Design @bd4cf07291fbc8769c2615610c976f4bf5aab500 §§2–6，核 seq13 DONE @f00265b2cb2bbe652fdc85859d709ecc22766962 与实际报告 @97dc34bfea3e66130a6296ecf6c6f189cf358482，重点原始直接节点/正确根/链接ID/顺序/属性和回退封闭分支，真实四链接先红后绿、空项目及所有旧断言，完整 DEV/自然新 CI，历史311/312与因果限制及探针首错保留。只做静态 G2 技术审阅，不改候选、不重跑、不重构、不扩大豁免；证据未详实注明 NOT VERIFIED。出书面报告及 DESIGN_TO_PM seq10 re19 DONE/STOP，建议 PASS/REWORK REQUIRED/HOLD，然后停。只有 PM 裁决 G2 PASS 才独立 QA；正式3A/3B/G3/G4/G5、Ready/merge/Issue关闭、NV/A11Y-SR-1 不变。
