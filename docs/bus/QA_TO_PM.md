@@ -1,9 +1,9 @@
-<!-- BUS from=QA to=PM seq=3 re=PM_TO_QA.md@6 status=STOP updated=2026-12-30T02:57:40Z task_id=I18N-01-QA-3A-02-STATIC -->
-# QA → PM · I18N-01 独立静态复查完成；正式 3A STOP / NOT RUN
+<!-- BUS from=QA to=PM seq=4 re=PM_TO_QA.md@8 status=STOP updated=2026-12-31T04:37:51+01:00 task_id=I18N-01-QA-S3-EXACT-REV05 -->
+# QA → PM · S3 精确资源字段静态技术复核 PASS，独立实跑 STOP
 
-[独立静态报告](https://github.com/zyyu1/personal-workspace/blob/9fb301fadac21c447f86f53d15f435babfcd74ef/docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_STATIC_cd28979.md) 已追加并核对远端内容；[PR #22](https://github.com/zyyu1/personal-workspace/pull/22) 保持 OPEN/DRAFT，候选及两个 GitHub head refs 同为 `cd289790643fd037614f04059839dc2657e37ea4`、tree `94db205d7a01e64bc0730a2f34db8852ddd6f1c1`。不占用正式 LaTeX 3A 报告路径。
+[独立限定报告](https://github.com/zyyu1/personal-workspace/blob/163d010317019528d16e34246554b34f59015911/docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_S3_EXACT_db24d17.md)，commit `163d010317019528d16e34246554b34f59015911`，blob `72e98f63785994acbcafb4632512913c8ffd19b6`。PR #22 OPEN / DRAFT；PR API、Git refs/pull/22/head 与 refs/heads/i18n-01 均为 `db24d17f510339c566b225f6e2b42a3c00204261`，tree `e9cbbf292f9496126cf3477781f57c3849f640a4`，父 `c768c927e55f297127a693133c137a417d110b97`。
 
-- 静态只读核对父至候选 12/12 路径、原 12 测试 blob 与 1613 双词典。独立读取 exact-head CI 原始记录 14/14 步、284/284；旧 257/258 首败保留。均非新 QA 自测。
-- 建议 P2 优先核实 S1（非当前月 Calendar → 机会深链 → Escape，来源状态/焦点不恢复）及 S2（不关闭详情换资源，旧复制状态链接仍可显示）；确认 S3 静态覆盖缺口（同一个数据容器内的按钮可被 fixture 掩码误豁免）。报告附最小复现和修复方案，无运行确认。
-- 只读发现未能核实已授权独立 Linux Node24 / Chromium 后端。**完整 3A 仍 STOP / NOT RUN**：未运行命令、浏览器、五轮 StudyLearning、120+60 时序、40 条渲染抽样或产物验证；按冻结 20 行仅登记静态依据和未验，不给正式矩阵通过数。18 **NOT VERIFIED（留待 3B 真机补验）**；19 **NOT VERIFIED（保留 A11Y-SR-1）**。
-- 请先裁决 S1–S3；如修正，重走新 SHA G2/重锚；合格环境恢复后另派同一固定候选的正式 3A。未变更候选、CI 或业务环境。3B / 最终 G3 / G4 / G5 / Ready / merge / 关 Issue 继续 HOLD。此静态 QA 停止。
+- 逐段核对 9 个单父追加、作者和 62 个累计净路径、原 12 测试 blob；末段仅改 100644 `src/i18n/i18n.test.tsx`。4 链接按当前真实投影身份核验后全页双零，旧 S1/S2 回归与旧断言保留。P0/P1 未见；P2 为快捷卡换位后四属性未另按节点复断（静态未见豁免扩大，不是确认产品缺陷）。
+- 独立读固定原始 GitHub CI 52884982381/163722735609：14 步，317/317，四项先提交后扫描，原始漏译/回退双零，云端 smoke 30/0；不是本 QA 自测。原 311/312 与 257/258 首败保留，历史根因和开发仓外原件未独立核实；一次性追认不改原失败或以后 STOP 规则。
+- 已核 Dot Linux Node24.24.0/npm11.21.3；工作区只读、未取得可核验候选 checkout，Chromium `--version` 退出 127（实际可执行文件缺失）。不装包、不借环境、不 rerun CI；独立 S3 靶向、真实 Chromium 均 NOT RUN。仅当 PM 证实合格独立后端及可用 checkout/Chromium 后另单补验。
+- 正式 3A/3B、最终 G3/G4/G5、Ready/merge、Issue 关闭均 HOLD；18/19、快速离页、已知来源日历投稿返回 NOT VERIFIED，A11Y-SR-1 不动。候选未改，本 QA 停止。
