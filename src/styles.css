@@ -584,3 +584,19 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .timeline-module .timeline-tabs { margin-inline-start: 0; overflow: visible; }
   .timeline-module .quick-add input { flex-basis: 12rem; }
 }
+
+/* I18N-01: toolbar controls keep their text width and wrap instead of clipping. */
+@media (min-width: 768px) {
+  .resource-toolbar { display: flex; flex-wrap: wrap; }
+  .resource-toolbar .task-search { flex: 1 1 240px; }
+  .resource-toolbar :is(select, .view-switch) { flex: 0 0 auto; max-inline-size: 100%; min-block-size: 42px; }
+}
+@media (min-width: 1280px) {
+  .with-submission-inspector .venue-filters { display: flex; flex-wrap: wrap; }
+  .with-submission-inspector .venue-filters .task-search { flex: 1 1 280px; }
+  .with-submission-inspector .venue-filters :is(select, .filter-toggle) { flex: 0 0 auto; max-inline-size: 100%; min-block-size: 42px; }
+}
+.filter-toggle { white-space: nowrap; }
+@media (max-width: 767px) {
+  .venue-filters { grid-template-columns: minmax(0, 1fr) max-content; }
+}
