@@ -13,24 +13,25 @@
 
 ## 1. Current Project Snapshot
 
-**截至 2027-01-01T05:50:08+01:00（Board R52）：PR #22 候选 `db24d17f510339c566b225f6e2b42a3c00204261` 的 G2 已 PASS（仅该 SHA）。`DEC-19=A`：正式 3A 已派发给一个全新 Claude 云独立 QA 窗口（PM_TO_QA seq10 OPEN），待窗口启动。3B、最终 G3 / G4 / G5 HOLD。**
+**截至 2027-01-01T07:35:36+01:00（Board R53）：PR #22 候选 `db24d17f510339c566b225f6e2b42a3c00204261` 的独立 3A 已完成，验收不通过（13 PASS / 2 PARTIAL / 3 FAIL / 2 NOT VERIFIED，P1=1，P2=6）。等待用户对 DEC-20、DEC-21、DEC-22 的决定。返修、3B、最终 G3 / G4 / G5 HOLD。**
 
 | 模块 | PR / exact SHA | 当前门禁状态 | 下一步 |
 | --- | --- | --- | --- |
 | 007 Course Overview | PR #15 合并 `cd2c7145b2a27a7b7e2815b9ad4eea53a6416b08` | **MERGED / FINAL ACCEPTED**（QA 24/0/0） | — |
 | 008 Learning Progress & Exercises | PR #18 合并 `48558a862b299b030fbd680aa9677115c92ca773` | **MERGED / FINAL ACCEPTED**（QA Rev01 30/0/0） | — |
 | 009 Exams & Past Papers | PR #20 合并 `37423270d4e41148df2ffd40aaf2031b2a0b5ade` | **MERGED / FINAL ACCEPTED**（QA Rev02 29/1/0；已知限制已登记） | 随 I18N-01 新 SHA 阶段 3B 复核 `A11Y-SR-1` |
-| **I18N-01 中文默认 + 语言切换** | PR #22（OPEN / DRAFT）`db24d17f510339c566b225f6e2b42a3c00204261`；Issue #21 OPEN | **G2 PASS；3A OPEN（seq10）**（3B、最终 G3 / G4 / G5 **HOLD**） | QA seq5 回报 → PM 核对后呈用户决定 |
+| **I18N-01 中文默认 + 语言切换** | PR #22（OPEN / DRAFT）`db24d17f510339c566b225f6e2b42a3c00204261`；Issue #21 OPEN | **G2 PASS；3A 不通过**（3B、最终 G3 / G4 / G5 **HOLD**） | 用户决定[返修范围、体积与推进方式](../product/I18N-01_STAGE3A_db24d17_DECISIONS.md) |
 | Dispatch B0 / B1 / B2A | PR #5、#6、#9 已合并 | **历史已验收**（B2A 默认禁用） | — |
 | Dispatch B2B V1.1（一键按需） | PR #13（OPEN 非 DRAFT）`650ef85dce0549602ba20bd2d8f10835ee219e70`；Issue #12 OPEN | **PAUSED BY USER**（原 QA REJECTED High `B2B-QA-001`） | 维持暂停 |
 | Module 010 / B3 / Real Codex Queue | — | **NOT AUTHORIZED** | 维持禁止 |
 
 ## 2. Active Tasks and Gate Status
 
-- **唯一有效任务：** `I18N-01-QA-3A-03`，[`PM_TO_QA.md`](../bus/PM_TO_QA.md) seq10 OPEN，依据 [3A 授权](./I18N-01/I18N-01_INDEPENDENT_QA_AUTHORIZATION_STAGE3A_db24d17.md)；唯一回报 `QA_TO_PM.md` seq5 re10。由 Dot 在 PW 项目新建一次独立 QA 云窗口。
-- **Design、Execution：** 均 WAITING。没有已确认产品缺陷，不得改候选。
-- **环境依据：** Dot 执行环境禁止浏览器创建本地 socket，已停用（明细见 Board R51 历史 @833196f5b349759ea7d6383ae6e74908f11c6f3d）。Claude 云经 PM 观察具备 Node 24.24.0 / npm 11.21.3 与可在沙箱内启动的 Chromium；QA 须自行核验。
-- **3B、最终 G3、G4、G5、Ready、合并、关闭 Issue #21：** HOLD。
+- **总线无有效任务：** QA seq5 DONE @02140247b07ebf806542235166d62689b533990d 已消费；Design、Execution、QA 均 WAITING。
+- **3A 结果：** 不通过。FAIL 第 5、6、14 行，PARTIAL 第 8、12 行，NOT VERIFIED 第 18、19 行。P1-1：中文下成功操作提示“操作未完成”，用户重复操作会新增重复投稿记录。[报告](https://github.com/zyyu1/personal-workspace/blob/d4c5b3037b868e8dd5a1123e638074a44f02a38b/docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_STAGE3A_db24d17.tex) @d4c5b3037b868e8dd5a1123e638074a44f02a38b。
+- **PM 核对与选项：** 见 [3A 待决文档](../product/I18N-01_STAGE3A_db24d17_DECISIONS.md)。原始日志仅在 QA 会话内，最终 G3 前须保留该会话。
+- **QA 路径：** DEC-19 的一次性例外已用完；Dot 执行环境不能启动 Chromium。
+- **返修、3B、最终 G3、G4、G5、Ready、合并、关闭 Issue #21：** HOLD。
 
 ## 3. User Decisions and DEC Index
 
@@ -44,9 +45,10 @@
 
 ## 4. Pending Decisions
 
-- 3A 回报后，由 PM 核对并呈用户决定下一步；3B（Windows 真机）另行决定。
-- 首屏 JS 184.59 kB 比 DEC-14 登记值多 1.16 kB，已登记；QA 实测后随 G4 呈报。
-- 3A / 3B 汇合后组织 G4；G5 合并须用户另行批准。
+- **DEC-20（待决）返修范围：** A（推荐）P1-1 与 P2-1 至 P2-6 一次修完；B 不修 P2-6 并豁免第 8 行该处；C 只修 P1-1 与 P2-1；D 暂停。
+- **DEC-21（待决）首屏体积：** A（推荐）接受 184.59 kB gzip（+1.16 kB）；B 改为按需加载，另行设计。
+- **DEC-22（待决）推进方式与 QA 路径：** A（推荐）批准从返修方案到新 Claude 云完整 3A 的连续流程，异常即停；B 逐步批准；C 暂不安排 3A。
+- 3B（Windows 真机）、G4 及 G5 合并另行决定。
 
 ## 5. Pull Requests, Issues and Exact Anchors
 
@@ -61,7 +63,7 @@
 
 ## 7. Dependencies and Resource Scheduling
 
-- **Active heavy task：** `I18N-01-QA-3A-03`（唯一）。回报前不释放其他重负载任务。
+- **Active heavy task：** 无。
 
 ## 8. STOP Register and Escalation
 
@@ -81,7 +83,7 @@
 
 - **PM → Design：** `seq=22 WAITING`（`I18N-01-QA-ADDENDUM-05`），消费水位 `DESIGN_TO_PM.md@11`。
 - **PM → Execution：** `seq=24 WAITING`（`I18N-01-S3-EXACT-RESOURCE-FIELD-01`），消费水位 `EXECUTION_TO_PM.md@13`。
-- **PM → QA：** `seq=10 OPEN`（`I18N-01-QA-3A-03`），消费水位 `QA_TO_PM.md@4`。
+- **PM → QA：** `seq=11 WAITING`（`I18N-01-QA-3A-03`），消费水位 `QA_TO_PM.md@5`。
 
 ## 10. Product Roadmap and Backlog References
 
@@ -92,10 +94,10 @@
 - 2026-12-29 ~ 12-30：`PWS-GOV-02` 切流（`a2c2392`）→ 阶段 3A 云端 QA 检出 5 P2（`3889bc46`）→ Design 方案 A（`c0f0b45`）→ PM 派 `I18N-01-3A-REWORK-01`（`74473ef`）→ Codex 额度中止 `STOP-04`（零副作用）→ PM 发布 `Addendum 03A` 并重派 `I18N-01-3A-REWORK-01R2`（`seq=6`）授权全新独立隔离 Antigravity Linux Node 24 容器。
 
 - 2026-12-30 ~ 12-31：R4 返修 `cd28979` → S1–S3 五文件修复（`DEC-16=A`）→ S3 精确字段 `db24d17` → G2 PASS（R47）→ 限定 QA 静态 PASS、实跑 STOP（R48）。
-- 2027-01-01：`DEC-17=A`，Claude PW PM 接任唯一 PM，发布 Design seq21（R49）。Design seq11 交付附录 05；Dot 环境预检 NOT READY（R50）。`DEC-18=A` 补齐后预检仍 STOP（R51）。`DEC-19=A` 派发 3A（R52）。
+- 2027-01-01：`DEC-17=A`，Claude PW PM 接任唯一 PM，发布 Design seq21（R49）。Design seq11 交付附录 05；Dot 环境预检 NOT READY（R50）。`DEC-18=A` 补齐后预检仍 STOP（R51）。`DEC-19=A` 派发 3A（R52）。独立 3A 完成，不通过，待用户决定（R53）。
 
 ## 12. Next Authorized Actions
 
-1. Dot 在 PW 项目新建一次独立 QA 云窗口，按 seq10 执行 3A 并以 seq5 re10 回报后停止。
-2. PM 消费回报，核对原始证据，向用户呈报结果和下一步选项。
-3. 未经新的用户批准和 PM 派单，不启动 3B、G4、G5 或任何返修。
+1. 用户 14:30 听取汇报，对 DEC-20、DEC-21、DEC-22 作出决定。
+2. 决定前不派 Design、Execution 或 QA，不改候选，不重跑 CI。
+3. 收到用户原话与时间后，PM 登记决定并按所选方案发布首个派单。
