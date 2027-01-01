@@ -22,15 +22,16 @@ PM · 2027-01-01 · Task `I18N-01-3A-REWORK-03` · [PWS-GOV-02](../../governance
 
 ## 3. 改动
 
-**P2-1 · 三处译词。** 使用已有的语境写法 `td(原文, 语境)` 与词典键 `原文|语境`（先例为 `Review|timeline`）。两份词典各新增以下 3 键，英文值与现有显示相同。
+**P2-1 · 三处译词。** 使用已有的语境写法 `td(原文, 语境)` 与词典键 `原文|语境`（先例为 `Review|timeline`）。两份词典各新增以下 4 键，英文值与现有显示相同。
 
 | 新键 | 中文 | 位置 |
 | --- | --- | --- |
-| `passed\|deadline` | 已过期 | `ProjectSubmissions.tsx` 与 `SubmissionInspector.tsx` 中两处 `temporalStatus(...)` 的显示 |
+| `passed\|deadline` | 已过期 | `ProjectSubmissions.tsx` 中 `temporalStatus(d)` 的显示，原值为小写 |
+| `Passed\|deadline` | 已过期 | `SubmissionInspector.tsx` 中 `label(temporalStatus(deadline))` 的显示，`label()` 会把首字母变为大写 |
 | `Needs review\|requirement` | 需要复核 | `SubmissionInspector.tsx` 投稿要求状态的选项。选项的 `value` 不变 |
 | `target\|link` | 投稿目标 | `ResourceInspector.tsx` 关联内容中两处 `item.entityType` 的显示 |
 
-原有的 `passed`、`Passed`、`Needs review`、`needs review`、`target`、`Target` 各键及译文不动。
+表中 `\|` 只是表格转义，实际键名用单个 `|`，例如 `passed|deadline`。原有的 `passed`、`Passed`、`Needs review`、`needs review`、`target`、`Target` 各键及译文不动。
 
 **P2-2 · 任务页筛选栏。** `styles.css` 中 `.task-toolbar` 与 `.global-task-toolbar` 在 768 宽及以上自动换行，控件保持文字所需宽度且不低于 42 px 高。沿用文件末尾 `.resource-toolbar` 的已有写法。767 宽及以下的规则不变，面板和表格布局不变。
 
@@ -71,7 +72,7 @@ PM · 2027-01-01 · Task `I18N-01-3A-REWORK-03` · [PWS-GOV-02](../../governance
 
 ## 6. 检查、提交与 CI
 
-- 本地：typecheck、lint（0 错误，警告不多于 12）、build、全部测试、两份词典键集与占位符对等（预期各 1732 键）、`git diff --check`、原样 browser smoke。浏览器以普通用户运行，不得关闭沙箱。
+- 本地：typecheck、lint（0 错误，警告不多于 12）、build、全部测试、两份词典键集与占位符对等（预期各 1733 键）、`git diff --check`、原样 browser smoke。浏览器以普通用户运行，不得关闭沙箱。
 - 一个普通提交，作者 `yu ziyi`，建议信息 `fix(i18n): correct contextual wording and task toolbar wrapping`。检查通过后推送一次，不 amend、不 rebase、不强推。
 - 只用自然首次 CI，核对 exact head。失败则保留记录并停止，不重跑。
 - 报告首屏 JS 实测值，留 G4 判断。
