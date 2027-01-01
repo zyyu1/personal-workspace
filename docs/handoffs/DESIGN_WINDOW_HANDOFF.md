@@ -47,7 +47,7 @@
 | 007 Course Overview | [`007/DESIGN_APPROVED.md`](./007/DESIGN_APPROVED.md) | [`007/OSS_REUSE_REVIEW.md`](./007/OSS_REUSE_REVIEW.md) | [`007/MODULE_007_QA_HANDOFF.md`](./007/MODULE_007_QA_HANDOFF.md) | 已合并验收（`1c35753` → `cd2c714`） |
 | 008 Learning Progress & Exercises | [`008/DESIGN_APPROVED.md`](./008/DESIGN_APPROVED.md) | [`008/OSS_REUSE_REVIEW.md`](./008/OSS_REUSE_REVIEW.md) | [`008/QA_HANDOFF.md`](./008/QA_HANDOFF.md) | 已合并验收（`d366710` → `48558a8`） |
 | 009 Exams & Past Papers | [`009/DESIGN_APPROVED.md`](./009/DESIGN_APPROVED.md) | [`009/OSS_REUSE_REVIEW.md`](./009/OSS_REUSE_REVIEW.md) | [`009/REV02_INDEPENDENT_QA_PLAN.md`](./009/REV02_INDEPENDENT_QA_PLAN.md) | 已合并验收（`3ba8b1d` → `3742327`） |
-| I18N-01 中文默认 + 切换 | [`I18N-01/DESIGN_APPROVED.md`](./I18N-01/DESIGN_APPROVED.md) | [`I18N-01/OSS_REUSE_REVIEW.md`](./I18N-01/OSS_REUSE_REVIEW.md) | [`I18N-01/QA_PLAN.md`](./I18N-01/QA_PLAN.md)，现行锚点为[附录 05](./I18N-01/QA_PLAN_ADDENDUM_05.md) | 冻结。PR #22 候选 `db24d17`，G2 PASS（仅该 SHA），独立 3A 发现 P1×1、P2×6。[返修方案 02](./I18N-01/I18N-01_STAGE3A_REMEDIATION_02_DESIGN.md) 已交 PM。见 §9 |
+| I18N-01 中文默认 + 切换 | [`I18N-01/DESIGN_APPROVED.md`](./I18N-01/DESIGN_APPROVED.md) | [`I18N-01/OSS_REUSE_REVIEW.md`](./I18N-01/OSS_REUSE_REVIEW.md) | [`I18N-01/QA_PLAN.md`](./I18N-01/QA_PLAN.md)，现行锚点为[附录 06](./I18N-01/QA_PLAN_ADDENDUM_06.md) | 冻结。PR #22 候选 `9204b67`，[技术复审 06](./I18N-01/I18N-01_G2_REV06_TECHNICAL_REVIEW.md) 建议 PASS，**G2 待 PM 裁定**。见 §9 |
 
 ## 7. Architecture Decision History
 
@@ -66,21 +66,26 @@
   - 应用拼装并持久化的计时器标签与后续任务标题（如 `Reading · <title>`）仍以英文持久化为领域数据。
   - 演示/种子数据保持英文；扫描器屏蔽演示字面量，拼写重合词存在漏检可能。
   - 390px 时间线页横向滚动（`5439bfe` 时 zh 57px / en 73px）与 en 下 1024px 收窄侧栏 `Venue Explorer` 溢出，已在 `cd289790643fd037614f04059839dc2657e37ea4` 修订，3A 真实浏览器复验通过。
-  - 首屏 JS 为 184.59 kB gzip（Vite 显示值之和），比 DEC-14 登记的 183.43 kB 多 1.16 kB，用户以 DEC-21=A 接受。
+  - 候选 `9204b67` 首屏 JS 为 188.93 kB gzip（Vite 显示值之和），比 DEC-21=A 已接受的 184.59 kB 多 4.34 kB。只登记，留 G4 判定。
   - 快速离页、已知日历来源的投稿返回 NOT VERIFIED。历史 CI 257/258 与 311/312 的首败原因 NOT VERIFIED，记录保留。
   - 扫描测试在标题与操作换位后未重查四属性。3A 已补验 48/48，该证据缺口关闭。
-  - `tm()` 对未知句子加“操作未完成：”，成功提示因此被显示成失败（3A P1-1）。修法见返修方案 02 §2，尚未实施。
+  - 3A 的 P1-1（成功提示显示成失败）与 P2-1 至 P2-6 已在 `9204b67` 修复，待独立 QA 复验。`tm()` 对未知句子仍加“操作未完成：”，并登记回退。
+  - O-3（旧版考试时间原文、修订历史原始时间）与 O-4（已存任务和计时标题）获授权不做。
+  - “当前浏览器”标签以数据只存本机为前提。做跨设备同步前须改存设备标识。
+  - 768 宽会议浏览主区横向溢出 32 px，返修前已有，不在冻结的三种宽度内。
+  - 扫描测试不读输入框的值，R6 按函数名识别写入处。新增状态函数时须同步更新。
+- **数据集名称输入框（合并基线 `cec4285` 即有，与 I18N 无关，待 PM 登记）：** 已有名称无法修改，`...run.dataset` 会把旧名称盖回。位置为 `RunInspector.tsx`，见复审 06 §6。
 
 ## 9. Pending Technical Review Topics
 
-**截至 2027-01-01（Board R54，DEC-20 至 DEC-22 均为 A）。**
+**截至 2027-01-01（Board R61，DEC-20 至 DEC-25 均为 A）。**
 
-- **固定候选：** PR #22 OPEN / DRAFT，`db24d17f510339c566b225f6e2b42a3c00204261`，tree `e9cbbf292f9496126cf3477781f57c3849f640a4`，起点 `cec428511eec1060f838feece68f8c32cc83e74d`。G2 PASS 仅限该 SHA，依据为[技术复审 05](./I18N-01/I18N-01_G2_REV05_TECHNICAL_REVIEW.md)。
-- **独立 3A：** [报告](https://github.com/zyyu1/personal-workspace/blob/d4c5b3037b868e8dd5a1123e638074a44f02a38b/docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_STAGE3A_db24d17.tex)结果为 13 PASS / 2 PARTIAL / 3 FAIL / 2 NOT VERIFIED，P0=0、P1=1、P2=6。第 5、6、14 行 FAIL，第 8、12 行 PARTIAL，第 18、19 行 NOT VERIFIED。
-- **当前任务：** `I18N-01-3A-REWORK-02-DESIGN` 已交付[返修方案 02](./I18N-01/I18N-01_STAGE3A_REMEDIATION_02_DESIGN.md)。白名单 21 个已有文件，含 15 项回归要求和 STOP 条件。四项范围外问题（O-1 至 O-4）待 PM 决定。
-- **下一步（DEC-22=A 的顺序）：** PM 发执行授权 → 新的 Execution 云端窗口 → 新 SHA 的 G2 设计复审与 QA 计划重锚（PM 另派）→ 新的 QA 云端窗口做完整 3A。任何 STOP、CI 失败或范围变化都停下回 PM。
-- **QA 计划：** 现行[附录 05](./I18N-01/QA_PLAN_ADDENDUM_05.md) 只适用于 `db24d17`。返修产生新 SHA 后须重锚。20 行、判据和阈值不变。
-- **HOLD：** 3B、最终 G3 / G4 / G5、Ready、合并、关闭 Issue #21、B2B、Module 010、B3。
+- **固定候选：** PR #22 OPEN / DRAFT，`9204b671be80e4fd56c8e2bc817ce3f198add2b4`，tree `918e713b3f9d501d61e26ff79a34e27a767f2031`，起点 `cec428511eec1060f838feece68f8c32cc83e74d`。CI run 53186494183 / job 164701842572 / attempt 1，442/442。
+- **G2：** [技术复审 06](./I18N-01/I18N-01_G2_REV06_TECHNICAL_REVIEW.md) 建议 PASS，仅限该 SHA。**正式 G2 待 PM 裁定。**
+- **上次 3A：** [报告](https://github.com/zyyu1/personal-workspace/blob/d4c5b3037b868e8dd5a1123e638074a44f02a38b/docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_STAGE3A_db24d17.tex)针对 `db24d17`，13 PASS / 2 PARTIAL / 3 FAIL / 2 NOT VERIFIED。候选已变，结果不能沿用。
+- **QA 计划：** 现行[附录 06](./I18N-01/QA_PLAN_ADDENDUM_06.md)，只适用于 `9204b67`。20 行、判据和阈值不变，第 18、19 行在 3A 为 NOT VERIFIED。
+- **下一步（DEC-22=A 的顺序）：** PM 裁定 G2 → PM 派新的 QA 云端窗口做完整 3A → 审核后另行授权 3B。任何 STOP、CI 失败或候选变化都停下回 PM。
+- **HOLD：** 新 3A、3B、最终 G3 / G4 / G5、Ready、合并、关闭 Issue #21、B2B、Module 010、B3。
 
 ## 10. Design and QA Plan Authoring Rules
 
@@ -125,6 +130,8 @@
 - 2027-01-01：I18N-01-QA-ADDENDUM-05 发布 [QA 附录 05](./I18N-01/QA_PLAN_ADDENDUM_05.md)，重锚至 `db24d17f510339c566b225f6e2b42a3c00204261`，并更新本文件 §§6、8、9。未运行测试，未改候选。
 
 - 2027-01-01：I18N-01-3A-REWORK-02-DESIGN 发布[返修方案 02](./I18N-01/I18N-01_STAGE3A_REMEDIATION_02_DESIGN.md)，针对 3A 的 P1-1 与 P2-1 至 P2-6，并完成同类文案清点。未改候选，未运行产品测试。
+
+- 2027-01-01：I18N-01-3A-REWORK-02-G2 完成[复审 06](./I18N-01/I18N-01_G2_REV06_TECHNICAL_REVIEW.md)，对 `9204b671be80e4fd56c8e2bc817ce3f198add2b4` 建议 PASS，并发布 [QA 附录 06](./I18N-01/QA_PLAN_ADDENDUM_06.md)。未改候选，未运行产品测试。
 
 ## 12. Reading Order and Authoritative Sources
 
