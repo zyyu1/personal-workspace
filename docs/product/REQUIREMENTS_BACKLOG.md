@@ -17,7 +17,7 @@
   - 覆盖全部界面文字、可访问性标签与日期/时间本地化展示；不修改时区/DST 内部计算与考试精度真实性规则。
   - **明确排除：** 不翻译用户录入内容、演示/种子数据、URL、IANA 时区 ID、文件名；不新增依赖；不做 IndexedDB schema 变更或迁移。
 - **权威文档：** [`docs/handoffs/I18N-01/DESIGN_APPROVED.md`](../handoffs/I18N-01/DESIGN_APPROVED.md)、[`EXECUTION_AUTHORIZATION.md`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION.md)、[`ADDENDUM_01`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_01.md)、[`ADDENDUM_02`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_02.md)、[`ADDENDUM_03`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_03.md)、[`I18N-01_STAGE3A_REMEDIATION_DESIGN.md`](../handoffs/I18N-01/I18N-01_STAGE3A_REMEDIATION_DESIGN.md)、[`QA_PLAN.md`](../handoffs/I18N-01/QA_PLAN.md)、[`QA_PLAN_ADDENDUM_01.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_01.md)、[`QA_PLAN_ADDENDUM_02.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_02.md)、[`QA_PLAN_ADDENDUM_03.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_03.md)
-- **当前状态：** **候选 `db24d17f510339c566b225f6e2b42a3c00204261` 独立 3A 不通过，已按 [DEC-20 至 22=A](./I18N-01_STAGE3A_db24d17_DECISIONS.md) 完成第二轮返修，新候选 `9204b671be80e4fd56c8e2bc817ce3f198add2b4` G2 复审中；阶段 3B、最终 G3、G4 与合并严格 HOLD**。
+- **当前状态：** **候选 `db24d17f510339c566b225f6e2b42a3c00204261` 独立 3A 不通过，已按 [DEC-20 至 22=A](./I18N-01_STAGE3A_db24d17_DECISIONS.md) 完成第二轮返修，新候选 `9204b671be80e4fd56c8e2bc817ce3f198add2b4` G2 PASS，新的完整 3A 已派发；阶段 3B、最终 G3、G4 与合并严格 HOLD**。
 - **用户确认记录：** `DEC-2=A`、`DEC-6=A`、`DEC-7`、`DEC-8=A`、`DEC-9=A`、`DEC-12=A`、`DEC-13=A`、`DEC-14=A`、`DEC-15=A`（含 2026-12-29 23:55:57 委托采纳不改冻结条款之推荐方案）
 
 ---
@@ -60,3 +60,15 @@
 - **优先级：** 暂停（PAUSED BY USER）
 - **关联模块：** `tools/dispatch-inbox/`
 - **当前状态：** PR #13（`650ef85`）、Issue #12 维持暂停；原 QA 拒收高危 `B2B-QA-001`（fail-open），Rev01 修复未实施。未经用户明确指示恢复，严禁任何改动或启用。
+
+---
+
+## REQ-006：运行详情的数据集名称无法修改
+
+- **类型：** 现有功能缺陷（与 I18N-01 无关，合并基线 `cec4285` 即有）
+- **优先级：** P2（待用户排期）
+- **关联模块：** Research · Experiments
+- **现象：** 在手动运行的详情中修改已有数据集名称时，新输入会被旧值盖回。源码为 `{datasetName: 新值, ...run.dataset}`，旧值排在后面。静态推断：空白时逐字输入只留下第一个字符；先填版本或划分后，名称会一直是 `Unknown`。
+- **预期行为：** 用户输入的名称应被保存。
+- **来源：** Design [技术复审 06 §6](../handoffs/I18N-01/I18N-01_G2_REV06_TECHNICAL_REVIEW.md)，PM 已核对源码，尚未运行验证。新 3A 顺带复现，不计入 I18N-01 的 20 行。
+- **当前状态：** 已登记，未立项，未授权修复。
