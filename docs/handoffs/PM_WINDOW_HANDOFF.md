@@ -13,7 +13,7 @@
 
 ## 1. Current Project Snapshot
 
-**截至 2027-01-01T22:43:52+01:00（Board R64）：DEC-26 至 DEC-29 均为 A。返修 03 已派发给原执行窗口（PM_TO_EXECUTION seq32 OPEN），起点为 `9204b671be80e4fd56c8e2bc817ce3f198add2b4`。3B、最终 G3 / G4 / G5 HOLD。**
+**截至 2027-01-01T22:43:52+01:00（Board R65）：DEC-26 至 DEC-29 均为 A。返修 03 已派发给原执行窗口（PM_TO_EXECUTION seq32 OPEN），起点为 `9204b671be80e4fd56c8e2bc817ce3f198add2b4`。3B、最终 G3 / G4 / G5 HOLD。**
 
 | 模块 | PR / exact SHA | 当前门禁状态 | 下一步 |
 | --- | --- | --- | --- |
@@ -108,7 +108,7 @@
 - 2026-12-29 ~ 12-30：`PWS-GOV-02` 切流（`a2c2392`）→ 阶段 3A 云端 QA 检出 5 P2（`3889bc46`）→ Design 方案 A（`c0f0b45`）→ PM 派 `I18N-01-3A-REWORK-01`（`74473ef`）→ Codex 额度中止 `STOP-04`（零副作用）→ PM 发布 `Addendum 03A` 并重派 `I18N-01-3A-REWORK-01R2`（`seq=6`）授权全新独立隔离 Antigravity Linux Node 24 容器。
 
 - 2026-12-30 ~ 12-31：R4 返修 `cd28979` → S1–S3 五文件修复（`DEC-16=A`）→ S3 精确字段 `db24d17` → G2 PASS（R47）→ 限定 QA 静态 PASS、实跑 STOP（R48）。
-- 2027-01-01：`DEC-17=A`，Claude PW PM 接任唯一 PM，发布 Design seq21（R49）。Design seq11 交付附录 05；Dot 环境预检 NOT READY（R50）。`DEC-18=A` 补齐后预检仍 STOP（R51）。`DEC-19=A` 派发 3A（R52）。独立 3A 完成，不通过，待用户决定（R53）。`DEC-20` 至 `DEC-22` 均选 A，发布 Design seq23（R54）。Design seq12 交付方案 02，派发 Execution seq25（R55）。`DEC-23=A`，以 seq26 取代未执行的 seq25（R56）。Execution seq14 STOP，补查同类缺键，待 DEC-24（R57）。`DEC-24=A`，发布 seq28 由原窗口继续（R58）。Execution seq15 交付 `c15090b`，核对通过，待 DEC-25（R59）。`DEC-25=A`，发布 seq30 修复数据写入（R60）。seq16 交付 `9204b67`，派发 G2（R61）。G2 PASS，派发新 3A（R62）。新 3A 完成，P2=4，DEC-26 至 DEC-29 待决（R63）。四项均选 A，派发返修 03（R64）。
+- 2027-01-01：`DEC-17=A`，Claude PW PM 接任唯一 PM，发布 Design seq21（R49）。Design seq11 交付附录 05；Dot 环境预检 NOT READY（R50）。`DEC-18=A` 补齐后预检仍 STOP（R51）。`DEC-19=A` 派发 3A（R52）。独立 3A 完成，不通过，待用户决定（R53）。`DEC-20` 至 `DEC-22` 均选 A，发布 Design seq23（R54）。Design seq12 交付方案 02，派发 Execution seq25（R55）。`DEC-23=A`，以 seq26 取代未执行的 seq25（R56）。Execution seq14 STOP，补查同类缺键，待 DEC-24（R57）。`DEC-24=A`，发布 seq28 由原窗口继续（R58）。Execution seq15 交付 `c15090b`，核对通过，待 DEC-25（R59）。`DEC-25=A`，发布 seq30 修复数据写入（R60）。seq16 交付 `9204b67`，派发 G2（R61）。G2 PASS，派发新 3A（R62）。新 3A 完成，P2=4，DEC-26 至 DEC-29 待决（R63）。四项均选 A，派发返修 03（R64）；转交前更正附录 12 的语境键数（R65）。
 
 ## 12. Next Authorized Actions
 
