@@ -3,8 +3,16 @@ import { StrictMode, useLayoutEffect, useState } from 'react'
 import { BrowserRouter, MemoryRouter, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
+import { TextReader, Uint8ArrayWriter, ZipWriter } from '@zip.js/zip.js'
+import { WorkspacePersistence } from '../data/persistence'
 import { InspectorShell } from '../components/InspectorShell'
+import { ExperimentsWorkspace } from '../features/research/experiments/components/ExperimentsWorkspace'
+import { ExperimentRepository } from '../features/research/experiments/services/experimentRepository'
+import { LiteratureLibrary } from '../features/research/literature/components/LiteratureLibrary'
+import { LiteratureService } from '../features/research/literature/services/literatureService'
 import { AddResourceDialog } from '../features/research/resources/components/AddResourceDialog'
+import { SubmissionInspector } from '../features/research/submissions/components/SubmissionInspector'
+import { SubmissionService } from '../features/research/submissions/services/submissionService'
 import { CourseResourceInspector } from '../features/study/components/CourseResourceInspector'
 import { ResourceInspector } from '../features/research/resources/components/ResourceInspector'
 import { MaterialImportWizard } from '../features/study/components/MaterialImportWizard'
@@ -15,7 +23,9 @@ import { StudyLearningService } from '../features/study/services/studyLearningSe
 import type { ManifestPreview } from '../features/study/types'
 import { GlobalCalendarService, type CalendarItem } from '../services/globalCalendarService'
 import { GlobalResourceService } from '../services/globalResourceService'
-import { I18nProvider, setLocale, useI18n } from '.'
+import { GlobalTaskService } from '../services/globalTaskService'
+import { TimerSessionService } from '../services/timerSessionService'
+import { I18nProvider, fallbacks, setLocale, t, tm, useI18n } from '.'
 
 const project = '/research/projects/adaptive-agents'
 const offering = 'offering-system-theory-ws26'
@@ -452,5 +462,480 @@ describe('copy feedback belongs to the current resource and newest request', () 
     expect(english).toHaveFocus()
     expect(copyStatus()).toHaveTextContent(failure?'Unable to copy the safe link.':'Safe link copied: '+aLink)
     expect(write.mock.calls).toEqual([[aLink],[aLink]])
+  })
+})
+
+/* ---- stage 3A rework 02 ---- */
+const files = `${project}/files?resourceId=`
+const targetRoute = `${project}/submissions?target=target-jas-rolling`
+const opportunityRoute = '/research/venues?opportunity=opp-emw-position'
+const inspector = () => document.querySelector<HTMLElement>('.inspector-shell')!
+const inPanel = () => within(inspector())
+const press = (name: string) => fireEvent.click(inPanel().getByRole('button', { name }))
+const text = (selector: string) => document.querySelector(selector)?.textContent
+const switchPanel = (name: RegExp) => fireEvent.click(inPanel().getByRole('button', { name }))
+
+async function stored() {
+  const [submissions, tasks, resources] = await Promise.all([
+    SubmissionService.getSnapshot(), GlobalTaskService.list(), GlobalResourceService.list()])
+  return { targets: submissions.targets, submissions: submissions.submissions, tasks, resources,
+    followed: SubmissionService.isFollowed('venue-embodied') }
+}
+type Stored = Awaited<ReturnType<typeof stored>>
+const jas = (state: Stored) => state.targets.find(row => row.id === 'target-jas-rolling')!
+
+async function resetStores() {
+  await SubmissionService.reset()
+  await GlobalResourceService.reset()
+  await GlobalTaskService.reset()
+  await ExperimentRepository.reset()
+  await StudyCourseService.reset()
+  await TimerSessionService.reset()
+  sessionStorage.clear()
+}
+
+async function openInspector(route: string) {
+  act(() => setLocale('zh-CN'))
+  renderRoute(route)
+  await waitFor(() => expect(inspector()).toBeInTheDocument(), { timeout: 4000 })
+}
+
+describe('rework 02: a saved change never reads as a failure', () => {
+  beforeEach(resetStores)
+  afterEach(resetStores)
+
+  const record = () => {
+    press(t('Record actual submission'))
+    fireEvent.change(inPanel().getByLabelText(t('Actual submitted time')), { target: { value: '2026-11-21T12:00' } })
+    press(t('Confirm user-reported record'))
+  }
+  // R1 and R3
+  it.each<[string, string, () => void, (before: Stored, after: Stored) => void, string, string]>([
+    ['follow', opportunityRoute, () => press(t('Follow venue')),
+      (before, after) => expect([before.followed, after.followed]).toEqual([false, true]),
+      '关注状态已保存在本地。', 'Follow state saved locally.'],
+    ['add target', opportunityRoute, () => press(t('Add as target')),
+      (before, after) => {
+        expect(after.targets).toHaveLength(before.targets.length + 1)
+        expect(after.submissions).toHaveLength(before.submissions.length)
+      }, '已添加为“考虑中”的目标。未生成投稿记录。', 'Considering Target added. No Submission was created.'],
+    ['readiness', targetRoute, () => fireEvent.change(
+      inPanel().getByLabelText(t('Internal readiness — not submission status')), { target: { value: 'ready' } }),
+      (before, after) => expect([jas(before).readiness, jas(after).readiness]).toEqual(['considering', 'ready']),
+      '准备度已保存在本地。未生成外部投稿。', 'Demo readiness saved locally. No external submission was created.'],
+    ['link draft', targetRoute, () => press(t('Link demo draft')),
+      (_, after) => expect(jas(after).linkedResourceIds).toEqual(['resource-run-report']),
+      '已将该资料关联为候选草稿。', 'Canonical Resource linked as a draft candidate.'],
+    ['record submission', targetRoute, record,
+      (before, after) => {
+        expect(after.submissions).toHaveLength(before.submissions.length + 1)
+        expect(after.submissions.at(-1)).toMatchObject({ targetId: 'target-jas-rolling', provenance: 'user-reported' })
+      }, '已在本地记录你填报的投稿。尚无回执。', 'User-reported submission recorded locally. Receipt is missing.'],
+    ['create task', targetRoute, () => press(t('Create Global Task')),
+      (before, after) => expect(after.tasks).toHaveLength(before.tasks.length + 1),
+      '全局任务已创建，并保存在本地。', 'Global Task created and saved locally.'],
+  ])('reports the saved submission change: %s', async (_, route, action, check, zh, en) => {
+    await openInspector(route)
+    const before = await stored()
+    action()
+    await waitFor(async () => check(before, await stored()))
+    const status = await inPanel().findByRole('status')
+    expect(status.textContent).not.toContain('操作未完成')
+    expect(status.textContent).toBe(zh)
+    const saved = await stored()
+    switchPanel(/^English/)
+    expect(inPanel().getByRole('status').textContent).toBe(en)
+    expect(await stored()).toEqual(saved)
+  })
+
+  // R2 and R3
+  const log = async () => (await GlobalResourceService.get('resource-run-log'))!
+  it.each<[string, () => void, () => Promise<void>, string, string]>([
+    ['unlink', () => { press(t('Remove from this project')); press(t('Remove link only')) },
+      async () => {
+        const item = await log()
+        expect(item.links.map(link => link.entityType)).toEqual(['run'])
+        expect(item.locations).toHaveLength(1)
+      }, '已解除与本项目的关联。原始来源和其他关联均已保留。',
+      'Project link removed. Original source and other relationships were preserved.'],
+    ['repair', () => {
+      press(t('Locate / repair'))
+      fireEvent.change(inPanel().getByLabelText(t('Select replacement file')), { target: { files: [new File(['log'], 'pilot-run.log')] } })
+      press(t('Confirm repair'))
+    }, async () => expect((await log()).locations[0].byteAvailability).toBe('permission-required'),
+      '演示位置已在本次会话中修复，仍需重新授权。',
+      'Demo location repaired for this session; re-authorization is still required.'],
+    ['link explanation', () => press(t('Link to…')), async () => expect((await log()).links).toHaveLength(2),
+      '正式关联服务接通后，才能在这里选择要关联的对象。',
+      'Choose a relationship from the shared entity picker when the production relation service is connected.'],
+    ['no candidate', () => { press(t('Locate / repair')); press(t('Confirm repair')) },
+      async () => expect((await log()).byteAvailability).toBe('missing'),
+      '请先选择候选文件。', 'Select a candidate file first.'],
+  ])('reports the resource notice: %s', async (_, action, check, zh, en) => {
+    await openInspector(files + 'resource-run-log')
+    action()
+    await waitFor(check)
+    const status = await inPanel().findByRole('status')
+    expect(status.textContent).not.toContain('操作未完成')
+    expect(status.textContent).toBe(zh)
+    const saved = await stored()
+    switchPanel(/^English/)
+    expect(inPanel().getByRole('status').textContent).toBe(en)
+    expect(await stored()).toEqual(saved)
+  })
+})
+
+const zipFile = (name: string, encoded: string) =>
+  new File([Uint8Array.from(atob(encoded), value => value.charCodeAt(0))], name, { type: 'application/zip' })
+// Written by Python's zipfile: link.md is a symbolic link, method.md uses BZIP2, ratio.md holds 40000 zeros,
+// size.md declares 251 MB, caf….md has invalid UTF-8 bytes in its name and both.md is a BZIP2 symbolic link.
+const rejectedEntries = 'UEsDBBQAAAAAAAAAIQBH3dx5AgAAAAIAAAANAAAAbGVjdHVyZS0wMS5tZG9rUEsDBBQAAAAAAAAAIQD8L29GBgAAAAYAAAAHAAAAbGluay5tZHRh' +
+  'cmdldFBLAwQuAAAADAAAACEAgxbcjCUAAAABAAAACQAAAG1ldGhvZC5tZEJaaDkxQVkmU1l3S7AUAAAAAIAAQCAAIRhGgu5IpwoSDul2AoBQSwME' +
+  'FAAAAAgAAAAhAApJuA04AAAAQJwAAAgAAAByYXRpby5tZO3BMQEAAADCoErrn87LFkABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
+  'AAAAAAA3UEsDBBQAAAAAAAAAIQBJ4vvTAwAAAAMAAAAHAAAAc2l6ZS5tZGJpZ1BLAwQUAAAIAAAAACEAgxbcjAEAAAABAAAACAAAAGNhZv/+Lm1k' +
+  'eFBLAwQuAAAADAAAACEAgxbcjCUAAAABAAAABwAAAGJvdGgubWRCWmg5MUFZJlNZd0uwFAAAAACAAEAgACEYRoLuSKcKEg7pdgKAUEsBAhQDFAAA' +
+  'AAAAAAAhAEfd3HkCAAAAAgAAAA0AAAAAAAAAAAAAAKSBAAAAAGxlY3R1cmUtMDEubWRQSwECFAMUAAAAAAAAACEA/C9vRgYAAAAGAAAABwAAAAAA' +
+  'AAAAAAAA/6EtAAAAbGluay5tZFBLAQIuAy4AAAAMAAAAIQCDFtyMJQAAAAEAAAAJAAAAAAAAAAAAAACkgVgAAABtZXRob2QubWRQSwECFAMUAAAA' +
+  'CAAAACEACkm4DTgAAABAnAAACAAAAAAAAAAAAAAApIGkAAAAcmF0aW8ubWRQSwECFAMUAAAAAAAAACEASeL70wAAsA8AALAPBwAAAAAAAAAAAAAA' +
+  'pIECAQAAc2l6ZS5tZFBLAQIUAxQAAAgAAAAAIQCDFtyMAQAAAAEAAAAIAAAAAAAAAAAAAACkgSoBAABjYWb//i5tZFBLAQIuAy4AAAAMAAAAIQCD' +
+  'FtyMJQAAAAEAAAAHAAAAAAAAAAAAAAD/oVEBAABib3RoLm1kUEsFBgAAAAAHAAcAfQEAAJsBAAAAAA=='
+const traversalEntry = 'UEsDBBQAAAAAAAAAIQBH3dx5AgAAAAIAAAANAAAAbGVjdHVyZS0wMS5tZG9rUEsDBBQAAAAAAAAAIQCDFtyMAQAAAAEAAAAMAAAALi4vc2VjcmV0' +
+  'Lm1keFBLAQIUAxQAAAAAAAAAIQBH3dx5AgAAAAIAAAANAAAAAAAAAAAAAACkgQAAAABsZWN0dXJlLTAxLm1kUEsBAhQDFAAAAAAAAAAhAIMW3IwB' +
+  'AAAAAQAAAAwAAAAAAAAAAAAAAKSBLQAAAC4uL3NlY3JldC5tZFBLBQYAAAAAAgACAHUAAABYAAAAAAA='
+
+function renderWizard() {
+  act(() => setLocale('zh-CN'))
+  render(<I18nProvider><WizardFixture onImported={vi.fn()}/></I18nProvider>)
+  fireEvent.click(screen.getByRole('button', { name: 'Open fixture' }))
+}
+const chooseZip = (file: File) => fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [file] } })
+async function rejectedReasons() {
+  await screen.findByRole('table')
+  return Object.fromEntries([...document.querySelectorAll('.manifest-row.unsafe')].map(row =>
+    [row.querySelector('span')!.textContent, row.querySelector(':scope > span:last-child')!.textContent]))
+}
+
+describe('rework 02: validation and errors are fully localised', () => {
+  beforeEach(async () => { await resetStores(); fallbacks.clear() })
+  afterEach(resetStores)
+  const complete = () => expect([...fallbacks]).toEqual([])
+
+  // R7
+  it('explains an unknown Resource ID and a library that cannot load', async () => {
+    act(() => setLocale('zh-CN'))
+    const view = renderRoute('/resources?resourceId=missing-id')
+    expect(await screen.findByText('此资料 ID 不存在或未获授权。')).toBeInTheDocument()
+    view.unmount()
+    vi.spyOn(GlobalResourceService, 'list').mockRejectedValue(new Error('offline'))
+    renderRoute('/resources')
+    expect(await screen.findByText('资料适配器无法加载此资料库。')).toBeInTheDocument()
+    complete()
+  })
+
+  it('explains literature and experiment libraries that cannot load', async () => {
+    act(() => setLocale('zh-CN'))
+    vi.spyOn(LiteratureService, 'getSnapshot').mockRejectedValue(new Error('offline'))
+    vi.spyOn(ExperimentRepository, 'snapshot').mockRejectedValue(new Error('offline'))
+    render(<MemoryRouter><LiteratureLibrary projectId="adaptive-agents" onSelectPaper={vi.fn()} onStartTimer={vi.fn()}/><ExperimentsWorkspace projectId="adaptive-agents"/></MemoryRouter>)
+    expect(await screen.findByText('文献适配器无法加载此文献库。')).toBeInTheDocument()
+    expect(await screen.findByText('实验适配器无法加载此项目。')).toBeInTheDocument()
+    complete()
+  })
+
+  it('names the missing experiment title and run label', async () => {
+    act(() => setLocale('zh-CN'))
+    const view = renderRoute(`${project}/experiments`)
+    fireEvent.click((await screen.findAllByRole('button', { name: t('New experiment') }, { timeout: 4000 }))[0])
+    fireEvent.submit(document.querySelector('.experiment-dialog')!)
+    expect(screen.getByRole('alert').textContent).toBe('请填写实验名称。')
+    view.unmount()
+    renderRoute(`${project}/experiments/exp-evaluation?tab=runs`)
+    fireEvent.click((await screen.findAllByRole('button', { name: t('New manual run') }, { timeout: 4000 }))[0])
+    const form = document.querySelector('.create-task-dialog')!
+    fireEvent.submit(form)
+    expect(screen.getByRole('alert').textContent).toBe('请填写运行名称。')
+    vi.spyOn(ExperimentRepository, 'createRun').mockRejectedValue(new Error('offline'))
+    fireEvent.change(within(form as HTMLElement).getByRole('textbox'), { target: { value: 'Run' } })
+    fireEvent.submit(form)
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('无法保存这条演示运行记录。'))
+    complete()
+  })
+
+  it('rejects an unsupported portal address without adding a submission', async () => {
+    await openInspector(targetRoute)
+    const before = await stored()
+    press(t('Record actual submission'))
+    fireEvent.change(inPanel().getByLabelText(t('Actual submitted time')), { target: { value: '2026-11-21T12:00' } })
+    fireEvent.change(inPanel().getByLabelText(t('Portal URL')), { target: { value: 'ftp://portal' } })
+    press(t('Confirm user-reported record'))
+    expect((await inPanel().findByRole('alert')).textContent).toBe('投稿系统网址必须使用 HTTP 或 HTTPS')
+    expect(await stored()).toEqual(before)
+    complete()
+  })
+
+  it('translates the field name inside number checks', async () => {
+    await StudyCourseService.addExistingResource(offering, 'r-aloha-pdf')
+    act(() => setLocale('zh-CN'))
+    renderRoute(`/study/courses/${offering}/exams`)
+    fireEvent.click(await screen.findByRole('tab', { name: t('Past Papers') }, { timeout: 4000 }))
+    const message = (expected: string) => waitFor(() => expect(text('.exams-page > .inline-error')).toBe(expected))
+    fireEvent.change(screen.getByLabelText(t('Past paper label')), { target: { value: 'Klausur' } })
+    fireEvent.change(screen.getByLabelText(t('Question paper resource')), { target: { value: 'r-aloha-pdf' } })
+    fireEvent.change(screen.getByLabelText(t('Paper year')), { target: { value: '-1' } })
+    fireEvent.click(screen.getByRole('button', { name: t('Add past paper') }))
+    await message('年份必须是正数')
+    fireEvent.change(screen.getByLabelText(t('Paper year')), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: t('Add past paper') }))
+    await waitFor(() => expect(inspector()).toBeInTheDocument())
+    const blur = (label: string) => {
+      const input = inPanel().getByLabelText(label)
+      fireEvent.change(input, { target: { value: '-1' } })
+      fireEvent.blur(input)
+    }
+    blur(t('Maximum points'))
+    await message('满分必须是正数')
+    blur(t('Duration (minutes)'))
+    await message('时长必须是正数')
+    press(t('Plan a practice session'))
+    await waitFor(() => expect(inspector()).toHaveAccessibleName(t('Practice inspector')))
+    fireEvent.change(inPanel().getByLabelText(t('Scored points')), { target: { value: '-1' } })
+    press(t('Save practice'))
+    await message('得分不能为负数')
+    complete()
+  })
+
+  it('explains an unreadable ZIP and a ZIP with a traversal path', async () => {
+    renderWizard()
+    chooseZip(new File(['not a zip archive, only text'], 'notes.zip'))
+    expect((await screen.findByRole('alert')).textContent).toBe('ZIP 预检未通过：找不到 ZIP 目录结尾，文件可能不完整')
+    chooseZip(zipFile('traversal.zip', traversalEntry))
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('ZIP 预检未通过：包含不安全的文件名'))
+    complete()
+  })
+
+  it.each([
+    ['File format is not recognized', '文件不是可识别的 ZIP'],
+    ['End of central directory not found', '找不到 ZIP 目录结尾，文件可能不完整'],
+    ['End of Zip64 central directory locator not found', '找不到 Zip64 目录定位信息'],
+    ['Central directory header not found', '找不到 ZIP 目录，文件可能已损坏'],
+    ['Zip64 extra field not found', '缺少 Zip64 附加信息'],
+    ['Split zip file', '不支持分卷 ZIP'],
+    ['Encrypted central directory is not supported', '不支持目录加密的 ZIP'],
+    ['Unsafe filename', '包含不安全的文件名'],
+    ['Ambiguous archive', 'ZIP 结构有歧义，无法安全读取'],
+    ['64-bit value exceeds Number.MAX_SAFE_INTEGER', 'ZIP 中的数值超出可处理范围'],
+  ])('translates the ZIP library reason: %s', (reason, zh) => {
+    act(() => setLocale('zh-CN'))
+    expect(tm(`ZIP preflight failed: ${reason}`)).toBe(`ZIP 预检未通过：${zh}`)
+    complete()
+  })
+
+  it.each([
+    ['Unable to read tasks: Unable to open IndexedDB', '无法读取“任务”数据：无法打开浏览器本地数据库'],
+    ['Unable to initialize resume-contexts: IndexedDB upgrade is blocked by another tab', '无法初始化“继续记录”数据：本地数据库升级被另一个标签页占用'],
+    ['Unable to save time-entries: IndexedDB transaction aborted', '无法保存“计时记录”数据：本地数据库事务已中止'],
+    ['Unable to back up planning before schema migration: IndexedDB request failed', '更新“项目计划”数据前无法备份：本地数据库请求失败'],
+    ['Unable to back up literature before seed merge: IndexedDB request failed', '更新“文献”数据前无法备份：本地数据库请求失败'],
+    ['Unable to commit resources migration: IndexedDB request failed', '无法保存“资料”数据的更新：本地数据库请求失败'],
+    ['Unable to migrate study-courses schema', '无法更新“课程学习”数据'],
+    ['Unable to merge submissions seed', '无法更新“投稿”数据'],
+    ['experiments data uses unsupported schema version 9', '“实验”数据来自更新的版本（9），当前版本无法读取'],
+    ['timer-sessions data uses unsupported seed version 9', '“计时器”数据来自更新的版本（9），当前版本无法读取'],
+    ["Failed to execute 'showDirectoryPicker' on 'Window': The user aborted a request.", '已取消选择。'],
+  ])('translates the storage message: %s', (message, zh) => {
+    act(() => setLocale('zh-CN'))
+    expect(tm(message)).toBe(zh)
+    complete()
+  })
+
+  it('keeps an unknown technical reason verbatim, line breaks included', () => {
+    act(() => setLocale('zh-CN'))
+    expect(tm('Unable to save tasks: Quota\nexceeded')).toBe('无法保存“任务”数据：Quota\nexceeded')
+    expect([...fallbacks]).toEqual(['Quota\nexceeded'])
+  })
+
+  // R8
+  it('names the store when a task or course cannot be saved', async () => {
+    act(() => setLocale('zh-CN'))
+    const view = renderRoute('/tasks?task=t1')
+    await waitFor(() => expect(inspector()).toBeInTheDocument())
+    const update = GlobalTaskService.update.bind(GlobalTaskService)
+    // jsdom does not raise `unhandledrejection`; forward the service's own error the way a browser would.
+    vi.spyOn(GlobalTaskService, 'update').mockImplementation((id, values) => update(id, values).catch((reason: unknown) => {
+      window.dispatchEvent(Object.assign(new Event('unhandledrejection'), { reason }))
+      return new Promise(() => {})
+    }))
+    const write = vi.spyOn(WorkspacePersistence.adapter, 'write').mockRejectedValueOnce(new Error('IndexedDB request failed'))
+    fireEvent.change(inPanel().getByDisplayValue(t('In progress')), { target: { value: 'done' } })
+    await waitFor(() => expect(text('.workspace-error strong')).toBe(t('Unable to save this change')))
+    const shown = text('.workspace-error span')!
+    expect(shown).toContain('无法保存“任务”数据：本地数据库请求失败')
+    expect(shown).not.toContain('Unable')
+    expect((await GlobalTaskService.get('t1'))?.status).toBe('in-progress')
+    view.unmount()
+
+    renderRoute('/study/courses')
+    fireEvent.click(await screen.findByRole('button', { name: t('Add course') }))
+    write.mockRejectedValueOnce(new Error('IndexedDB request failed'))
+    fireEvent.change(document.querySelector('input[name="title"]')!, { target: { value: 'Regelungstechnik' } })
+    fireEvent.change(document.querySelector('input[name="term"]')!, { target: { value: 'SS27' } })
+    fireEvent.click(screen.getByRole('button', { name: t('Create') }))
+    expect((await screen.findByRole('alert')).textContent).toBe('无法保存“课程学习”数据：本地数据库请求失败')
+    expect(await StudyCourseService.listOfferings()).toHaveLength(1)
+    complete()
+  })
+
+  // R9 and R18 group A
+  it('translates every reason of every rejected ZIP entry and keeps the English text', async () => {
+    renderWizard()
+    chooseZip(zipFile('reasons.zip', rejectedEntries))
+    const method = '不支持该压缩方式', link = '不允许链接和特殊文件'
+    const zh = await rejectedReasons()
+    const encoded = Object.keys(zh).find(path => path.startsWith('caf'))!
+    expect(zh).toEqual({ 'link.md': link, 'method.md': method, 'ratio.md': '压缩比超过安全上限', 'size.md': '条目超过单个文件大小上限',
+      [encoded]: '无法安全识别文件名编码', 'both.md': `${link}；${method}` })
+    complete()
+    act(() => setLocale('en'))
+    expect(await rejectedReasons()).toEqual({ 'link.md': 'Links and special files are not allowed',
+      'method.md': 'Compression method is not supported', 'ratio.md': 'Compression ratio exceeds the safety limit',
+      'size.md': 'Entry exceeds the single-file limit', [encoded]: 'Filename encoding could not be decoded safely',
+      'both.md': 'Links and special files are not allowed; Compression method is not supported' })
+  })
+
+  it('translates the reason of an encrypted ZIP entry', async () => {
+    const writer = new ZipWriter(new Uint8ArrayWriter())
+    await writer.add('lecture-01.md', new TextReader('ok'))
+    await writer.add('secret.md', new TextReader('hidden'), { password: 'fixture', zipCrypto: true })
+    renderWizard()
+    chooseZip(new File([new Uint8Array(await writer.close())], 'encrypted.zip'))
+    expect(await rejectedReasons()).toEqual({ 'secret.md': '不支持加密的条目' })
+    complete()
+    act(() => setLocale('en'))
+    expect(await rejectedReasons()).toEqual({ 'secret.md': 'Encrypted entries are not supported' })
+  })
+})
+
+describe('rework 02: labels this app stored itself', () => {
+  beforeEach(async () => { await resetStores(); fallbacks.clear() })
+  afterEach(resetStores)
+  const provider = () => text('.location-row strong')
+  const tags = () => [...inspector().querySelectorAll('dt')].find(item => item.textContent === t('Tags'))!.nextElementSibling!.textContent
+  const added = async (title: string) => (await GlobalResourceService.list()).find(item => item.title === title)!
+
+  async function add(mode: 'Reference local file' | 'Add external link', input: string, value: object, submit?: string) {
+    act(() => setLocale('zh-CN'))
+    renderRoute('/resources')
+    fireEvent.click(await screen.findByRole('button', { name: t('Add resource') }))
+    const dialog = within(screen.getByRole('dialog'))
+    fireEvent.click(dialog.getByText(t(mode)))
+    fireEvent.change(dialog.getByLabelText(input), { target: value })
+    if (submit) fireEvent.click(dialog.getByRole('button', { name: submit }))
+    await waitFor(() => expect(inspector()).toBeInTheDocument())
+  }
+
+  // R16 and R18 group B
+  it('localises the source and tag of a local file, but not a file with the same name', async () => {
+    await add('Reference local file', '选择本地资料', { files: [new File(['x'], 'user-selected')] })
+    expect([provider(), tags()]).toEqual(['浏览器文件授权', '用户选择'])
+    expect(text('.inspector-shell h2')).toBe('user-selected')
+    await waitFor(() => expect(text('.resource-table tr.selected strong')).toBe('user-selected'))
+    expect(await added('user-selected')).toMatchObject({ tags: ['user-selected'], locations: [{ provider: 'Browser file permission' }] })
+    switchPanel(/^English/)
+    expect([provider(), tags()]).toEqual(['Browser file permission', 'user-selected'])
+  })
+
+  it('localises the source and tag of an external link, and the target label only on a target link', async () => {
+    await add('Add external link', '外部资料网址', { value: 'https://example.org/paper' }, '登记链接')
+    expect([provider(), tags()]).toEqual(['外部网址', '外部链接'])
+    const item = await added('paper')
+    expect(item).toMatchObject({ tags: ['external link'], locations: [{ provider: 'External URL' }] })
+    await GlobalResourceService.linkResource(item.id, { type: 'target', id: 'target-jas-rolling', label: 'Submission target' }, 'draft candidate')
+    await GlobalResourceService.linkResource('r-survey-url', { type: 'task', id: 't2', label: 'Submission target' }, 'related')
+    cleanup()
+    await openInspector('/resources?resourceId=' + item.id)
+    const links = () => [...inspector().querySelectorAll('.resource-linked-list strong')].map(row => row.textContent)
+    const summary = () => document.querySelector('.resource-table tr.selected td:nth-child(5)')!.textContent
+    expect(links()).toEqual(['全局资料', '投稿目标'])
+    expect(summary()).toBe('全局资料, 投稿目标')
+    switchPanel(/^English/)
+    expect(links()).toEqual(['Global Resources', 'Submission target'])
+    expect(summary()).toBe('Global Resources, Submission target')
+    cleanup()
+    await openInspector('/resources?resourceId=r-survey-url')
+    expect(links().at(-1)).toBe('Submission target')
+    expect((await GlobalResourceService.get(item.id))!.links.map(link => link.label)).toEqual(['Global Resources', 'Submission target'])
+  })
+
+  it.each([
+    ['folder', 'Browser folder snapshot', '浏览器文件夹快照'],
+    ['archive', 'ZIP index snapshot', 'ZIP 索引快照'],
+  ] as const)('localises the source, tag and size of an indexed %s', async (sourceKind, english, chinese) => {
+    const entries = preview.entries.map(entry => ({ ...entry, size: 15 }))
+    await StudyCourseService.confirmManifest(offering, { ...preview, sourceKind, entries })
+    const item = (await GlobalResourceService.list()).find(row => row.locations[0]?.provider === english)!
+    expect(item).toMatchObject({ tags: ['course-material'], size: '15 bytes' })
+    await openInspector('/resources?resourceId=' + item.id)
+    const size = () => [...inspector().querySelectorAll('dt')].find(row => row.textContent === t('Size'))!.nextElementSibling!.textContent
+    const cell = () => text('.resource-table tr.selected td:last-child')
+    expect([provider(), tags(), size(), cell()]).toEqual([chinese, '课程资料', '15 字节', '15 字节'])
+    switchPanel(/^English/)
+    expect([provider(), tags(), size(), cell()]).toEqual([english, 'course-material', '15 bytes', '15 bytes'])
+    expect(await GlobalResourceService.get(item.id)).toEqual(item)
+  })
+
+  it.each([['resource-eval-config', 'Local Connector'], ['resource-run-report', 'Workspace Demo Storage'], ['r-survey-url', 'arXiv'],
+    ['r-aloha-pdf', 'Zotero'], ['resource-github-repo', 'GitHub'], ['resource-external-metrics', 'MLflow']])(
+    'keeps the product name of %s', async (id, name) => {
+      await openInspector('/resources?resourceId=' + id)
+      expect(provider()).toBe(name)
+      expect(tags()).toBe((await GlobalResourceService.get(id))!.tags.join(', '))
+    })
+
+  it('localises this browser as a location and keeps other device names', async () => {
+    await GlobalResourceService.referenceSelectedFile({ name: 'current-browser', size: 10 }, { type: 'project', id: 'adaptive-agents' })
+    const device = () => text('.location-row small')?.split(' · ')[0]
+    await openInspector('/resources?resourceId=' + (await added('current-browser')).id)
+    expect(device()).toBe('当前浏览器')
+    expect(text('.inspector-shell h2')).toBe('current-browser')
+    switchPanel(/^English/)
+    expect(device()).toBe('current-browser')
+    expect((await added('current-browser')).locations[0].deviceId).toBe('current-browser')
+    cleanup()
+    await openInspector('/resources?resourceId=resource-eval-config')
+    expect(device()).toBe('research-pc')
+  })
+
+  it('localises the not-applicable requirement state', async () => {
+    await openInspector(targetRoute)
+    const option = () => text('.requirement-row option[value="not-applicable"]')
+    expect(option()).toBe('不适用')
+    switchPanel(/^English/)
+    expect(option()).toBe('N/A')
+  })
+
+  it('localises the actor and note of a submission recorded in the app, and nothing else', async () => {
+    await openInspector(targetRoute)
+    press(t('Record actual submission'))
+    fireEvent.change(inPanel().getByLabelText(t('Actual submitted time')), { target: { value: '2026-11-21T12:00' } })
+    press(t('Confirm user-reported record'))
+    await waitFor(async () => expect((await SubmissionService.getSnapshot()).submissions).toHaveLength(2))
+    const snapshot = await SubmissionService.getSnapshot()
+    const item = snapshot.submissions.at(-1)!
+    cleanup()
+    await openInspector(`${project}/submissions?submission=${item.id}`)
+    const event = () => [...inspector().querySelectorAll('.status-event small')].map(row => row.textContent!)
+    expect(event()[0]).toMatch(/ · 当前用户$/)
+    expect(event()[1]).toBe('尚无回执，未经外部核实。')
+    switchPanel(/^English/)
+    expect(event()[0]).toMatch(/ · Current user$/)
+    expect(event()[1]).toBe('Receipt missing; not externally verified.')
+    expect((await SubmissionService.getSubmission(item.id))!.events).toEqual(item.events)
+    cleanup()
+    act(() => setLocale('zh-CN'))
+    const other = { ...item, events: [{ ...item.events[0], source: 'externally-verified' as const }] }
+    render(<MemoryRouter><SubmissionInspector selection={{ kind: 'submission', id: item.id }} onClose={vi.fn()} onChanged={vi.fn()}
+      snapshot={{ ...snapshot, submissions: [other] }}/></MemoryRouter>)
+    expect(event()[0]).toMatch(/ · Current user$/)
+    expect(event()[1]).toBe('Receipt missing; not externally verified.')
   })
 })

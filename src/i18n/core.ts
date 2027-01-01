@@ -5,6 +5,8 @@ import { patterns } from './patterns'
 export type Locale='zh-CN'|'en'
 export const STORAGE_KEY='pws.locale'
 export type MessageKey=keyof typeof en
+/** Notices the UI writes itself. A missing dictionary key fails to compile. */
+export type NoticeKey={[K in MessageKey]:K extends `${string}{${string}`?never:K}[MessageKey]
 type ParamNames<S extends string>=S extends `${string}{${infer P}}${infer Rest}`?P|ParamNames<Rest>:never
 export type MessageArgs<K extends string>=[ParamNames<K>] extends [never]?[]:[params:Record<ParamNames<K>,string|number>]
 
@@ -60,12 +62,21 @@ export function td(english:string|undefined,context?:string):string|undefined{
 /** Translate a fragment only if it is a known UI word; data passes through unchanged and is not counted. */
 export function tx(value:string):string{return locale==='en'?value:tables[locale][value]??value}
 
-/** Localise a message held in state or thrown by a service. Services keep their English messages. */
-export function tm(message:string):string{
-  if(locale==='en'||!message)return message
+const lookup=(message:string):string|undefined=>{
   const exact=tables[locale][message]
   if(exact!==undefined)return exact
-  for(const [pattern,render] of patterns){const match=pattern.exec(message);if(match)return render(match)}
+  for(const [pattern,render] of patterns){const match=pattern.exec(message);if(match)return render(match,part)}
+  return undefined
+}
+/** A known message or field name inside another message. Unknown technical detail stays as it is. */
+const part=(text:string):string=>{const found=lookup(text);if(found===undefined)fallbacks.add(text);return found??text}
+
+/** Localise an error held in state or thrown by a service. Services keep their English messages. */
+export function tm(message:string):string{
+  if(locale==='en'||!message)return message
+  const found=lookup(message)
+  if(found!==undefined)return found
+  fallbacks.add(message)
   return `操作未完成：${message}`
 }
 
@@ -78,6 +89,17 @@ const intlLocale=(english:string)=>locale==='en'?english:'zh-CN'
 export const formatDate=(value:string|number|Date,options?:Intl.DateTimeFormatOptions,english='en')=>new Date(value).toLocaleDateString(intlLocale(english),options)
 export const formatTime=(value:string|number|Date,options?:Intl.DateTimeFormatOptions,english='en')=>new Date(value).toLocaleTimeString(intlLocale(english),options)
 export const formatDateTime=(value:string|number|Date,options?:Intl.DateTimeFormatOptions,english='en')=>new Date(value).toLocaleString(intlLocale(english),options)
+/** A recorded instant keeps its recorded zone, so it matches the edit fields beside it. */
+export function formatRecorded(value:string):string{
+  if(Number.isNaN(Date.parse(value)))return value
+  return formatDateTime(value,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',
+    ...(value.endsWith('Z')?{timeZone:'UTC',timeZoneName:'short'}:{})})
+}
+/** A size this app stored as "<n> bytes". Any other recorded size stays as it is. */
+export function formatStoredSize(value:string):string{
+  const count=/^(\d+) bytes$/.exec(value)?.[1]
+  return count===undefined?value:t('{count} bytes',{count})
+}
 export const formatNumber=(value:number,options?:Intl.NumberFormatOptions)=>new Intl.NumberFormat(locale,options).format(value)
 /** Formatter for callers that need their own options (e.g. a fixed time zone). */
 export const dateFormatter=(options:Intl.DateTimeFormatOptions,english='en')=>new Intl.DateTimeFormat(intlLocale(english),options)

@@ -2,15 +2,21 @@ import { ContinueResearch } from '../features/research/components/ContinueResear
 import { AddResourceDialog } from '../features/research/resources/components/AddResourceDialog'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import ts from 'typescript'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { App } from '../App'
+import { ExperimentRepository } from '../features/research/experiments/services/experimentRepository'
+import { SubmissionService } from '../features/research/submissions/services/submissionService'
+import { StudyCourseService } from '../features/study/services/studyCourseService'
+import { StudyExamService } from '../features/study/services/studyExamService'
 import { describeExamDate } from '../features/study/services/examDates'
 import { deadlineDisplay } from '../features/research/submissions/services/deadlineTime'
 import type { DeadlineEvent } from '../features/research/submissions/types'
 import { GlobalTaskService } from '../services/globalTaskService'
-import { dateFormatter, fallbacks, formatDate, getLocale, setLocale, STORAGE_KEY, syncLocale, t, tm } from '.'
+import { dateFormatter, fallbacks, formatDate, getLocale, setLocale, STORAGE_KEY, syncLocale, t, td, tm } from '.'
 import { en } from './locales/en'
 import { zhCN } from './locales/zh-CN'
+import { patterns } from './patterns'
 
 const PROJECT='/research/projects/adaptive-agents'
 const COURSE='/study/courses/offering-system-theory-ws26'
@@ -783,4 +789,143 @@ it('scans the Chinese add resource dialog and unsupported protocol error', async
   fireEvent.click(dialog.getByText('登记链接'))
   expect(await dialog.findByText('仅支持 HTTP 或 HTTPS 链接')).toBeInTheDocument()
   scan()
+})
+
+/* ---- stage 3A rework 02: every message the app writes ---- */
+// Messages that cannot reach the screen, exactly as listed in the approved rework design 02, section 3.5.
+const unreachable = [
+  'Experiment title is required', 'Run label is required', 'External run metadata is read-only',
+  'Research output not found', 'Actual submission time is required',
+  'Submission target not found', 'Submission opportunity requirements not found', 'Paper not found', 'Task not found',
+  'Research stage not found', 'Milestone not found',
+  'Canonical Task identity belongs to a different context', 'TimeEntry requires a project context',
+  'Resume route must stay inside the Research Workspace',
+  'Repair requires explicit confirmation', 'Preview is not available on this device',
+  'Enter a valid HTTP or HTTPS URL', 'Unsupported planning schema {}',
+  'No migration registered for {} schema {}', 'No non-destructive seed merge registered for {} seed {}',
+  'Unable to replace {}', 'Unable to reset {}',
+  'Workspace operation failed', 'workspace persistence failed', 'ZIP preflight failed',
+  'Unsafe path', 'Unsafe file', 'Unsafe entry', 'Resource indexing failed',
+  'No safe recent context is available', 'The recent item no longer exists or is inaccessible',
+  'Zotero is not connected on this device.',
+  'Milestone kind', 'Verification status (legacy-verified is reserved for migrated records)', 'Participation status',
+  'Outcome status', 'Assessment type', 'Assessment lifecycle', 'Registration status', 'Practice status',
+]
+const program = import.meta.glob(['../**/*.ts', '../**/*.tsx', '!../**/*.test.*', '!./**', '!../setupTests.ts'],
+  { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+
+/** Literals in throw statements, error and notice writers, and message/reason values. Template values become {}. */
+function writtenMessages() {
+  const found = new Set<string>()
+  const collect = (node: ts.Node) => {
+    if (ts.isBinaryExpression(node) && /^[!=]==?$/.test(node.operatorToken.getText())) return
+    if (ts.isStringLiteralLike(node)) found.add(node.text)
+    if (ts.isTemplateExpression(node)) found.add(node.head.text + node.templateSpans.map(span => '{}' + span.literal.text).join(''))
+    ts.forEachChild(node, collect)
+  }
+  const writer = /^(?:set\w*(?:Error|Message|Notice)\w*|mutate|reject|validationFailure|notFoundFailure|persistenceError|positiveOrUndefined|nonNegativeOrUndefined|oneOf)$/
+  for (const [path, source] of Object.entries(program)) {
+    const visit = (node: ts.Node) => {
+      if (ts.isThrowStatement(node) && node.expression) collect(node.expression)
+      else if (ts.isCallExpression(node) && writer.test(node.expression.getText())) {
+        node.arguments.filter(argument => !ts.isArrowFunction(argument)).forEach(collect)
+      } else if (ts.isNewExpression(node) && /Error$/.test(node.expression.getText())) node.arguments?.forEach(collect)
+      else if (ts.isPropertyAssignment(node) && /^(?:message|reason|text)$/.test(node.name.getText())) collect(node.initializer)
+      else if (ts.isVariableDeclaration(node) && node.initializer && /^(?:reasons?|messages?|errors?)$/.test(node.name.getText())) collect(node.initializer)
+      ts.forEachChild(node, visit)
+    }
+    visit(ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, path.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS))
+  }
+  // Error codes (`not-found`), property names (`maxPoints`) and bare separators are not messages.
+  return [...found].filter(text => /[A-Za-z]{2}/.test(text) && !/^[a-z]+(?:-[a-z]+)*$|^[a-z]+(?:[A-Z][a-z]+)+$/.test(text))
+}
+
+describe('every message the app writes', () => {
+  // R6
+  it('has a Chinese form or is on the reviewed unreachable list', () => {
+    const messages = writtenMessages()
+    const known = (message: string) => {
+      if (message in zhCN) return true
+      const sample = message.replaceAll('{}', 'tasks')
+      return patterns.some(([pattern]) => pattern.test(message.startsWith('Unable to') ? sample + ': reason' : sample) || pattern.test(sample))
+    }
+    expect(messages.length).toBeGreaterThan(200)
+    expect(messages.filter(message => !known(message)).sort()).toEqual([...unreachable].sort())
+  })
+
+  // R5
+  it('counts an unknown message as a fallback', () => {
+    expect(tm('Something unexpected')).toBe('操作未完成：Something unexpected')
+    expect([...fallbacks]).toEqual(['Something unexpected'])
+  })
+
+  // R4
+  it('shows comparison notes as notes, not failures', async () => {
+    renderAt(`${EXPERIMENT}/compare?runs=run-baseline,run-legacy-cache`)
+    await waitFor(() => expect(document.querySelector('.comparison-issues')).toBeInTheDocument(), { timeout: 4000 })
+    const notes = () => [...document.querySelectorAll('.comparison-issues > span')].map(note => [note.firstChild, note.lastChild].map(part => part?.textContent))
+    expect(notes()).toEqual([
+      ['单位', '指标单位不同。'], ['划分', '评测数据划分不同。'], ['协议', '评测协议不同。'],
+      ['数据集', '数据集版本不同。'], ['样本数', '记录的样本数不同，查看结果时不要视为同等依据。'],
+    ])
+    expect(document.body.textContent).not.toContain('操作未完成')
+    assertCoverage(languageLeaks(), [...fallbacks])
+    switchLanguage('English')
+    expect(notes()).toEqual([
+      ['unit', 'Metric units differ.'], ['split', 'Evaluation splits differ.'], ['protocol', 'Evaluation protocols differ.'],
+      ['dataset', 'Dataset versions differ.'],
+      ['sample-size', 'Recorded sample sizes differ; inspect results without assuming equal evidence.'],
+    ])
+  })
+
+  it.each([
+    ['run-baseline', '请选择 2 至 4 条运行。'], ['run-baseline,missing', '有运行 ID 无效。'],
+    ['run-baseline,run-failed-record', '有运行未记录该指标的数值。'],
+  ])('translates the selection note for %s', async (runs, note) => {
+    renderAt(`${EXPERIMENT}/compare?runs=${runs}`)
+    await waitFor(() => expect(document.querySelector('.comparison-issues')).toHaveTextContent(note), { timeout: 4000 })
+    expect(document.body.textContent).not.toContain('操作未完成')
+    expect([...fallbacks]).toEqual([])
+  })
+})
+
+describe('values shown through the dictionary', () => {
+  const reset = async () => {
+    await ExperimentRepository.reset()
+    await SubmissionService.reset()
+    await StudyCourseService.reset()
+  }
+  afterEach(reset)
+
+  // R11
+  it.each([
+    'queued', 'running', 'selection', 'ownership', 'metric', 'unit', 'split', 'protocol', 'sample-size',
+    'local', 'github', 'course-offering', 'learning-unit', 'exercise-set', 'exercise-item', 'course-past-paper',
+    'course material', 'study material', 'past paper question', 'past paper solution', 'exercise source', 'learning evidence',
+    'external reference', 'draft candidate', 'supporting config', 'input config', 'configuration', 'evidence', 'project note',
+    'reading note', 'supporting note', 'attachment', 'source page', 'code repository', 'code source',
+    'superseded', 'source-verified', 'Not Pursuing', 'fixed-event', 'submission-deadline', 'date',
+  ])('translates %s', value => {
+    expect(td(value)).not.toBe(value)
+    expect([...fallbacks]).toEqual([])
+  })
+
+  it('has no fallback in a local resource, an abandoned target, a changed exam date or a queued run', async () => {
+    const shows = async (route: string, selector: string, value: string) => {
+      renderAt(route)
+      await waitFor(() => expect(document.querySelector(selector)).toHaveTextContent(value), { timeout: 4000 })
+      expect([...fallbacks], route).toEqual([])
+      cleanup()
+    }
+    await shows(`${PROJECT}/files?resourceId=resource-eval-config`, '.resource-inspector .eyebrow', '本地')
+    await SubmissionService.updateReadiness('target-atlas-main', 'not-pursuing')
+    await shows(`${PROJECT}/submissions?submission=submission-atlas-draft`, '.submission-inspector', '不再考虑')
+    for (const localDate of ['2027-02-14', '2027-02-15']) {
+      await StudyExamService.setMilestone('offering-system-theory-ws26', 'assessment-system-theory-exam',
+        { kind: 'exam', datePrecision: 'date-only', localDate, verificationStatus: 'user-confirmed' })
+    }
+    await shows(`${COURSE}/exams?assessment=assessment-system-theory-exam`, '.inspector-shell .milestone-list', '已被取代')
+    await ExperimentRepository.updateRun('adaptive-agents', 'exp-evaluation', 'run-baseline', { status: 'queued' })
+    await shows(`${EXPERIMENT}/compare?runs=run-baseline,run-reflection`, '.compare-table', '排队中')
+  }, 15000)
 })
