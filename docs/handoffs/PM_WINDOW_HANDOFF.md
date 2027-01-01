@@ -7,31 +7,32 @@
 
 - **现行治理规范：** [`PWS-GOV-02`](../governance/PWS_FILE_BUS_WORKFLOW.md)（切流提交 `a2c23927e2f2843a7b39e591a114dd0e5dfb4ecb`）
 - **当前 PM：** 自 2027-01-01 04:22:02 CET 起由 Claude PW PM 窗口唯一担任（`DEC-17=A`）；此前临时接替 PM 的 Dot 不再写 PM 文件。
-- **最近执行授权：** [`EXECUTION_AUTHORIZATION_ADDENDUM_07.md`](./I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_07.md)（已执行完毕，当前无有效执行授权；03–06 见同目录）
+- **现行执行授权：** [`EXECUTION_AUTHORIZATION_ADDENDUM_08.md`](./I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_08.md)（`I18N-01-3A-REWORK-02`；03–07 见同目录，均已执行完毕）
 - **架构技术接力入口：** [`DESIGN_WINDOW_HANDOFF.md`](./DESIGN_WINDOW_HANDOFF.md)（Design 单写）
 - **项目决策看板：** [`docs/DECISION_BOARD.md`](../DECISION_BOARD.md)（PM 单写）
 
 ## 1. Current Project Snapshot
 
-**截至 2027-01-01T17:37:50+01:00（Board R54）：PR #22 候选 `db24d17f510339c566b225f6e2b42a3c00204261` 独立 3A 不通过（P1=1，P2=6）。`DEC-20=A`、`DEC-21=A`、`DEC-22=A`：连续返修流程已获批，Design seq23 OPEN 编写返修方案。3B、最终 G3 / G4 / G5 HOLD。**
+**截至 2027-01-01T18:11:48+01:00（Board R55）：返修方案 02 已核对通过，返修按 21 个文件的原范围派发（PM_TO_EXECUTION seq25 OPEN），待新 Claude 云执行窗口启动。DEC-23（是否追加 O-1、O-2）待用户决定，不阻塞 seq25。3B、最终 G3 / G4 / G5 HOLD。**
 
 | 模块 | PR / exact SHA | 当前门禁状态 | 下一步 |
 | --- | --- | --- | --- |
 | 007 Course Overview | PR #15 合并 `cd2c7145b2a27a7b7e2815b9ad4eea53a6416b08` | **MERGED / FINAL ACCEPTED**（QA 24/0/0） | — |
 | 008 Learning Progress & Exercises | PR #18 合并 `48558a862b299b030fbd680aa9677115c92ca773` | **MERGED / FINAL ACCEPTED**（QA Rev01 30/0/0） | — |
 | 009 Exams & Past Papers | PR #20 合并 `37423270d4e41148df2ffd40aaf2031b2a0b5ade` | **MERGED / FINAL ACCEPTED**（QA Rev02 29/1/0；已知限制已登记） | 随 I18N-01 新 SHA 阶段 3B 复核 `A11Y-SR-1` |
-| **I18N-01 中文默认 + 语言切换** | PR #22（OPEN / DRAFT）`db24d17f510339c566b225f6e2b42a3c00204261`；Issue #21 OPEN | **3A 不通过，返修方案设计中（seq23）**（3B、最终 G3 / G4 / G5 **HOLD**） | Design seq12 → PM 核对并派新 Claude 云执行窗口 |
+| **I18N-01 中文默认 + 语言切换** | PR #22（OPEN / DRAFT）返修起点 `db24d17f510339c566b225f6e2b42a3c00204261`；Issue #21 OPEN | **3A 不通过，第二轮返修已派发（seq25）**（3B、最终 G3 / G4 / G5 **HOLD**） | Execution seq14 → G2 独立设计复审与 QA 重锚 → 新的完整 3A |
 | Dispatch B0 / B1 / B2A | PR #5、#6、#9 已合并 | **历史已验收**（B2A 默认禁用） | — |
 | Dispatch B2B V1.1（一键按需） | PR #13（OPEN 非 DRAFT）`650ef85dce0549602ba20bd2d8f10835ee219e70`；Issue #12 OPEN | **PAUSED BY USER**（原 QA REJECTED High `B2B-QA-001`） | 维持暂停 |
 | Module 010 / B3 / Real Codex Queue | — | **NOT AUTHORIZED** | 维持禁止 |
 
 ## 2. Active Tasks and Gate Status
 
-- **唯一有效任务：** `I18N-01-3A-REWORK-02-DESIGN`，[`PM_TO_DESIGN.md`](../bus/PM_TO_DESIGN.md) seq23 OPEN，由原 Design 窗口执行；唯一回报 `DESIGN_TO_PM.md` seq12 re23。Execution、QA 均 WAITING。
+- **唯一有效任务：** `I18N-01-3A-REWORK-02`，[`PM_TO_EXECUTION.md`](../bus/PM_TO_EXECUTION.md) seq25 OPEN，由 Dot 新建一个 Claude 云执行窗口；唯一回报 `EXECUTION_TO_PM.md` seq14 re25。Design、QA 均 WAITING。
+- **返修方案：** Design seq12 DONE @0f2c5a871636446e47ddceed546787f6f6bbcc3f 已消费，[方案 02](./I18N-01/I18N-01_STAGE3A_REMEDIATION_02_DESIGN.md) @45774672e08a96608951cbf594c0038746c1bc19。PM 已核：冻结 20 行未变；21 个文件均存在且不含原 12 个测试；所列 35 句文案与 38 个枚举在候选词典中确实缺键；三个原禁改文件均为 P2-3 显示所必需。
 - **3A 结果：** 不通过。FAIL 第 5、6、14 行，PARTIAL 第 8、12 行，NOT VERIFIED 第 18、19 行。P1-1：中文下成功操作提示“操作未完成”，用户重复操作会新增重复投稿记录。[报告](https://github.com/zyyu1/personal-workspace/blob/d4c5b3037b868e8dd5a1123e638074a44f02a38b/docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_STAGE3A_db24d17.tex) @d4c5b3037b868e8dd5a1123e638074a44f02a38b。
 - **PM 核对与用户选择：** 见 [3A 决定文档](../product/I18N-01_STAGE3A_db24d17_DECISIONS.md)。原始日志仅在旧 QA 会话内，须保留该会话至最终 G3。
 - **连续流程（DEC-22=A）：** Design 方案 → 新 Claude 云执行窗口返修 → G2 独立设计复审与 QA 重锚 → 另一个全新 Claude 云窗口完整 3A。每步由 PM 派单，无需再次询问用户；范围或标准需改变、任一步 STOP、CI 失败或 G2 建议返工即停下呈报。授权止于新 3A 结果。
-- **3B、最终 G3、G4、G5、Ready、合并、关闭 Issue #21：** HOLD。返修实现须等 PM 正式执行派单。
+- **3B、最终 G3、G4、G5、Ready、合并、关闭 Issue #21：** HOLD。
 
 ## 3. User Decisions and DEC Index
 
@@ -46,7 +47,8 @@
 
 ## 4. Pending Decisions
 
-- 当前无待决项。连续流程触发停止条件，或新 3A 出结果时，再呈用户决定。
+- **DEC-23（待决，不阻塞 seq25）：** 是否把 O-1（资料来源标签）和 O-2（概览近期节点，第 22 个文件）并入本轮，见[待决文档](../product/I18N-01_REWORK02_O1_O2_DECISION.md)。推荐 A 并入，最好在执行窗口启动前决定。
+- O-3、O-4 登记为已知限制，本轮不做。
 - 首屏体积在返修后实测，随 G4 呈报。
 - 3B（Windows 真机）、G4 及 G5 合并另行决定。
 
@@ -63,7 +65,7 @@
 
 ## 7. Dependencies and Resource Scheduling
 
-- **Active heavy task：** 无。
+- **Active heavy task：** `I18N-01-3A-REWORK-02`（唯一）。回报前不释放其他重负载任务。
 
 ## 8. STOP Register and Escalation
 
@@ -81,8 +83,8 @@
 
 ## 9. File Bus Watermarks
 
-- **PM → Design：** `seq=23 OPEN`（`I18N-01-3A-REWORK-02-DESIGN`），消费水位 `DESIGN_TO_PM.md@11`。
-- **PM → Execution：** `seq=24 WAITING`（`I18N-01-S3-EXACT-RESOURCE-FIELD-01`），消费水位 `EXECUTION_TO_PM.md@13`。
+- **PM → Design：** `seq=24 WAITING`（`I18N-01-3A-REWORK-02-DESIGN`），消费水位 `DESIGN_TO_PM.md@12`。
+- **PM → Execution：** `seq=25 OPEN`（`I18N-01-3A-REWORK-02`），消费水位 `EXECUTION_TO_PM.md@13`。
 - **PM → QA：** `seq=11 WAITING`（`I18N-01-QA-3A-03`），消费水位 `QA_TO_PM.md@5`。
 
 ## 10. Product Roadmap and Backlog References
@@ -94,10 +96,10 @@
 - 2026-12-29 ~ 12-30：`PWS-GOV-02` 切流（`a2c2392`）→ 阶段 3A 云端 QA 检出 5 P2（`3889bc46`）→ Design 方案 A（`c0f0b45`）→ PM 派 `I18N-01-3A-REWORK-01`（`74473ef`）→ Codex 额度中止 `STOP-04`（零副作用）→ PM 发布 `Addendum 03A` 并重派 `I18N-01-3A-REWORK-01R2`（`seq=6`）授权全新独立隔离 Antigravity Linux Node 24 容器。
 
 - 2026-12-30 ~ 12-31：R4 返修 `cd28979` → S1–S3 五文件修复（`DEC-16=A`）→ S3 精确字段 `db24d17` → G2 PASS（R47）→ 限定 QA 静态 PASS、实跑 STOP（R48）。
-- 2027-01-01：`DEC-17=A`，Claude PW PM 接任唯一 PM，发布 Design seq21（R49）。Design seq11 交付附录 05；Dot 环境预检 NOT READY（R50）。`DEC-18=A` 补齐后预检仍 STOP（R51）。`DEC-19=A` 派发 3A（R52）。独立 3A 完成，不通过，待用户决定（R53）。`DEC-20` 至 `DEC-22` 均选 A，发布 Design seq23（R54）。
+- 2027-01-01：`DEC-17=A`，Claude PW PM 接任唯一 PM，发布 Design seq21（R49）。Design seq11 交付附录 05；Dot 环境预检 NOT READY（R50）。`DEC-18=A` 补齐后预检仍 STOP（R51）。`DEC-19=A` 派发 3A（R52）。独立 3A 完成，不通过，待用户决定（R53）。`DEC-20` 至 `DEC-22` 均选 A，发布 Design seq23（R54）。Design seq12 交付方案 02，派发 Execution seq25（R55）。
 
 ## 12. Next Authorized Actions
 
-1. 原 Design 窗口执行 seq23，以 seq12 re23 回报后停止。
-2. PM 核对方案在 DEC-20 范围内且不改冻结标准后，发布执行授权与 `PM_TO_EXECUTION` 派单，由新 Claude 云执行窗口返修。
-3. 之后依次为 G2 独立设计复审与 QA 重锚、另一个全新 Claude 云窗口完整 3A。触发停止条件即停并呈报用户。
+1. 用户对 DEC-23 作出决定。选 A 且执行窗口未启动时，PM 以新派单替换 seq25；选 B 或暂不决定时，按 seq25 执行。
+2. Dot 新建一个 Claude 云执行窗口执行返修，以 seq14 回报后停止。
+3. PM 核对新 SHA、范围与自然首次 CI 后，派 Design 作 G2 独立复审与 QA 重锚，再派另一个全新 Claude 云窗口完整 3A。触发停止条件即停并呈报用户。
