@@ -1041,3 +1041,54 @@ describe('rework 02: event names, source labels and word choice', () => {
     complete()
   })
 })
+
+describe('rework 02: the stored dataset name does not depend on the language', () => {
+  beforeEach(async () => { await resetStores(); fallbacks.clear() })
+  afterEach(resetStores)
+  const experiment = 'exp-evaluation'
+  const dataset = async (id: string) => (await ExperimentRepository.getRun('adaptive-agents', experiment, id))!.dataset
+  const field = (name: 'Dataset' | 'Dataset version' | 'Split') =>
+    within(inspector().querySelector<HTMLElement>('.manual-run-fields')!).getByLabelText(t(name))
+  const shown = () => [...inspector().querySelectorAll('dt')].find(item => item.textContent === t('Dataset'))!.nextElementSibling!.textContent
+  const openRun = async (id: string, locale: 'zh-CN' | 'en') => {
+    await openInspector(`${project}/experiments/${experiment}/runs/${id}`)
+    act(() => setLocale(locale))
+  }
+
+  // R19
+  it.each([
+    ['zh-CN', 'Dataset version', 'version'], ['zh-CN', 'Split', 'split'],
+    ['en', 'Dataset version', 'version'], ['en', 'Split', 'split'],
+  ] as const)('stores Unknown when the first dataset value is typed in %s: %s', async (locale, label, key) => {
+    const run = await ExperimentRepository.createRun('adaptive-agents', experiment, 'No dataset yet')
+    await openRun(run.id, locale)
+    expect(await dataset(run.id)).toBeUndefined()
+    fireEvent.change(field(label), { target: { value: 'v1' } })
+    await waitFor(async () => expect((await dataset(run.id))?.[key]).toBe('v1'))
+    const stored = await dataset(run.id)
+    expect(stored).toEqual({ datasetName: 'Unknown', [key]: 'v1' })
+    await waitFor(() => expect(field(label)).toHaveValue('v1'))
+    for (const next of ['zh-CN', 'en', 'zh-CN'] as const) {
+      act(() => setLocale(next))
+      expect(shown()).toBe(next === 'en' ? 'Unknown' : '未知')
+      expect(field('Dataset')).toHaveValue('Unknown')
+      expect(await dataset(run.id)).toEqual(stored)
+    }
+    expect([...fallbacks]).toEqual([])
+  })
+
+  it.each(['zh-CN', 'en'] as const)('keeps a recorded dataset name in %s', async locale => {
+    await openRun('run-baseline', locale)
+    const before = await dataset('run-baseline')
+    fireEvent.change(field('Dataset version'), { target: { value: 'v2' } })
+    await waitFor(async () => expect((await dataset('run-baseline'))?.version).toBe('v2'))
+    fireEvent.change(field('Split'), { target: { value: 'dev' } })
+    await waitFor(async () => expect((await dataset('run-baseline'))?.split).toBe('dev'))
+    expect(await dataset('run-baseline')).toEqual({ ...before, datasetName: 'RecoveryBench', version: 'v2', split: 'dev' })
+    for (const next of ['zh-CN', 'en'] as const) {
+      act(() => setLocale(next))
+      expect(shown()).toBe('RecoveryBench')
+      expect(field('Dataset')).toHaveValue('RecoveryBench')
+    }
+  })
+})
