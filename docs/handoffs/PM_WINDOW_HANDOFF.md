@@ -13,21 +13,22 @@
 
 ## 1. Current Project Snapshot
 
-**截至 2027-01-01T18:30:30+01:00（Board R56）：`DEC-23=A`，O-1、O-2 并入返修 02。返修按 22 个文件派发（PM_TO_EXECUTION seq26 OPEN，取代未执行的 seq25），待新 Claude 云执行窗口启动。3B、最终 G3 / G4 / G5 HOLD。**
+**截至 2027-01-01T19:06:55+01:00（Board R57）：Execution seq14 STOP 已消费，候选 `db24d17f510339c566b225f6e2b42a3c00204261` 未改动。同类缺键已一次性补查，等待用户对 DEC-24 的决定，之后由原执行窗口继续。3B、最终 G3 / G4 / G5 HOLD。**
 
 | 模块 | PR / exact SHA | 当前门禁状态 | 下一步 |
 | --- | --- | --- | --- |
 | 007 Course Overview | PR #15 合并 `cd2c7145b2a27a7b7e2815b9ad4eea53a6416b08` | **MERGED / FINAL ACCEPTED**（QA 24/0/0） | — |
 | 008 Learning Progress & Exercises | PR #18 合并 `48558a862b299b030fbd680aa9677115c92ca773` | **MERGED / FINAL ACCEPTED**（QA Rev01 30/0/0） | — |
 | 009 Exams & Past Papers | PR #20 合并 `37423270d4e41148df2ffd40aaf2031b2a0b5ade` | **MERGED / FINAL ACCEPTED**（QA Rev02 29/1/0；已知限制已登记） | 随 I18N-01 新 SHA 阶段 3B 复核 `A11Y-SR-1` |
-| **I18N-01 中文默认 + 语言切换** | PR #22（OPEN / DRAFT）返修起点 `db24d17f510339c566b225f6e2b42a3c00204261`；Issue #21 OPEN | **3A 不通过，第二轮返修已派发（seq26）**（3B、最终 G3 / G4 / G5 **HOLD**） | Execution seq14 → G2 独立设计复审与 QA 重锚 → 新的完整 3A |
+| **I18N-01 中文默认 + 语言切换** | PR #22（OPEN / DRAFT）返修起点 `db24d17f510339c566b225f6e2b42a3c00204261`；Issue #21 OPEN | **3A 不通过，第二轮返修 STOP，待 DEC-24**（3B、最终 G3 / G4 / G5 **HOLD**） | 用户决定 DEC-24 → seq28 由原执行窗口继续 → G2 独立设计复审与 QA 重锚 → 新的完整 3A |
 | Dispatch B0 / B1 / B2A | PR #5、#6、#9 已合并 | **历史已验收**（B2A 默认禁用） | — |
 | Dispatch B2B V1.1（一键按需） | PR #13（OPEN 非 DRAFT）`650ef85dce0549602ba20bd2d8f10835ee219e70`；Issue #12 OPEN | **PAUSED BY USER**（原 QA REJECTED High `B2B-QA-001`） | 维持暂停 |
 | Module 010 / B3 / Real Codex Queue | — | **NOT AUTHORIZED** | 维持禁止 |
 
 ## 2. Active Tasks and Gate Status
 
-- **唯一有效任务：** `I18N-01-3A-REWORK-02`，[`PM_TO_EXECUTION.md`](../bus/PM_TO_EXECUTION.md) seq26 OPEN，22 个已有文件，由 Dot 新建一个 Claude 云执行窗口；唯一回报 `EXECUTION_TO_PM.md` seq14 re26。seq25 从未执行，已被取代。Design、QA 均 WAITING。
+- **总线无有效任务：** Execution seq14 STOP @acc4e97ee1bbfb621134e722554cd3e10aecee95 已消费，证据 @cb2ece5cf7720ef5a304c41def43d2bd9451e51e。起点基线 317/317、环境资格合格，0 / 22 个文件改动。Design、Execution、QA 均 WAITING。
+- **补查结果：** 见[清点与待决文档](../product/I18N-01_REWORK02_INVENTORY_DECISION.md)。六句 ZIP 原因属实；38 个枚举无漏项；另有 5 个应用写入标签原样显示为英文。
 - **返修方案：** Design seq12 DONE @0f2c5a871636446e47ddceed546787f6f6bbcc3f 已消费，[方案 02](./I18N-01/I18N-01_STAGE3A_REMEDIATION_02_DESIGN.md) @45774672e08a96608951cbf594c0038746c1bc19。PM 已核：冻结 20 行未变；21 个文件均存在且不含原 12 个测试；所列 35 句文案与 38 个枚举在候选词典中确实缺键；三个原禁改文件均为 P2-3 显示所必需。
 - **3A 结果：** 不通过。FAIL 第 5、6、14 行，PARTIAL 第 8、12 行，NOT VERIFIED 第 18、19 行。P1-1：中文下成功操作提示“操作未完成”，用户重复操作会新增重复投稿记录。[报告](https://github.com/zyyu1/personal-workspace/blob/d4c5b3037b868e8dd5a1123e638074a44f02a38b/docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_STAGE3A_db24d17.tex) @d4c5b3037b868e8dd5a1123e638074a44f02a38b。
 - **PM 核对与用户选择：** 见 [3A 决定文档](../product/I18N-01_STAGE3A_db24d17_DECISIONS.md)。原始日志仅在旧 QA 会话内，须保留该会话至最终 G3。
@@ -48,7 +49,7 @@
 
 ## 4. Pending Decisions
 
-- 当前无待决项。触发停止条件，或新 3A 出结果时，再呈用户决定。
+- **DEC-24（待决，阻塞返修）：** A（推荐）补入六句 ZIP 原因与 5 个同类标签，并允许执行方在 22 个文件内直接修复同类漏译，不再逐次停下；B 只补六句，标签登记为已知限制。见[待决文档](../product/I18N-01_REWORK02_INVENTORY_DECISION.md)。
 - O-3、O-4 登记为已知限制，本轮不做。
 - 首屏体积在返修后实测，随 G4 呈报。
 - 3B（Windows 真机）、G4 及 G5 合并另行决定。
@@ -66,7 +67,7 @@
 
 ## 7. Dependencies and Resource Scheduling
 
-- **Active heavy task：** `I18N-01-3A-REWORK-02`（唯一）。回报前不释放其他重负载任务。
+- **Active heavy task：** 无。返修恢复后仍为唯一重负载任务。
 
 ## 8. STOP Register and Escalation
 
@@ -81,11 +82,12 @@
 | **STOP-07** | 2026-12-30 02:05:31 Berlin | R3 seq7 独立环境强制预检未满足 | 无合规独立 Linux 工作区证据、额度尚未恢复；未附着/clone/test/CI | **R23 已消费 seq5 STOP，seq8 WAITING；R24 额度恢复后 seq9 OPEN**；不是技术失败 |
 | **STOP-08** | 2026-12-31 | `I18N-01-QA-S3-EXACT-REV05`（QA seq4 @ae4dcd5a7df7cd27bc654507e3c5714e8d3a2a46） | Dot QA 工作区只读、无合格 checkout、Chromium 退出 127 | **已由 DEC-19 替代处置**：3A 改在 Claude 云执行 |
 | **STOP-09** | 2027-01-01 | DEC-18=A 环境预检（Dot 独立 Astra High） | Dot 执行环境拒绝浏览器创建本地 socket（EPERM） | **已由 DEC-19 替代处置**：不再补 Dot 环境 |
+| **STOP-10** | 2027-01-01 | `I18N-01-3A-REWORK-02`（EXECUTION seq14 @acc4e97ee1bbfb621134e722554cd3e10aecee95） | R6 清点发现方案未列的 6 句可达 ZIP 文案，候选未改动 | **OPEN**：PM 已一次性补查，等待 DEC-24，由原执行窗口继续 |
 
 ## 9. File Bus Watermarks
 
 - **PM → Design：** `seq=24 WAITING`（`I18N-01-3A-REWORK-02-DESIGN`），消费水位 `DESIGN_TO_PM.md@12`。
-- **PM → Execution：** `seq=26 OPEN`（`I18N-01-3A-REWORK-02`），消费水位 `EXECUTION_TO_PM.md@13`。
+- **PM → Execution：** `seq=27 WAITING`（`I18N-01-3A-REWORK-02`），消费水位 `EXECUTION_TO_PM.md@14`。
 - **PM → QA：** `seq=11 WAITING`（`I18N-01-QA-3A-03`），消费水位 `QA_TO_PM.md@5`。
 
 ## 10. Product Roadmap and Backlog References
@@ -97,10 +99,10 @@
 - 2026-12-29 ~ 12-30：`PWS-GOV-02` 切流（`a2c2392`）→ 阶段 3A 云端 QA 检出 5 P2（`3889bc46`）→ Design 方案 A（`c0f0b45`）→ PM 派 `I18N-01-3A-REWORK-01`（`74473ef`）→ Codex 额度中止 `STOP-04`（零副作用）→ PM 发布 `Addendum 03A` 并重派 `I18N-01-3A-REWORK-01R2`（`seq=6`）授权全新独立隔离 Antigravity Linux Node 24 容器。
 
 - 2026-12-30 ~ 12-31：R4 返修 `cd28979` → S1–S3 五文件修复（`DEC-16=A`）→ S3 精确字段 `db24d17` → G2 PASS（R47）→ 限定 QA 静态 PASS、实跑 STOP（R48）。
-- 2027-01-01：`DEC-17=A`，Claude PW PM 接任唯一 PM，发布 Design seq21（R49）。Design seq11 交付附录 05；Dot 环境预检 NOT READY（R50）。`DEC-18=A` 补齐后预检仍 STOP（R51）。`DEC-19=A` 派发 3A（R52）。独立 3A 完成，不通过，待用户决定（R53）。`DEC-20` 至 `DEC-22` 均选 A，发布 Design seq23（R54）。Design seq12 交付方案 02，派发 Execution seq25（R55）。`DEC-23=A`，以 seq26 取代未执行的 seq25（R56）。
+- 2027-01-01：`DEC-17=A`，Claude PW PM 接任唯一 PM，发布 Design seq21（R49）。Design seq11 交付附录 05；Dot 环境预检 NOT READY（R50）。`DEC-18=A` 补齐后预检仍 STOP（R51）。`DEC-19=A` 派发 3A（R52）。独立 3A 完成，不通过，待用户决定（R53）。`DEC-20` 至 `DEC-22` 均选 A，发布 Design seq23（R54）。Design seq12 交付方案 02，派发 Execution seq25（R55）。`DEC-23=A`，以 seq26 取代未执行的 seq25（R56）。Execution seq14 STOP，补查同类缺键，待 DEC-24（R57）。
 
 ## 12. Next Authorized Actions
 
-1. Dot 新建一个 Claude 云执行窗口执行 seq26，以 seq14 re26 回报后停止。
-2. PM 核对新 SHA、22 个文件范围与自然首次 CI 后，派 Design 作 G2 独立复审与 QA 重锚。
-3. 之后派另一个全新 Claude 云窗口完整 3A。触发停止条件即停并呈报用户。
+1. 用户对 DEC-24 作出决定。决定前不改候选，不恢复返修，不新开窗口。
+2. PM 登记决定，发布附录 10 与 `PM_TO_EXECUTION` seq28，由原执行窗口继续；会话无法恢复时才新开一个。
+3. 之后依次为 G2 独立复审与 QA 重锚、另一个全新 Claude 云窗口完整 3A。
