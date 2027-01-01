@@ -1,14 +1,16 @@
-<!-- BOARD from=PM to=ALL seq=56 re=DECISION_BOARD.md@55 status=OPEN updated=2027-01-01T18:30:30+01:00 task_id=I18N-01-3A-REWORK-02 -->
-# Decision Board — R56：DEC-23=A，返修 02 扩为 22 个文件
+<!-- BOARD from=PM to=ALL seq=57 re=DECISION_BOARD.md@56 status=STOP updated=2027-01-01T19:06:55+01:00 task_id=I18N-01-3A-REWORK-02 -->
+# Decision Board — R57：返修 02 STOP，补查完成，待 DEC-24
 
-**治理：** PWS-GOV-02。**用户决定 `DEC-23=A`：** 2027-01-01 18:27:44 CET，原话“两处都修（推荐）”，登记于 [PRODUCT_DECISIONS](product/PRODUCT_DECISIONS.md) @96fea1c4104b4dbf1038e7398dea47fe903784ac。O-1（资料来源与关联标签）、O-2（概览近期节点）并入本轮；O-3、O-4 仍不做。
+**治理：** PWS-GOV-02。本轮无新用户决定。
 
-**唯一有效任务：** PM_TO_EXECUTION seq26 OPEN @fede7f8f44f6ac4b83f9e838426661ad99f848fc，`I18N-01-3A-REWORK-02`，22 个已有文件。按[附录 08](handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_08.md) 与[附录 09](handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_09.md) 合读执行。由一个全新 Claude 云执行窗口承担，唯一回报 EXECUTION_TO_PM seq14 re26。**seq25 从未执行，已被取代。**
+**Execution：** seq14 STOP @acc4e97ee1bbfb621134e722554cd3e10aecee95 已消费，证据 @cb2ece5cf7720ef5a304c41def43d2bd9451e51e。清点发现方案遗漏的 6 句可达 ZIP 文案。候选 db24d17f510339c566b225f6e2b42a3c00204261 未改动，0 / 22 个文件，无新 CI；起点基线 317/317。
 
-**返修起点：** PR #22 OPEN / DRAFT，db24d17f510339c566b225f6e2b42a3c00204261。技术依据为返修方案 02 @45774672e08a96608951cbf594c0038746c1bc19。冻结 20 行、原 12 个测试、依赖和已存数据不变。
+**补查：** PM 已对同类缺键作一次性静态清点，见[清点与待决文档](product/I18N-01_REWORK02_INVENTORY_DECISION.md) @3e008ec7a66dce8b4bb4eff628165b227d1e759a。38 个枚举无漏项；除六句外，另有 5 个应用写入标签原样显示为英文。均在现有 22 个文件内处理。
 
-**总线水位：** PM_TO_DESIGN seq24 WAITING re12；PM_TO_EXECUTION seq26 OPEN re13；PM_TO_QA seq11 WAITING re5。唯一重负载任务为本次返修。
+**待用户决定 DEC-24：** 推荐 A，六句与 5 个标签全部并入，并允许执行方在 22 个文件内直接修复同类漏译。
 
-**之后（DEC-22=A）：** G2 独立设计复审与 QA 重锚 → 另一个全新 Claude 云窗口完整 3A，授权止于其结果。范围或标准需改变、STOP、CI 失败或 G2 建议返工即停下呈报。
+**总线水位：** PM_TO_DESIGN seq24 WAITING re12；PM_TO_EXECUTION seq27 WAITING re14 @57b9d4efa3ac3804bd425810375fd564ef0598d3；PM_TO_QA seq11 WAITING re5。无有效任务，无重负载任务。
+
+**之后：** DEC-24 → 附录 10 与 seq28，由原执行窗口继续 → G2 独立设计复审与 QA 重锚 → 另一个全新 Claude 云窗口完整 3A。
 
 **HOLD 不变：** 3B、最终 G3 / G4 / G5、Ready、合并、关闭 Issue #21；18 / 19、快速离页、已知日历来源投稿返回 NOT VERIFIED，A11Y-SR-1 保留。B2B PAUSED BY USER；Module 010、B3 未授权。Board 不构成启动授权。
