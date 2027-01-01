@@ -20,6 +20,7 @@
 | **DEC-15=A** | 2026-12-29 | PM | I18N-01 G3 QA 环境阻塞（STOP-03）处置 | 采纳两段式拆解：先经 Design 发布 `QA_PLAN_ADDENDUM_03.md`，用独立云端 Codex Linux Node 24 QA 会话执行阶段 3A（构建/测试/稳定性/gzip/1608 键/28 路由/40+ 文案/矩阵 1–17、20）；第 18 行真实 Windows Chrome Guest 与第 19 行明确标 `NOT VERIFIED` 留待阶段 3B 补验后再进 G4；保持 G3 与合并 HOLD，不自动 `wsl --shutdown` 或改系统 | 已派发 Design `I18N-01-QA-ADDENDUM-03` |
 
 | **DEC-16=A** | 2026-12-30 | 临时 PM | I18N-01 S1–S3 五文件限定返修 | 用户明确批准新增 GlobalCalendarPage.tsx 及 VenueExplorer.tsx 已知日历来源返回新用途，另三文件限原范围的复制归属、扫描器与回归。只实施和开发证据，重新 G2 / 独立 3A；不得合并或改变其他冻结门禁 | 已登记 [Addendum 04](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_04.md)，待正式唯一执行派单 |
+| **DEC-17=A** | 2027-01-01 | PM（Claude PW PM，经 Dot 回传） | PM 接任、设计重锚派单与 QA 环境预检 | 用户 04:22:02 CET 在 Dot 选择，原话：“批准①②③（推荐）”（回传标识 `Sentinel_6046af66c78c8191b73e8494d4300dd6`）。① 1A：Claude PW PM 窗口接任唯一 PM，仅可写本项目 PM 所属文档与总线，Dot 不再写 PM 文件；② 2A：发布 `PM_TO_DESIGN` seq21 `I18N-01-QA-ADDENDUM-05`，只做 QA 计划附录 05 重锚与 Design handoff 更新两份文档，不改冻结判据、阈值、候选或产品代码；③ 3A：Dot 派独立 Astra High 子代理，仅准备可写目录并做 Chromium / Node 合规预检，不运行正式 3A / 3B | 已登记 Board R49。正式 3A / 3B、最终 G3 / G4 / G5、Ready、合并、关闭 Issue、B2B、Module 010、B3 均未放行。DEC-16 之后各项未编号批准仍以原授权文件及 Board 历史为准 |
 
 ### 历史关键前置决定（早于 DEC-1 编号体系，继续有效）
 
