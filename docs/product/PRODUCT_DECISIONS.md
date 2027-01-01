@@ -21,6 +21,7 @@
 
 | **DEC-16=A** | 2026-12-30 | 临时 PM | I18N-01 S1–S3 五文件限定返修 | 用户明确批准新增 GlobalCalendarPage.tsx 及 VenueExplorer.tsx 已知日历来源返回新用途，另三文件限原范围的复制归属、扫描器与回归。只实施和开发证据，重新 G2 / 独立 3A；不得合并或改变其他冻结门禁 | 已登记 [Addendum 04](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_04.md)，待正式唯一执行派单 |
 | **DEC-17=A** | 2027-01-01 | PM（Claude PW PM，经 Dot 回传） | PM 接任、设计重锚派单与 QA 环境预检 | 用户 04:22:02 CET 在 Dot 选择，原话：“批准①②③（推荐）”（回传标识 `Sentinel_6046af66c78c8191b73e8494d4300dd6`）。① 1A：Claude PW PM 窗口接任唯一 PM，仅可写本项目 PM 所属文档与总线，Dot 不再写 PM 文件；② 2A：发布 `PM_TO_DESIGN` seq21 `I18N-01-QA-ADDENDUM-05`，只做 QA 计划附录 05 重锚与 Design handoff 更新两份文档，不改冻结判据、阈值、候选或产品代码；③ 3A：Dot 派独立 Astra High 子代理，仅准备可写目录并做 Chromium / Node 合规预检，不运行正式 3A / 3B | 已登记 Board R49。正式 3A / 3B、最终 G3 / G4 / G5、Ready、合并、关闭 Issue、B2B、Module 010、B3 均未放行。DEC-16 之后各项未编号批准仍以原授权文件及 Board 历史为准 |
+| **DEC-18=A** | 2027-01-01 | PM（经 Dot 回传） | I18N-01 阶段 3A 运行环境 | 用户 05:32:58 CET 选择，原话：“批准 A：补齐并通过后3A（推荐）”。允许 Dot 在 QA 独立目录内取得官方 Chromium、3A 的 `npm ci` 访问 `registry.npmjs.org`，完整预检全部符合后由 PM 派发 3A | 补齐已执行，预检 **STOP**：Dot 执行环境禁止创建浏览器所需的本地 socket。“全部符合”条件未成立，3A 未派发，`PM_TO_QA` 未发 seq10。后续见待决 DEC-19 |
 
 ### 历史关键前置决定（早于 DEC-1 编号体系，继续有效）
 
