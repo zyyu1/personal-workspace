@@ -1,0 +1,134 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Sans CJK SC}
+\setmonofont{DejaVu Sans Mono}[Scale=0.84]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{array,longtable,booktabs,xurl,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\sloppy
+\title{I18N-01 阶段 3A 第二轮返修 · 开发证据 · STOP}
+\author{yu ziyi · Execution}
+\date{2027-01-01（Europe/Berlin）}
+\begin{document}
+\maketitle
+
+\textbf{结论：STOP，未作任何候选改动。} 按方案要求先做 R6 的源码清点，发现 6 句方案 §3 没有列出、但用户能看到的英文文案。这触发返修方案 02 §6.4 第 5 条。候选仍为起点，没有提交、没有推送、没有新的 CI 运行。
+
+本文为开发自测，不代表 G2 或独立 QA 结论。
+
+\section{任务与锚点}
+{\small
+\begin{longtable}{p{0.2\linewidth}p{0.74\linewidth}}
+\toprule 项目 & 值 \\ \midrule
+\endhead
+任务 & \texttt{I18N-01-3A-REWORK-02}，\texttt{PM\_TO\_EXECUTION.md@26}，blob \nolinkurl{c99475ad9b443cc02a72fdca8e04fa45d1714ef2} \\
+授权 & 附录 08、附录 09（\nolinkurl{96fea1c4104b4dbf1038e7398dea47fe903784ac}，blob \nolinkurl{d5ca63cf96e2d3ce1bfba691dc64608e242fdec4}），DEC-20=A、DEC-22=A、DEC-23=A \\
+方案 & 返修方案 02 @\nolinkurl{45774672e08a96608951cbf594c0038746c1bc19} \\
+main & \nolinkurl{976762b27adb58b1098ca3535bf97ea769ec3afa} \\
+起点 = 当前候选 & \nolinkurl{db24d17f510339c566b225f6e2b42a3c00204261} \\
+tree & \nolinkurl{e9cbbf292f9496126cf3477781f57c3849f640a4} \\
+PR / Issue & \href{https://github.com/zyyu1/personal-workspace/pull/22}{PR \#22} OPEN / DRAFT，Issue \#21 OPEN \\
+\bottomrule
+\end{longtable}}
+开工时与 STOP 前各核对一次：远端 \texttt{i18n-01} 均为起点，候选工作区无改动。全新云会话、全新克隆，未访问旧执行现场、QA 会话或用户电脑。
+
+\section{停止原因}
+\subsection{六句未列出的可达文案}
+位置均为 \texttt{src/features/study/services/zipManifestService.ts}，用作 ZIP 条目的拒绝原因，显示在“添加课程资料”的清单中。两份词典、\texttt{patterns.ts}、返修方案 02、附录 08 和附录 09 中都没有这些句子。
+
+{\small
+\begin{longtable}{p{0.06\linewidth}p{0.46\linewidth}p{0.4\linewidth}}
+\toprule 行 & 英文原句 & 建议中文（待 Design / PM 确认） \\ \midrule
+\endhead
+23 & \texttt{Encrypted entries are not supported} & 不支持加密的条目 \\
+24 & \texttt{Links and special files are not allowed} & 不允许链接和特殊文件 \\
+25 & \texttt{Entry exceeds the single-file limit} & 条目超过单个文件大小上限 \\
+26 & \texttt{Compression ratio exceeds the safety limit} & 压缩比超过安全上限 \\
+27 & \texttt{Compression method is not supported} & 不支持该压缩方式 \\
+28 & \texttt{Filename encoding could not be decoded safely} & 无法安全识别文件名编码 \\
+\bottomrule
+\end{longtable}}
+
+\subsection{真实界面复现}
+在起点源码上，把真实 ZIP 文件交给真实的导入对话框（jsdom，仓外探针，未提交）。下表为中文界面的实际显示，英文界面均为不带前缀的原句。
+
+{\small
+\begin{longtable}{p{0.25\linewidth}p{0.68\linewidth}}
+\toprule ZIP 内容 & 中文界面显示 \\ \midrule
+\endhead
+加密条目 & 操作未完成：Encrypted entries are not supported \\
+符号链接 & 操作未完成：Links and special files are not allowed \\
+BZIP2 压缩 & 操作未完成：Compression method is not supported \\
+高压缩比文件 & 操作未完成：Compression ratio exceeds the safety limit \\
+文件名含无效 UTF-8 & 操作未完成：Filename encoding could not be decoded safely \\
+251 MB 单文件 & 操作未完成：Entry exceeds the single-file limit; Compression ratio exceeds the safety limit \\
+符号链接且 BZIP2 & 操作未完成：Links and special files are not allowed; Compression method is not supported \\
+\bottomrule
+\end{longtable}}
+七份样例全部复现，六句各至少出现一次。起点的 \texttt{tm()} 不登记缺键，所以 \texttt{fallbacks} 均为空，现有扫描看不到它们。
+
+\subsection{为什么不能绕过}
+\begin{itemize}
+\item \textbf{R6 不能通过。} 它们既无键也不匹配句式，又确实可达，不能列入“到不了界面”清单。方案 §6.4 第 5 条要求先报告。
+\item \textbf{R9 也依赖它们。} 每个条目最多只有一条路径类原因，所以真实 ZIP 要同时出现两条原因，至少有一条来自这六句。按方案改用 \texttt{td()} 后，中文仍会显示英文并产生回退。
+\item \textbf{键数已由授权写定。} 附录 09 写明各 1715 键。自行加 6 键会成为 1721，属于扩大范围。
+\end{itemize}
+
+\subsection{清点方法与完整性}
+用 TypeScript 语法树扫描 \texttt{src} 下全部非测试源码（词典与句式除外），取出 \texttt{throw}、错误与提示状态写入、校验辅助函数、\texttt{message} / \texttt{reason} 字面量和拒绝原因数组，共 249 个字面量，其中 132 个没有逐字对应的词典键。逐一对照方案 §3 与句式后，剩下的只有上述六句、内部代码标识（如 \texttt{migration-failed}），以及方案 §2.2 已决定删除的 \texttt{Global Task created: …}。这是仓外脚本的结果，R6 的仓内测试尚未编写。
+
+\section{R1 至 R17 与实施状态}
+{\small
+\begin{longtable}{p{0.24\linewidth}p{0.69\linewidth}}
+\toprule 项目 & 状态 \\ \midrule
+\endhead
+R6 & 仓外清点已在起点运行，结果即本次 STOP。仓内测试未写 \\
+R9 & 起点的旧行为已用两份真实 ZIP 复现（前缀加整串英文）。正式回归未写 \\
+R1–R5、R7、R8、R10–R17 & 未开始，无红绿证据 \\
+实现与三个提交 & 未开始 \\
+\bottomrule
+\end{longtable}}
+
+\section{起点基线与环境资格}
+\begin{itemize}
+\item Node 24.24.0，npm 11.21.3。\texttt{npm ci} 成功，锁文件全部 259 个地址均为 \texttt{registry.npmjs.org}，未装其他软件。
+\item 起点 typecheck、build 通过；lint 0 错误、12 条既有 warning；14 个文件 317/317 通过。首屏 JS 为 184.59 kB gzip（Vite 显示值之和）。
+\item 自带 Chromium 159.0.8154.112，以普通用户 \texttt{ubuntu} 运行，沙箱开启：无 \texttt{-{}-no-sandbox}，渲染进程 \texttt{Seccomp} 为 2，处于独立 PID 命名空间。环境资格满足。
+\item 未运行：browser smoke、R15 尺寸测量、\texttt{git diff -{}-check}（没有改动可查）、CI。
+\end{itemize}
+
+\section{偏差与未验证}
+\begin{itemize}
+\item 授权偏差：无。白名单文件未改，未扩大豁免或清单。
+\item 探针使用 jsdom，未在真实浏览器中重复导入这些 ZIP。
+\item 本窗口只清点了消息文案，没有复核方案 §4.2 的 38 个枚举是否齐全。
+\end{itemize}
+
+\section{需要 PM 协调}
+\textbf{建议：在本轮授权中补入这 6 个词典键。} 两种语言各由 1715 键改为 1721 键，并由 Design 确认中文。涉及的 \texttt{en.ts}、\texttt{zh-CN.ts}、\texttt{MaterialImportWizard.tsx} 都已在白名单内，文件数仍为 22，不需要改服务或已存数据。
+
+若不补入，则需明确 R6、R9 如何处理，并把这六句登记为已知限制。新的 3A 可能把它们计入第 6 行。
+
+\section{仓外证据 SHA-256}
+{\footnotesize
+\begin{longtable}{p{0.27\linewidth}p{0.68\linewidth}}
+\toprule 文件 & SHA-256 \\ \midrule
+\endhead
+\nolinkurl{inventory.mjs} & \nolinkurl{283550c4e0f2fb5dd3a2423f6b9c31de15678bbb676118e2338363d065ce520e} \\
+\nolinkurl{inventory-old.txt} & \nolinkurl{fa40df71491fd68bb6c28a43527a0d1918579c74bed880ece0295afc60cced38} \\
+\nolinkurl{mkzips.py} & \nolinkurl{5e570bb3892c04c71ed1234d1c7c40fee8a43042ae5c4ae3f61e593b4ada9834} \\
+\nolinkurl{zz-probe.test.tsx} & \nolinkurl{6df253bfbc51945f19bf569dfa227efa4d53ff088d7a3f6def08b31f620de6eb} \\
+\nolinkurl{probe-zip.jsonl} & \nolinkurl{a5eeb9fde14cf60f0556189f559e6f28809a66589eebef9096cc58c2f23ae201} \\
+\nolinkurl{base-test.log} & \nolinkurl{4e85d7df96249efbb28f01348dc6e3f2cd05ed931bc8439e873ba5aecab1fab3} \\
+\nolinkurl{base-build.log} & \nolinkurl{22ac2dd2f9f1cc0a02fa80092b0ee7bf0b22aa7ec8de8421faea720031360c82} \\
+\bottomrule
+\end{longtable}}
+仓外文件只在本执行会话内，仓库中只有本报告。
+
+\end{document}
