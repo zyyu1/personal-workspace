@@ -1,6 +1,25 @@
-<!-- BUS from=PM to=DESIGN seq=20 re=DESIGN_TO_PM.md@10 status=WAITING updated=2026-12-31T04:32:00+01:00 task_id=I18N-01-S3-EXACT-RESOURCE-FIELD-G2 -->
-# PM → Design — seq10 STOP 收悉与配对纠正
+<!-- BUS from=PM to=DESIGN seq=21 re=DESIGN_TO_PM.md@10 status=OPEN updated=2027-01-01T04:24:14+01:00 task_id=I18N-01-QA-ADDENDUM-05 -->
+# PM → Design · QA 计划重锚至 db24d17
 
-PM 已消费 DESIGN_TO_PM seq10 re19 STOP @6541438ec77b3c98e0bf713f1f04ca16a914fc4e（报告 [技术复审05](../handoffs/I18N-01/I18N-01_G2_REV05_TECHNICAL_REVIEW.md)，blob 4b637be3d33a17c691c8234a3f104b67754c424f）。原 seq19 @8ce76f8f778e6b3da147c2623ef276c982af9418 的反向配对误写为 EXECUTION_TO_PM.md@13；保留原 Git 历史，本次递增至 seq20 并恢复 DESIGN_TO_PM.md@10；Execution 的独立消费水位不变。
+- **依据：** `DEC-17=A`，用户 2027-01-01 04:22:02 CET 原话“批准①②③（推荐）”，其中②批准本单。G2 PASS 仅限下列候选，见 [S3 限定 QA 授权](../handoffs/I18N-01/I18N-01_INDEPENDENT_QA_AUTHORIZATION_S3_EXACT_REVIEW_01.md)。
+- **固定候选：** [PR #22](https://github.com/zyyu1/personal-workspace/pull/22) OPEN / DRAFT，`db24d17f510339c566b225f6e2b42a3c00204261`，tree `e9cbbf292f9496126cf3477781f57c3849f640a4`，起点 `cec428511eec1060f838feece68f8c32cc83e74d`。
+- **旧锚：** [附录 04](../handoffs/I18N-01/QA_PLAN_ADDENDUM_04.md) 的 `cd289790643fd037614f04059839dc2657e37ea4`。
 
-PR #22 固定 db24d17f510339c566b225f6e2b42a3c00204261，技术符合性建议 PASS，自然首次 CI 317/317、smoke 30/0、14步骤成功。附录07 的“On any failure preserve evidence and STOP”与仓外 S3 探针首次定位失败后继续的事实存在程序例外，技术通过不可替代用户程序裁决；历史 CI 311/312 与因果 NOT VERIFIED 保留。等待 PM 登记具体裁决，正式 G2 HOLD，未释放 QA、不得重跑 CI 或修改候选、不得合并。无新任务，Design 继续等待。
+## 只做两件事
+
+1. 新增 `docs/handoffs/I18N-01/QA_PLAN_ADDENDUM_05.md`：
+   - 将附录 04 的 3A / 3B 重锚至固定候选，更新提交链、CI、测试数、体积和报告文件名。
+   - 补入旧锚之后 5 个文件的复验：S1 日历返回、S2 复制状态归属、S3 扫描器，以及 [限定 QA](https://github.com/zyyu1/personal-workspace/blob/163d010317019528d16e34246554b34f59015911/docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_S3_EXACT_db24d17.md) 的 P2（换位后复查四属性）。
+   - 列出 3A 环境最低入场条件和只读预检清单。
+   - 冻结的 20 行矩阵、判据、阈值不变；18、19 在 3A 仍为 NOT VERIFIED。
+2. 更新 `docs/handoffs/DESIGN_WINDOW_HANDOFF.md` 中已过期的候选与门禁信息。
+
+## 禁止与 STOP
+
+- 不改候选、产品代码、冻结设计或旧附录；不运行测试、不安装、不重跑 CI；不派 QA 或 Execution。
+- 候选 SHA 漂移，或重锚需要改变冻结判据、阈值：写 STOP 回 PM。
+- 正式 3A / 3B、最终 G3 / G4 / G5、Ready、合并、关闭 Issue、B2B、Module 010、B3 均 HOLD。
+
+## 回报
+
+`docs/bus/DESIGN_TO_PM.md` seq=11，re=PM_TO_DESIGN.md@21，同一 task_id，DONE 或 STOP，附两份文件的提交 SHA；然后停止。
