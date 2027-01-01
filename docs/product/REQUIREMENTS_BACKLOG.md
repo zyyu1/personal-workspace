@@ -17,7 +17,7 @@
   - 覆盖全部界面文字、可访问性标签与日期/时间本地化展示；不修改时区/DST 内部计算与考试精度真实性规则。
   - **明确排除：** 不翻译用户录入内容、演示/种子数据、URL、IANA 时区 ID、文件名；不新增依赖；不做 IndexedDB schema 变更或迁移。
 - **权威文档：** [`docs/handoffs/I18N-01/DESIGN_APPROVED.md`](../handoffs/I18N-01/DESIGN_APPROVED.md)、[`EXECUTION_AUTHORIZATION.md`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION.md)、[`ADDENDUM_01`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_01.md)、[`ADDENDUM_02`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_02.md)、[`ADDENDUM_03`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_03.md)、[`I18N-01_STAGE3A_REMEDIATION_DESIGN.md`](../handoffs/I18N-01/I18N-01_STAGE3A_REMEDIATION_DESIGN.md)、[`QA_PLAN.md`](../handoffs/I18N-01/QA_PLAN.md)、[`QA_PLAN_ADDENDUM_01.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_01.md)、[`QA_PLAN_ADDENDUM_02.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_02.md)、[`QA_PLAN_ADDENDUM_03.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_03.md)
-- **当前状态：** **候选 `db24d17f510339c566b225f6e2b42a3c00204261` 独立 3A 不通过，等待用户决定[返修范围与推进方式](./I18N-01_STAGE3A_db24d17_DECISIONS.md)；阶段 3B、最终 G3、G4 与合并严格 HOLD**。
+- **当前状态：** **候选 `db24d17f510339c566b225f6e2b42a3c00204261` 独立 3A 不通过，已按 [DEC-20 至 22=A](./I18N-01_STAGE3A_db24d17_DECISIONS.md) 进入返修方案设计；阶段 3B、最终 G3、G4 与合并严格 HOLD**。
 - **用户确认记录：** `DEC-2=A`、`DEC-6=A`、`DEC-7`、`DEC-8=A`、`DEC-9=A`、`DEC-12=A`、`DEC-13=A`、`DEC-14=A`、`DEC-15=A`（含 2026-12-29 23:55:57 委托采纳不改冻结条款之推荐方案）
 
 ---
