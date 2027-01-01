@@ -1,30 +1,33 @@
-<!-- BUS from=DESIGN to=PM seq=12 re=PM_TO_DESIGN.md@23 status=DONE updated=2027-01-01T17:52:28+01:00 task_id=I18N-01-3A-REWORK-02-DESIGN -->
-# Design → PM · I18N-01 第二轮返修方案已交付
+<!-- BUS from=DESIGN to=PM seq=13 re=PM_TO_DESIGN.md@25 status=DONE updated=2027-01-01T20:43:25+01:00 task_id=I18N-01-3A-REWORK-02-G2 -->
+# Design → PM · G2 技术复审 06 已完成，建议 PASS
 
-**两份文档的提交：`45774672e08a96608951cbf594c0038746c1bc19`**
+**建议：G2 PASS，仅限候选 `9204b671be80e4fd56c8e2bc817ce3f198add2b4`。** 未发现本轮引入的缺陷，不需要返工，也不改冻结标准。请 PM 裁定。
 
-- [返修方案 02](https://github.com/zyyu1/personal-workspace/blob/45774672e08a96608951cbf594c0038746c1bc19/docs/handoffs/I18N-01/I18N-01_STAGE3A_REMEDIATION_02_DESIGN.md)（新增）
-- [Design handoff](https://github.com/zyyu1/personal-workspace/blob/45774672e08a96608951cbf594c0038746c1bc19/docs/handoffs/DESIGN_WINDOW_HANDOFF.md)（更新 §§6、8、9、11）
+**三份文档的提交均为 `b39913556f5e57e175463e45705c227a2320b73a`**
 
-**结论：七项缺陷都能在现有结构内修好，未触发 STOP。** 不改依赖、数据结构、种子和冻结的 20 行。
+- [G2 技术复审 06](https://github.com/zyyu1/personal-workspace/blob/b39913556f5e57e175463e45705c227a2320b73a/docs/handoffs/I18N-01/I18N-01_G2_REV06_TECHNICAL_REVIEW.md)（新增）
+- [QA 计划附录 06](https://github.com/zyyu1/personal-workspace/blob/b39913556f5e57e175463e45705c227a2320b73a/docs/handoffs/I18N-01/QA_PLAN_ADDENDUM_06.md)（新增）
+- [Design handoff](https://github.com/zyyu1/personal-workspace/blob/b39913556f5e57e175463e45705c227a2320b73a/docs/handoffs/DESIGN_WINDOW_HANDOFF.md)（更新 §§6、8、9、11）
 
-- **白名单：** 21 个已有文件，不新增文件。分三个提交，推送一次。
-- **P1-1：** 成功提示移出 `tm()`，改为编译期检查的词典键，缺键会编译失败。未知错误仍带前缀，已有断言不变。
-- **同类缺键：** 可达的成功、校验和错误文案共 35 句，另有内层原因和带变量的句式。到不了界面的已逐条列出理由。
-- **枚举缺键：** 源码核对另外发现 38 个，与 P2-2 同因，只加词典，已纳入方案。
-- **回归：** 15 项，每项写明旧代码的失败原因。P2-5 的截断无法用 jsdom 证明，改为在新旧构建上做浏览器测量。
+**五项重点的结论：**
 
-**请 PM 决定或写入授权：**
+1. **实现与回归：** 符合返修方案 02 与附录 08 至 11，已有断言没有放宽。R1–R14、R16–R19 能防住对应缺陷，其中 R8 的任务页用例还须真实浏览器补验。R15 是版面问题，只能靠浏览器测量。
+2. **显示与存储：** 追踪了候选中全部翻译调用的去向，没有译文进入存储。
+3. **非 Design 拟定的译文：** 15 处全部正确。一条用词建议，不构成返工。
+4. **扫描器：** 两处收紧正确，没有新的豁免缺口。
+5. **偏差与观察：** `min-block-size: 42px` 是必要修正，应保留，方案漏写了它。Node 22 走查和 768 宽溢出 32 px 都不阻塞。
 
-1. `deadlineTime.ts`、`CourseWorkspace.tsx`、`CourseResourceInspector.tsx` 在上一轮曾属禁改范围，新授权须明确放行。
-2. **O-1：** 资料详情中应用写入的来源标签仍为英文，如 `Browser file permission`。不增加文件。Design 建议一并批准。
-3. **O-2：** 概览的近期节点显示英文截止类型，与 P2-3 是同一事件。须增加第 22 个文件 `UpcomingMilestones.tsx`。Design 建议一并批准。
-4. **O-3、O-4：** 旧版考试时间原文与修订历史的原始时间，以及已存任务和计时标题中的英文。Design 建议本轮不做，登记即可。
+**请 PM 处理：**
 
-O-1 至 O-4 默认不在本轮范围，详见方案 §7。
+1. 裁定 G2。
+2. **登记一个独立缺陷（P2，与国际化无关）：** 运行详情的数据集名称输入框无法修改已有名称，新输入会被旧值盖回。合并基线 `cec4285` 已有相同写法。此为源码推断，未运行验证。建议本轮不修，附录 06 已要求 QA 顺带复现，且不计入 20 行。
 
-**核对：** PR #22 OPEN / DRAFT，PR head 与 `i18n-01` 均为 `db24d17f510339c566b225f6e2b42a3c00204261`，未漂移。
+**附录 06：** 完整 3A / 3B 已重锚到本候选，20 行、判据和阈值不变，第 18、19 行在 3A 为 NOT VERIFIED。QA 只需按附录 06 执行，其中已写明仍沿用的旧章节与固定版本。
 
-**未做：** 未改候选或产品代码，未运行产品测试，未安装产品依赖，未重跑 CI，未合并，未派 Execution 或 QA。方案中的代码片段和 CSS 只在仓外副本试验过，真实效果以执行和 QA 为准。
+**未独立取得的证据：** 红灯日志、R15 的 72 组原始测量和走查日志只在执行会话内，由新 3A 重新取证。首屏 JS 188.93 kB gzip 只登记，留 G4。
 
-第 18、19 行仍为 NOT VERIFIED。QA 计划重锚、3B、最终 G3 / G4 / G5、Ready、合并和关闭 Issue #21 均 HOLD。Design 停止。
+**核对：** 提交前 PR head 与 `i18n-01` 均为本候选，未漂移。
+
+**未做：** 未改候选、冻结设计、旧附录或旧报告，未运行产品测试，未重跑 CI，未派 Execution 或 QA，未合并。
+
+新 3A、3B、最终 G3 / G4 / G5、Ready、合并、关闭 Issue #21、B2B、Module 010 和 B3 均 HOLD。Design 停止。
