@@ -17,7 +17,7 @@
 
 | 编号 | 事项 | 当前阶段 | 下一里程碑 |
 | --- | --- | --- | --- |
-| **I18N-01** | 中文默认界面与页面内中英语言切换（`zh-CN` 默认 + `en`） | **独立 3A 不通过，第二轮返修 G2 PASS，新 3A 完成（P2=4），DEC-26 至 29=A，返修 03 已交付，G2 建议返工，DEC-30 待决（3B / 最终 G3 / G4 / G5 HOLD）**（PR #22 `f6da7f9db6e2a9b1cca56b235030c23366a1be0a`，Issue #21） | [DEC-20 至 22=A](./I18N-01_STAGE3A_db24d17_DECISIONS.md) → 返修新 SHA → G2 复审与 QA 重锚 → 完整 3A → 3B Windows 真机 Chrome Guest → G4 → 用户批准 G5 合并 |
+| **I18N-01** | 中文默认界面与页面内中英语言切换（`zh-CN` 默认 + `en`） | **独立 3A 不通过，第二轮返修 G2 PASS，新 3A 完成（P2=4），DEC-26 至 29=A，返修 03 已交付，G2 建议返工，DEC-30=A，返修 04 进行中（3B / 最终 G3 / G4 / G5 HOLD）**（PR #22 `f6da7f9db6e2a9b1cca56b235030c23366a1be0a`，Issue #21） | [DEC-20 至 22=A](./I18N-01_STAGE3A_db24d17_DECISIONS.md) → 返修新 SHA → G2 复审与 QA 重锚 → 完整 3A → 3B Windows 真机 Chrome Guest → G4 → 用户批准 G5 合并 |
 
 ## 3. 规划待定 / 暂缓事项（未获当前实施授权）
 
