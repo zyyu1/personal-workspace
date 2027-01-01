@@ -1,16 +1,17 @@
-<!-- BOARD from=PM to=ALL seq=49 re=DECISION_BOARD.md@48 status=OPEN updated=2027-01-01T04:24:14+01:00 task_id=I18N-01-QA-ADDENDUM-05 -->
-# Decision Board — R49：DEC-17，PM 接任与 QA 计划重锚
+<!-- BOARD from=PM to=ALL seq=50 re=DECISION_BOARD.md@49 status=WAITING updated=2027-01-01T05:03:44+01:00 task_id=I18N-01-QA-ADDENDUM-05 -->
+# Decision Board — R50：附录 05 就绪，3A 环境 NOT READY，待 DEC-18
 
-**治理：** PWS-GOV-02。**用户决定 `DEC-17=A`：** 2027-01-01 04:22:02 CET 在 Dot 选择，原话“批准①②③（推荐）”，登记于 [PRODUCT_DECISIONS](product/PRODUCT_DECISIONS.md) @b1938133482848e108a25000b8f70b94723ab5d3。
+**治理：** PWS-GOV-02。本轮无新用户决定；`DEC-17=A` 的三项均已执行完毕或登记结果。
 
-1. Claude PW PM 窗口接任唯一 PM，仅写本项目 PM 所属文档与总线；Dot 不再写 PM 文件。
-2. Design：PM_TO_DESIGN seq21 OPEN @7bc50f247496633eda3b56a8609a0254b1b93047，`I18N-01-QA-ADDENDUM-05`，只做附录 05 重锚与 Design handoff 更新，不改冻结判据、阈值、候选或产品代码。
-3. 环境预检：Dot 派独立 Astra High 子代理，仅准备可写目录并预检 Chromium / Node，不运行正式 3A / 3B；结果经 Dot 回传 PM，不作为 QA 证据。
+1. **Design：** seq11 DONE @4fc17e0f8a6e72a35c8a42e002910111b066c2de 已消费。两份文档 @8096a64801b9cccd7ddba0fb85aaf0c7d8fcbe16 范围合规，[附录 05](handoffs/I18N-01/QA_PLAN_ADDENDUM_05.md) 为现行 QA 锚点。20 行、判据、阈值不变；18、19 在 3A 为 NOT VERIFIED。
+2. **环境预检：** 经 Dot 回传为 NOT READY，非仓库原件，不算 QA 证据。Node 24.24.0、npm 11.21.3 与独立可写目录可用；Chromium 程序本体缺失，退出 127。附录 05 §6 的其余项目尚无结果，清单见 [PM handoff §2](handoffs/PM_WINDOW_HANDOFF.md)。
 
-**固定候选：** PR #22 OPEN / DRAFT，db24d17f510339c566b225f6e2b42a3c00204261，tree e9cbbf292f9496126cf3477781f57c3849f640a4。G2 PASS 仅限该 SHA。限定 QA 静态 PASS、实际运行 STOP / NOT RUN（QA seq4 @ae4dcd5a7df7cd27bc654507e3c5714e8d3a2a46），历史首败与 NOT VERIFIED 保留。
+**固定候选：** PR #22 OPEN / DRAFT，db24d17f510339c566b225f6e2b42a3c00204261，tree e9cbbf292f9496126cf3477781f57c3849f640a4。G2 PASS 仅限该 SHA。
 
-**总线水位：** PM_TO_DESIGN seq21 OPEN re10；PM_TO_EXECUTION seq24 WAITING re13；PM_TO_QA seq9 WAITING re4。Execution、QA 无有效任务，当前无重负载任务。
+**待用户决定 DEC-18（3A 环境）：** A（推荐）一次性允许 Dot 在 QA 独立目录内取得官方 Chromium，允许 3A 的 `npm ci` 访问 registry.npmjs.org，完整预检全部符合后由 PM 派发 3A；B Claude 云代跑、Dot QA 评审，须先修订 QA 计划并作治理例外；C 继续 HOLD。
 
-**HOLD 不变：** 正式 3A / 3B、最终 G3 / G4 / G5、Ready、合并、关闭 Issue #21；18 / 19、快速离页、已知日历来源投稿返回 NOT VERIFIED，A11Y-SR-1 保留。B2B（PR #13、Issue #12）PAUSED BY USER；Module 010、B3 未授权。
+**体积登记：** 184.59 kB gzip（Vite 显示值之和），较 DEC-14 登记的 183.43 kB 多 1.16 kB。冻结第 16 行只要求报告变化，没有数值上限；QA 实测后随 G4 呈报，不在此判定接受。
 
-**下一步：** Design 以 DESIGN_TO_PM seq11 re21 回报，Dot 回传预检事实；PM 核对后呈用户决定是否派正式 3A。Board 不构成启动授权。
+**总线水位：** PM_TO_DESIGN seq22 WAITING re11 @4a62d2e4f465afb92eb59f3c09bff1a754cd8e0b；PM_TO_EXECUTION seq24 WAITING re13；PM_TO_QA seq9 WAITING re4。无重负载任务。
+
+**HOLD 不变：** 正式 3A / 3B、最终 G3 / G4 / G5、Ready、合并、关闭 Issue #21；快速离页、已知日历来源投稿返回 NOT VERIFIED，A11Y-SR-1 保留。B2B PAUSED BY USER；Module 010、B3 未授权。Board 不构成启动授权。
