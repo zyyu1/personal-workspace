@@ -1,0 +1,395 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.65cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Sans CJK SC}
+\setmonofont{DejaVu Sans Mono}[Scale=0.86]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{array,longtable,booktabs,xurl,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\sloppy
+\title{I18N-01 独立 QA 报告 · 阶段 3A · db24d17}
+\author{yu ziyi · Independent Review Only QA}
+\date{2027-01-01（Europe/Berlin）}
+\begin{document}
+\maketitle
+
+\textbf{仅阶段 3A，阶段 3B 尚未完成，不构成最终 G3 PASS。}
+
+\textbf{结论：3A 执行完成，验收不通过。} 20 行为 \textbf{13 PASS / 2 PARTIAL / 3 FAIL / 2 NOT VERIFIED}，P0=0、P1=1、P2=6。\texttt{DONE} 只表示本次取证和交付结束。3B、最终 G3、G4、G5、Ready、合并和关闭 Issue 均保持 HOLD。
+
+最重要的问题是 P1-1：中文是默认语言，而研究区有一批操作在中文下保存成功后，提示却是“操作未完成：……”加英文原句。用户登记一次实际投稿后看到“操作未完成”，再点一次就会多出一条投稿记录。
+
+旧五项 P2、S1 日历返回、S2 复制归属、S3 快捷资源标题以及 P2 的 48 个观察点在本候选上均按契约通过。
+
+\section{任务、锚点与独立性}
+任务 \texttt{I18N-01-QA-3A-03}，\texttt{PM\_TO\_QA.md@10}，依据 DEC-19=A。全新 Claude 云会话（Opus 5.6），仓库和候选均从 GitHub 重新克隆。未访问用户电脑，未使用其他窗口的工作区、产物、浏览器配置或结论。开发报告与旧 QA 报告仅用于核对锚点、CI 编号和报告格式。
+
+{\small
+\begin{longtable}{p{0.2\linewidth}p{0.74\linewidth}}
+\toprule 项目 & 值 \\ \midrule
+\endhead
+候选 / tree & \nolinkurl{db24d17f510339c566b225f6e2b42a3c00204261} / \nolinkurl{e9cbbf292f9496126cf3477781f57c3849f640a4} \\
+直接父 / 起点 & \nolinkurl{c768c927e55f297127a693133c137a417d110b97} / \nolinkurl{cec428511eec1060f838feece68f8c32cc83e74d} \\
+PR / Issue & \href{https://github.com/zyyu1/personal-workspace/pull/22}{PR \#22} OPEN / DRAFT，\href{https://github.com/zyyu1/personal-workspace/issues/21}{Issue \#21} OPEN \\
+核对时间 & 开工 06:03（环境自查与克隆时），验证完成 06:45:46，交付前见 §9。两次远端 \texttt{refs/pull/22/head} 与 \texttt{refs/heads/i18n-01} 均为候选，工作区 \texttt{git status} 为空 \\
+main & \nolinkurl{6e16a49aff0f567ba2beeed73caaeba31bcb5e2c}，包含派单提交 \texttt{58c59a5} \\
+\bottomrule
+\end{longtable}}
+
+
+\section{环境自查（附录 05 §6，一次）}
+全部符合，随即开始。STOP-08 的三个原因均已排除。
+
+{\small
+\begin{longtable}{p{0.2\linewidth}p{0.74\linewidth}}
+\toprule 项目 & 实测 \\ \midrule
+\endhead
+系统 & Ubuntu 24.04.5，Linux 6.18.44 x86\_64，2 vCPU（Intel Xeon 2.10 GHz），内存 15 GiB（可用 15 GiB），磁盘可用约 60 GB \\
+Node / npm & 24.24.0 / 11.21.3，与 CI 相同。\texttt{npm ping} 成功，registry 为 \texttt{registry.npmjs.org} \\
+Chromium & Google Chrome for Testing 159.0.8154.112，\texttt{--version} 退出码 0，真实程序 311,512,392 字节，\texttt{ldd} 无缺失。CI 为 Google Chrome 159.0.8154.112，主版本与补丁号相同，发行渠道不同 \\
+沙箱 & 以普通用户 \texttt{ubuntu}（uid 1000）运行，命令行无 \texttt{--no-sandbox}。渲染进程 \texttt{Seccomp: 2}、\texttt{NoNewPrivs: 1}，user / pid / net 命名空间均与宿主不同。启动参数为 \texttt{--headless=new --disable-gpu}，每次使用全新临时配置。环境自带的启动脚本会附加分站 HTTP 缓存特性 \\
+驱动 & 原 smoke 直接连接 CDP；其余探针用环境自带 playwright-core 1.63.0 通过 CDP 连接。未安装系统包、未下载浏览器、未增改依赖 \\
+时区 & 命令组为 UTC（与 CI 一致），浏览器为 Europe/Berlin，日期项另测 Asia/Shanghai \\
+目录与交付 & 候选、依赖、构建、配置和日志均在本会话独立目录。报告分支、PR、Issue 和总线写入权限已确认 \\
+\bottomrule
+\end{longtable}}
+
+
+\section{静态范围与原始 CI}
+\textbf{提交与范围。} 9 个提交均为单父、作者和提交者均为 \texttt{yu ziyi}，文件数依次 19、12、37、1、5、12、5、1、1，累计 62 个文件，全部为 100644。旧锚 \texttt{cd28979} 之后只有附录 05 §1 所列 5 个文件（+770 / −36）。
+
+\textbf{边界。} 原 12 个测试文件与起点 blob 逐一相同。\texttt{package.json}、锁文件（SHA-256 \nolinkurl{f58f01ec425997d02d91bc41715ec1f780d791df292a6e2175f5108df8241f9d}）、Vite / TypeScript / ESLint 配置和 \texttt{module-009-ci.yml} 均同 blob。持久化、schema/types、迁移、种子和冻结文档无改动。服务文件仅 \texttt{deadlineTime.ts} 与 \texttt{examDates.ts} 改显示格式，时区计算未变。\texttt{LearningProgressView} 在 \texttt{cd95f29}、旧锚和候选同 blob。\texttt{setupTests} 与 smoke 仅增加英文偏好初始化。两份词典与旧锚同 blob，独立加载得各 1613 键、键集相同、无空值、占位符全部对等。
+
+\textbf{Workflow。} 新增 \texttt{i18n-01-ci.yml} 与原件只差 \texttt{name}、\texttt{concurrency.group}、\texttt{head\_ref} 三处。仅 \texttt{pull\_request} 至 main、同仓守卫、\texttt{contents: read}、精确 checkout、不保存凭据、两个固定 action SHA，无 secrets、写入或部署。
+
+\textbf{CI 原始日志。} 由 QA 直接读取，未重跑。历史失败继续有效，根因不在本次判定。
+
+{\small
+\begin{longtable}{lll}
+\toprule 候选 & run / job / attempt & Test \\ \midrule
+\endhead
+\texttt{5439bfe} & \texttt{51604926292 / 159502590909 / 1} & 252/252 \\
+\texttt{cd95f29} & \texttt{52572429917 / 162667741261 / 1} & \textbf{失败 257/258}，\texttt{StudyLearning.test.tsx:200} \\
+\texttt{cd95f29} & \texttt{52572429917 / 162678532026 / 2} & 258/258 \\
+\texttt{cd28979} & \texttt{52663157818 / 162976258972 / 1} & 284/284 \\
+\texttt{48d20ba} & \texttt{52748905399 / 163260584839 / 1} & 305/305 \\
+\texttt{c768c92} & \texttt{52801456906 / 163439717048 / 1} & \textbf{失败 311/312}，概览页扫描 \\
+\texttt{db24d17} & \texttt{52884982381 / 163722735609 / 1} & \textbf{317/317}，14/14 步成功 \\
+\bottomrule
+\end{longtable}}
+
+各 job 的 head SHA 与日志中 \texttt{Tested HEAD} 均对应所列候选，lint 均为 0 错误 / 12 警告，smoke 均为 30 项 / 0 失败。\texttt{Module 009 CI} 52884982366 与 52663157821 为 skipped，不计为成功。
+
+\section{独立命令与产物}
+按下列顺序串行执行，首轮结果即为最终结果，未追加轮次。
+
+{\small
+\begin{longtable}{p{0.5\linewidth}rrp{0.28\linewidth}}
+\toprule 命令 & 退出 & 墙钟 & 实测 \\ \midrule
+\endhead
+\texttt{npm ci} & 0 & 5.2s & 按锁文件安装 \\
+\texttt{npm run typecheck} & 0 & 7.5s & 通过 \\
+\texttt{npm run lint} & 0 & 2.7s & 0 错误 / 12 警告 \\
+\texttt{npm run build} & 0 & 7.6s & Vite 8.3.8 \\
+\texttt{npm test -- --run} & 0 & 50.1s & 14 文件，\textbf{317/317}（i18n 69，返修 32，StudyLearning 24） \\
+\texttt{npx vitest run src/\allowbreak features/\allowbreak study/\allowbreak StudyLearning.test.tsx} & 0 & 1.7s & 24/24 \\
+\texttt{npx vitest run src/\allowbreak features/\allowbreak study/\allowbreak StudyLearning.test.tsx} & 0 & 1.7s & 24/24 \\
+\texttt{npx vitest run src/\allowbreak features/\allowbreak study/\allowbreak StudyLearning.test.tsx} & 0 & 1.7s & 24/24 \\
+\texttt{npx vitest run src/\allowbreak features/\allowbreak study/\allowbreak StudyLearning.test.tsx} & 0 & 1.7s & 24/24 \\
+\texttt{npx vitest run src/\allowbreak features/\allowbreak study/\allowbreak StudyLearning.test.tsx} & 0 & 1.7s & 24/24 \\
+\texttt{npx vitest run src/\allowbreak i18n/\allowbreak i18n.test.tsx src/\allowbreak i18n/\allowbreak stage3a-remediation.test.tsx} & 0 & 21.3s & 2 文件，101/101（69 + 32） \\
+\bottomrule
+\end{longtable}}
+
+三次 \texttt{git diff --check}（起点至候选、旧锚至候选、工作区）均退出 0、无输出。全套与独跑日志中，概览页扫描前均已有四条链接，四个标题节点各采到一次，漏译与回退均为空。
+
+\textbf{原样 smoke。} 候选自带脚本未修改，针对本次构建，30 项 / 0 失败，控制台错误 0，15 次归焦全部回到原输入框，最大延迟 6 ms。脚本末行固定输出 “GitHub-hosted ubuntu-latest”，并非本次环境。
+
+\textbf{体积（第 16 行）。} \texttt{dist/index.html} 去重后的入口与 modulepreload 共五个 JS：
+
+{\small
+\begin{longtable}{lrrr}
+\toprule 文件 & 原字节 & Node zlib 默认级 gzip 字节 & Vite 显示 kB \\ \midrule
+\endhead
+\texttt{index-B4ayxRv4.js} & 413096 & 121708 & 122.89 \\
+\texttt{persistence-TrGJyyJ7.js} & 180694 & 55588 & 55.82 \\
+\texttt{globalResourceService-Carw1lqL.js} & 14674 & 3952 & 3.96 \\
+\texttt{globalTaskService-CyRyfACf.js} & 4063 & 1320 & 1.32 \\
+\texttt{timeEntryService-DhA\_mlP-.js} & 1106 & 603 & 0.60 \\
+\textbf{合计} & 613633 & 183171（183.17 kB） & \textbf{184.59} \\
+\bottomrule
+\end{longtable}}
+
+Vite 口径与附录预期 184.59 kB 一致，相对 133.66 / 183.34 / 183.43 / 184.58 kB 为 +50.93 / +1.25 / +1.16 / +0.01。逐字节自测为 183.17 kB，低 1.42 kB，来自压缩实现不同，原字节相同。相对 DEC-14 登记值多 1.16 kB，是否可接受由 PM 与用户决定。运行和开发依赖零新增。
+
+\section{冻结矩阵 20 行}
+证据标签：[静态] 源码与日志，[自动化] Vitest/jsdom，[云浏览器] 本次生产构建的真实无头 Chromium，[合成] 隔离夹具。编号 L 为附录 A 的日志。
+
+{\small
+\begin{longtable}{rp{0.13\linewidth}p{0.79\linewidth}}
+\toprule 行 & 结论 & 实测与依据 \\ \midrule
+\endhead
+1 & PASS & 空存储首访为中文，\texttt{html lang=zh-CN}。浏览器语言设为 en-US 时仍为中文，加载过程中 lang 未出现 en。[云浏览器 L83] \\
+2 & PASS & 28 路由 × 双语 × 1440、1024、390 及 375 可用宽，共 224 例，仅用真实 Tab / Shift+Tab、Space / Enter 切换。名称、按下态、同一按钮焦点、URL 与面板节点均保持。另测十类详情面板，见 §6.1。[云浏览器 L50、L70、L88] \\
+3 & PASS & 不刷新切英文再切回，英文态除“中文”按钮自身外无中文残留。已显示的关联完成、ZIP 索引、复制、表单错误都随语言更新，数据无重复写入。[云浏览器 L50、L72、L82] \\
+4 & PASS & 重载保持选择。fr、空串、EN、\{\}、zh 五种非法值均回退中文。\texttt{localStorage} 读写抛错时仍可切换、无页面错误。[云浏览器 L83；抛错为合成] \\
+5 & \textbf{FAIL} & 28 路由默认画面的导航、标题、按钮、标签均已翻译。反例在子页与动态状态：P2-2、P2-3、P2-4。[云浏览器 L86、L87] \\
+6 & \textbf{FAIL} & 空态、考试警告、DST 校验、外链协议拒绝等均双语。反例：P1-1 与 P2-1。[云浏览器 L72、L83、L87] \\
+7 & PASS & aria-label、title、地标和占位属性逐路由扫描，并覆盖 220 次按钮点击后的状态，无漏译。45 条中文抽样见附录 B，其中 2 条误译计入 P2-4。[云浏览器 L50、L86] \\
+8 & PARTIAL & 日历月份、星期和经格式化的日期时间随语言变化。实验运行的开始、结束与观察时间两种语言都直接显示 \texttt{2026-11-16T09:00:00Z}，见 P2-6。[云浏览器 L50、L84] \\
+9 & PASS & 双语 × Berlin / Shanghai：未知与仅日期均不出现时刻；exact 保留 \texttt{03:30 (Europe/Berlin)}；缺口 2027-03-28 02:30 被拒；重叠 2027-10-31 02:30 选较早 / 较晚，落库 00:30Z / 01:30Z。[云浏览器 L84] \\
+10 & PASS & 以 Track、Source 等界面词作单元名、考试名、计时标题，切换后原样。演示数据、URL、文件名、IANA、ID 未被翻译。[云浏览器 L83、L84、L88] \\
+11 & PASS & 切换 6 次前后 IndexedDB 全部记录逐字节相同，库版本 1，备份 0。起点构建写入的数据由候选在同源打开后，除浏览位置记录外逐字节相同，备份 0。[云浏览器 L83、L85] \\
+12 & PARTIAL & 各 1613 键、参数对等，测试内零回退、28 例扫描无漏译，负例与掩码复核通过。但扫描只看各路由默认画面，时间线“日程”“复习”页实际产生 3 个运行时回退，见 P2-2。[自动化 L14、L16、L31、L90] \\
+13 & PASS & 原 12 文件同 blob 且全部通过。i18n 69 项、返修 32 项通过，StudyLearning 五轮各 24/24。[自动化 L14--L16] \\
+14 & \textbf{FAIL} & 224 例根元素均无横向溢出，时间线各视图与 1024 窄栏通过。反例：1440 资料中心两个中文下拉被截断等，见 P2-5。[云浏览器 L50、L62、L83] \\
+15 & PASS & 计时、暂停、切换确认、放弃确认双语正常，标题保持原文。模态在前时 Escape 不误关后面的面板。面板 Tab 双向循环、单次 Escape、原节点归焦均通过，见 §6。[云浏览器 L70、L71、L83、L88] \\
+16 & PASS & 依赖零新增，体积已如实报告（§4）。[静态 + 实测] \\
+17 & PASS & 候选上 typecheck、lint 0 错误、build、317 项测试、diff-check、真实浏览器 smoke 与精确 HEAD CI 均通过。[自动化 + 云浏览器] \\
+18 & NOT VERIFIED & 按授权留待 3B Windows 真机 Chrome Guest。 \\
+19 & NOT VERIFIED & 按授权留待 3B 实际读屏，保留 A11Y-SR-1。 \\
+20 & PASS & 双语完成课程资料关联、进度、习题作答、考试登记、往年试卷与练习（45/60，75\%）、概览汇总和“继续”。日历显示双语重新确认警告。流程可用；其中个别校验文案缺陷计入第 6 行 P2-1。[云浏览器 L72、L84、L91] \\
+\bottomrule
+\end{longtable}}
+
+
+\section{专项复验}
+\subsection{附录 04 §4：旧五项 P2 在新候选重做}
+\begin{itemize}
+\item \textbf{键盘与退出。} 目录面板、两类投稿深链、运行深链、普通 run / opportunity 查询，三尺寸双语，Escape 与关闭按钮各一遍，70/70 通过。机会直达退到 \texttt{/research/venues} 并聚焦标题，投稿退到项目投稿页标题，运行深链退到 \texttt{?tab=runs}，普通查询只删自身参数。
+\item \textbf{详情面板。} 单元、习题、考核、课程资料、论文、两类任务、投稿目标和运行共 60 例，56 例通过。其余 4 例是 1440 / 1024 的运行表格：该表行只能鼠标点击，无法用键盘打开，起点提交即如此，与本次国际化无关；同一面板已用深链与查询参数在这两个宽度验证。
+\item \textbf{即时反馈。} 关联 \texttt{evaluation-config.yaml}、正常 / 含非法路径 / 非 ZIP 文件、进度层级循环、归档习题集、被拦截的新标签、\texttt{ftp://example.org} 均随语言更新。空项目四按钮始终禁用，标题为 \texttt{No shortcuts} 的笔记可打开（合成标题）。ZIP 文件由驱动注入，不代表原生选择器。
+\item \textbf{渲染。} 时间线路线图三刻度、日程、复盘三分组在 1440、1024、390 和 375 可用宽双语均无溢出或输入截断。对照构建显示起点在 375 可用宽为 463 px，已修复。1024 窄栏两按钮不小于 44×44，键盘聚焦时完整提示可见。390 隐藏这两个快捷入口，与起点策略一致。
+\item \textbf{时序。} Progress \textbf{120/120}，Exams \textbf{60/60}，每轮只发一次真实 Escape。立即组在面板插入后 2.1--16.5 ms 按键，按键到归焦最大 20.3 ms；参数 \texttt{r4=keep} 保留，面板只挂载一次，500 ms 后无反弹。Exercises 新建 / 已有立即退出及连续 8 次快速开关 18/18 通过。StrictMode 顺序仅有自动化证据。
+\item \textbf{译词。} “投稿方向”在表头、筛选、详情中一致，Main Track、Regular Articles 保留。\texttt{/results} 负例双语正确。
+\end{itemize}
+
+\subsection{S1 日历返回}
+当天为 2027-01，2027-02 是非当前月。两个 Atlas 条目 × 两种筛选 × Escape / 关闭按钮 × 双语 × 三尺寸，共 \textbf{48/48} 通过：网址、月份、项目、来源恢复，焦点落在同一条目新挂载的按钮，只归焦一次。2027-03 补充材料条目通过。返回后移动焦点、改月、改筛选不再抢焦点，前进、后退、刷新不重放。条目缺失、查询失败聚焦日历标题，伪造来源退到会议列表（均为合成）。
+
+\textbf{快速离页：NOT VERIFIED。} 双语各观察一次“Escape 后立即点任务导航”，停在 \texttt{/tasks}、焦点为 body、无抢焦，但无法证明按键落在归焦之前。\textbf{已知日历来源的投稿返回：NOT VERIFIED。} 当前没有从日历进入投稿页的入口。
+
+\subsection{S2 复制提示归属}
+26/26 通过。真实剪贴板：A 复制后换选 B 无残留，读回内容为原链接。延迟夹具：A 未决换 B 后成功 / 失败、B 先完成、A→B→A、关闭后完成、同资源连续两次的各种先后，均只显示当前资源最近一次结果。切语言时译文更新、语言按钮保持焦点。每次操作至多一次 \texttt{writeText}，接口缺失时为零次并只显示失败提示。本项不证明系统剪贴板的最终写入顺序。
+
+\subsection{S3 与 P2 四属性}
+真实页面四条链接的顺序、ID、标题、原始 href 与契约一致，空项目无资源链接。负例（错 ID、错项目、互换、缺 href、错位、嵌套、拆分、四属性）仍会报告。Embodied 的手工分类 \texttt{Source} 仍显示原文，按契约归为数据分类。
+
+P2 补验在仓外一次性副本进行，只追加观察，补丁 SHA-256 \nolinkurl{6ff4513d4e02ec2ecd3a9e46a84591a106cd7bb7f012b719ba4606d2f948108d}。2 标题 × 2 节点 × 4 属性 × 3 状态共 \textbf{48/48} 按预期报告，文字豁免只属于处在正确位置的节点。原证据缺口关闭。
+
+历史 311/312 与后来通过的差异原因仍为 NOT VERIFIED。
+
+\section{缺陷}
+严重度由 QA 判定：P1 指默认语言下主要操作给出与事实相反的结果；P2 指范围有限、有替代线索的问题。
+
+\subsection*{P1-1 · 成功操作在中文下显示“操作未完成”（第 6 行）}
+\textbf{复现。} 中文打开 \texttt{/research/projects/adaptive-agents/submissions?target=target-jas-rolling}，点“记录实际投稿”，填时间并保存。
+
+\textbf{实际。} 提示为“操作未完成：User-reported submission recorded locally. Receipt is missing.”，而投稿记录已从 1 条变为 2 条。再操作一次变为 3 条。英文下同一操作提示正确。
+
+\textbf{范围（逐项实测）。} 关注会议/期刊、添加为目标、修改准备度、关联草稿、登记投稿五项已核对数据确实保存；创建任务、解除项目关联同样走成功分支。七项在中文下都带“操作未完成：”。“关联到…”的说明文字同样如此。源码中修复位置的成功提示也缺键，未实测。
+
+\textbf{成因。} \texttt{tm()} 对词典中没有的句子统一加“操作未完成：”，这些成功句没有词典键。起点提交直接显示英文原句，误导性前缀由本次改动引入。候选的自动扫描只看默认画面，因此未发现。
+
+\subsection*{P2-1 · 校验与错误信息未译或夹英文（第 6 行）}
+中文实测：
+\begin{itemize}
+\item \texttt{/resources?resourceId=does-not-exist}：整句英文 “This Resource ID does not exist or is not authorized.”。组件直接显示原文，未经翻译函数；“资料库无法加载”一句同理（静态）。
+\item 新建实验不填标题、新建运行名称为空：“操作未完成：Title is required.”“操作未完成：Run label is required.”。
+\item 登记投稿网址填 \texttt{ftp://portal}：“操作未完成：Portal URL must use HTTP or HTTPS”。
+\item 往年试卷年份填 −3：“Year 必须是正数”；练习得分填 −1：“Scored points 不能为负数”。
+\item 非 ZIP 或含非法路径的 ZIP：“操作未完成：ZIP preflight failed: …”。
+\end{itemize}
+
+\subsection*{P2-2 · 时间线子页存在运行时回退（第 5、12 行）}
+中文打开项目时间线。“日程”页固定事件显示 \texttt{fixed-event}、\texttt{submission-deadline}；“复习”页按钮显示“按date”，选中后表头为 \texttt{date}。仓外探针确认回退集合为 \texttt{fixed-event, submission-deadline, date}。扫描器未访问这两个子页，属于覆盖缺口。
+
+\subsection*{P2-3 · 应用自带标签仍为英文（第 5 行）}
+日历投稿条目显示 “Atlas Research Conference · Abstract registration / Full paper / Supplementary”，同一事件在会议浏览页已译为“摘要注册”“长文”。课程资料详情的来源显示 “Global Resource Library”。新建课程的学期占位符为 “Winter 2026/27”，其他占位符均用“例如 …”。
+
+\subsection*{P2-4 · 同键复用造成误译（第 5 行）}
+运行比较表头 Sample 译为“样卷”，此处应为样本；时间线 Review 页签译为“复习”，此处是计划与实际的回顾。两词与考试、学习模块共用一个键。
+
+\subsection*{P2-5 · 中文控件文字被截断（第 14 行）}
+\begin{itemize}
+\item 1440 资料中心（两个路由）：“任意可用状态”“任意关联对象”下拉需 96 px，可用 72 px，末字被切。
+\item 1440 打开投稿机会面板：搜索占位“搜索会议、期刊、主题或投稿方向”需 210 px，可用 196 px；“已关注”筛选按钮压缩到 20 px 并被面板遮住。
+\item 375 可用宽会议浏览：“全部会议/期刊类型”需 134 px，可用 118 px。
+\end{itemize}
+对照起点构建，相应英文下拉与筛选按钮原本就有同类挤压，属原有布局问题；搜索占位截断只在中文出现。展开下拉与可访问名称可获得完整文字。
+
+\subsection*{P2-6 · 原始时间戳未本地化（第 8 行）}
+运行记录表、运行详情和观察记录直接显示 \texttt{2026-11-16T09:00:00Z}，日程页投稿节点显示 \texttt{11:59:00.000Z}。起点即如此，冻结设计 §2 也未把它列为替换点，但第 8 行要求全部日期时间随语言显示。是否纳入返修请 PM 与 Design 判定。
+
+\section{首次异常与未验证项}
+\textbf{产品命令与预定轮次没有首败。} 下列是探针自身的问题，均保留原日志并说明处理，没有用重跑替换产品失败：
+\begin{itemize}
+\item S1 条目缺失、查询失败夹具最初改写 IndexedDB，被仓储内存缓存绕过，改为注入查询结果后只重做合成项。
+\item S2 首次运行因 Tab 步数上限不足，未到达复制按钮即中止，提高上限并断言到达后整组执行。
+\item 日期探针取错存储域名，修正后执行。旧数据升级比对首次漏掉课程域，改为全部业务域重做。
+\item 曾假设重复单元代码、重复题号会报错，应用实际允许或返回已有条目，改测真实可达的层级循环与归档集合。
+\item 390 快捷入口的断言未考虑起点本就隐藏，按起点对照更正。
+\end{itemize}
+
+\textbf{NOT VERIFIED。} 第 18、19 行；Windows 与真机；原生文件选择器；实际读屏；快速离页；已知日历来源的投稿返回；历史 CI 失败的根因。\textbf{覆盖边界。} 动态状态爬取为每个可见按钮点击一次并下探一层，共 220 次点击，10 个位置因面板遮挡等未点到，不能保证列出全部缺键文案，返修时应对照源码逐句核对。
+
+\section{交付前复核}
+写作时候选引用、tree 与工作区未变，远端 CI 无新增运行。提交本报告前再次核对，结果见 PR 评论与 \texttt{QA\_TO\_PM.md} seq 5。本次未改候选，未向 \texttt{i18n-01} 推送，未重跑远端 CI，未修复缺陷，未启动 3B。
+
+\appendix
+\section{证据索引与构建清单}
+原始日志、探针与截图保存在本次 QA 会话，候选仓库未写入。下表为日志 SHA-256；候选产物清单按“SHA-256、字节、路径”排列，共 28 个文件，清单自身 SHA-256 为 \nolinkurl{8090f1baf4f8e8b3e28ed0bf77935ef0ba526a99baa8298f1f6a9ad1c9536a6e}，验证前后一致。
+
+{\scriptsize
+\begin{longtable}{p{0.27\linewidth}p{0.69\linewidth}}
+\toprule 日志 & SHA-256 \\ \midrule
+\endhead
+
+\texttt{00\_env.log} & \texttt{5d15cfd3c1e8a21ca1c2231d111469fcbed4334ee131942a533b42c1894f02a8} \\
+\texttt{01\_chromium.log} & \texttt{2d647945d26c345bce68b1fd9c88a703994b9a7783454bafe76c1def442a81b3} \\
+\texttt{02\_git.log} & \texttt{607038fa72c2429e6ffc70be8848fe77de92d47548096c124f5d581cb3542b81} \\
+\texttt{03\_static.log} & \texttt{94cc76c992a54ef37f5f1d8ab0d00f5b1cf116863231c05897715dbac91c2a8b} \\
+\texttt{10\_npm\_ci.log} & \texttt{c6198e050c4f034b99df70d0d8bcd2c2794e9783efb41c263b7578061ebbdd11} \\
+\texttt{11\_typecheck.log} & \texttt{b5ddc118d57b154faff00dfc069efd003534cfa3d3719c2b384c4167befcc94a} \\
+\texttt{12\_lint.log} & \texttt{d8ac661e829923a75542102eb66b715ab0e6737074e57e5e6a5446793717ffa1} \\
+\texttt{13\_build.log} & \texttt{3528b2d06fb006ef405005248d968d50d85ce7f10bf19fb6d5e7bf56bc471aa7} \\
+\texttt{14\_test\_full.log} & \texttt{220e5c568bb95c9573b478879574ee81abdf5e7b055b4d5e0d0cd995ddc1e2f9} \\
+\texttt{15\_study\_1.log} & \texttt{ff1a35cd7b4965c4c372432417a6d106832e512fdff6f074e5dc306ed9087ac8} \\
+\texttt{15\_study\_2.log} & \texttt{95ce5450544391ee37e9cba8a809fc59abf97a93d3f2bbb1af27a3a730453307} \\
+\texttt{15\_study\_3.log} & \texttt{5c429886ea279480dd61224f008906d05d37d1fcaf137b1b1fde903c020f86fe} \\
+\texttt{15\_study\_4.log} & \texttt{92a100d92f5a1007d9ef982fe18cc7c48192ae6c686bc0dca3d38546612c71f5} \\
+\texttt{15\_study\_5.log} & \texttt{1273a40b4ff9ff5f0a29897edd82a539adb6ce211c84bb11735600034d8f0c23} \\
+\texttt{16\_i18n\_solo.log} & \texttt{83ed20f3754434668abf4178f7c5d4ab15d02d201626d9d3f7265b2cb1e8011a} \\
+\texttt{17\_status\_after.log} & \texttt{e346246d156d00a0b2b835eda915967bab11f8bb645f5b4b234e1c3e7756168b} \\
+\texttt{18\_size.log} & \texttt{2be25fae7919c04cde0da0640eb133b14d4fc46c5a2f0951dd91c19176a7bd3a} \\
+\texttt{19\_dist\_manifest.txt} & \texttt{8090f1baf4f8e8b3e28ed0bf77935ef0ba526a99baa8298f1f6a9ad1c9536a6e} \\
+\texttt{20\_ci\_runs.log} & \texttt{1a8bfd16907bf7b4c7463c3f86f93d8ca28ba42eea273a11acc3fb75922e92a2} \\
+\texttt{21\_ci\_jobs.log} & \texttt{edb3f59c453ebd82af3eb78e91f4ce8e145f4873789a3abb0c172d22d0374cbd} \\
+\texttt{30\_p2.patch} & \texttt{6ff4513d4e02ec2ecd3a9e46a84591a106cd7bb7f012b719ba4606d2f948108d} \\
+\texttt{31\_p2\_run.log} & \texttt{13f51eec43b5bd063dc6d0ec54ed96fda5d6b83f2ac1c8e21cad74b6a47af239} \\
+\texttt{40\_preview.log} & \texttt{21de78ca2df5a9aefb5171a9b54ee37c2cccdcfe6e6f426bd2e8a9e328bd67aa} \\
+\texttt{41\_chrome.log} & \texttt{93df7390dd3c07b47436ef000d7a1c83b80123c7e45cdd5e054253ac440bc498} \\
+\texttt{42\_smoke.log} & \texttt{e412274a4620deda8b67709cf15a32c0eeb4da1c88e316bad4d2ebdd4c57d3ee} \\
+\texttt{43\_chrome2.log} & \texttt{d680dc601623938267e485d06dbf81369792aa58dd10ed0f97be7cde1f05560d} \\
+\texttt{50\_matrix.jsonl} & \texttt{39358777ee4aa9334c80fd8c88635d4d4cf134d5f508bf757448258f65029822} \\
+\texttt{51\_texts.json} & \texttt{4471667904878fa25e41b205c3bea539c087e17e661bc23352cc4617f52bb050} \\
+\texttt{52\_matrix\_console.log} & \texttt{c1ed9bfd8247b9952ceba4b8060f02fd31689542b07c30ff4a8653debd670438} \\
+\texttt{53\_latin\_in\_zh.json} & \texttt{f1710e18b393a9f65f4d680c38bb875880bac95e0b9c26275bb6c6b1e4712bfb} \\
+\texttt{60\_base\_build.log} & \texttt{c7fb86bb7325f5cd1d0ee48d8c5851486bfa7ea986b1d622ffe71f30d4a2b31c} \\
+\texttt{61\_base\_preview.log} & \texttt{ad3522c3aaeb27a00fc0e0d666b9e1d98a88bbbf628d30688643d66d8ea0abb9} \\
+\texttt{62\_fit.jsonl} & \texttt{56108e87f071438ebafe762c17404dc355b95b9c13ca8ea746ba70e39a4b11ff} \\
+\texttt{70\_p2a.jsonl} & \texttt{69050587c65e9887231a6be0d84f55ad39e2e7b1ba57a80e7aed7b7eff7881c2} \\
+\texttt{71\_rounds.jsonl} & \texttt{016f1e93d5d76d33283768dfb5d4e8e4c91e2823ff70d6bfac8cee2bf3a84f87} \\
+\texttt{72\_p2b.jsonl} & \texttt{338fbb15b8a300d625b1f84cd3290370e2a2ca4debed4563c01fd5558ddb095a} \\
+\texttt{73\_dynamic\_latin.json} & \texttt{3666bb2f5ab9bc6553324d6fadd809bcdf6417c7b59d6abb98f09f8bb5216c98} \\
+\texttt{80\_s1.jsonl} & \texttt{135eef0eaf0f2ea50a3542d4aca6141d87ff6cfc266c488ee2fdcf77856e3c34} \\
+\texttt{81\_s1b.jsonl} & \texttt{c94606cb98698cc1386a624c4e396c70e41bd5bc602913e30dd380930090ea88} \\
+\texttt{82\_s2.jsonl} & \texttt{ed307abccb908eec51c54107072cda1df61e2c2f83d6711142d363fa3b414296} \\
+\texttt{82\_s2\_harness\_abort.jsonl} & \texttt{08ae7d936742ddee1d3723b58965b4c97fc4dadbe477d729f9a36e2467a8ec70} \\
+\texttt{83\_p3.jsonl} & \texttt{be387a038b192c652357aef8b4433badfa6a05cc821fbba29ea2110a9f4fa7a9} \\
+\texttt{84\_dates.jsonl} & \texttt{18e1af7b7ee7d30b9ed63e07a260434cfdcf8d3747558133899c5b216199d6e5} \\
+\texttt{85\_upgrade.jsonl} & \texttt{b42b0f85d50f5da47bd623ff86b90bd545618ac5ecbaec3546717d5fd2c9e8ea} \\
+\texttt{86\_crawl.jsonl} & \texttt{4806ceec24cfeb2af947e71f214e301b4d2cf7de48ec2a0ef743fa2b7b7d0278} \\
+\texttt{87\_msgs.jsonl} & \texttt{f20dcada0123db343c751403a7252053a02b5e4113313554adf569a2d13a21b4} \\
+\texttt{88\_panels.jsonl} & \texttt{0f01255429789025b4946bef1b41a6964f654a903bec69ac3fde2aa4961bd766} \\
+\texttt{90\_fallback.log} & \texttt{f637245a7137d9789289ffcd6c7e228a3df110a9ba6d5323272d6f52a3e12342} \\
+\texttt{91\_flow.jsonl} & \texttt{9129e97085ce96cdbc9c6b5f5d5ce2e4926d4f409bec8525cbbfc49fe7f518f9} \\
+\texttt{95\_post.log} & \texttt{7aaeab141bc89d92601af14b2110b851a3e7da4e783414e6b046638ab0774e74} \\
+\texttt{summary.tsv} & \texttt{b3bc36a47e2c7075f0badf8b8eb752510872624f46befcafab5e9b501710c3a4} \\
+\bottomrule
+\end{longtable}
+\begin{longtable}{p{0.64\linewidth}rp{0.25\linewidth}}
+\toprule 产物 SHA-256 & 字节 & 路径 \\ \midrule
+\endhead
+
+\texttt{6036983e5fc00f0169c9e939b1816ed771eee00e27f2fcc517b819041460b9ef} & 19 & \texttt{\_redirects} \\
+\texttt{9c9b4d0064c6043fe61961f4c7b7e53304c6a7f3ea46d40aa0cacd4aa58bb573} & 3774 & \texttt{assets/\allowbreak CourseLibrary-Hky\_uu82.js} \\
+\texttt{2cdb4d737766f8fc59a55d319cc4c6bcb0652514db09892996c36d391a6331bc} & 213985 & \texttt{assets/\allowbreak CourseWorkspace-BB-lROsZ.js} \\
+\texttt{b64b2626906a4e536789af73a9f4e13e81d1ddc39e53c46b6df868e68d4f3161} & 48819 & \texttt{assets/\allowbreak ExperimentsWorkspace-NV0poMTY.js} \\
+\texttt{9d970abd212c8fa7a68c13877df25974434d3c1e853be29f093285eb6498f3c4} & 12814 & \texttt{assets/\allowbreak GlobalCalendarPage-CDXzYnXj.js} \\
+\texttt{407f048d622f592fbab1180c0721b897ac4bdce5a729f1488f50da44acad7455} & 7311 & \texttt{assets/\allowbreak GlobalTasksPage-DGURIfk7.js} \\
+\texttt{2908bf3cd5e6eb035263be1024671e10f57933fe2ca50a9c2b7b3076a5b60faa} & 70601 & \texttt{assets/\allowbreak LiteratureLibrary-CD7cvj\_T.js} \\
+\texttt{b969b957e0d29041f7750362e129f28a4a9b80af0a3d2b9d4abfb9b58066b205} & 11443 & \texttt{assets/\allowbreak ProjectSubmissions-CZCEfgvH.js} \\
+\texttt{58d5943c546274a3fb2554a7c4eaaae55deb5a8e5204109cbc0fc860fe7b7fd2} & 27249 & \texttt{assets/\allowbreak ResourceCenter-GAXRHkPm.js} \\
+\texttt{0f5e8cd886f482981cc3baf747899abf176a8298851a6619bee82fcbcc53faea} & 15671 & \texttt{assets/\allowbreak SubmissionInspector-BVC1eaGE.js} \\
+\texttt{40502a4189c3e342bf6b158413c88c76ac66e1a3a57f5d94818b7210304fe01c} & 8852 & \texttt{assets/\allowbreak VenueExplorer-CKa5mwrK.js} \\
+\texttt{6192c65d82a879ec8525989ea8d7703cfe4fe57101e0b96ee5aa57499eb97b57} & 288 & \texttt{assets/\allowbreak archive-BerdW3ZG.js} \\
+\texttt{3fe0aec8b0a57cd8cdfea7981678959f24eb5ea9f158321634fb824963b807c3} & 165 & \texttt{assets/\allowbreak chevron-right-Cwl1EZCT.js} \\
+\texttt{faa93da000d8d89e4fa2fc944fe29fd6820d5afa43fc80236ef87368f5551289} & 335 & \texttt{assets/\allowbreak cloud-off-CI7ojzTT.js} \\
+\texttt{cbdfa26af083a643209702a4e453a4695ce20abc68fb5d288399a4e623db3342} & 375 & \texttt{assets/\allowbreak file-check-corner-j5\_YxmRi.js} \\
+\texttt{98680614af6539eea8ac7e2c9cdf8e61089f78ceccc6de4f77cb737d55087a28} & 395 & \texttt{assets/\allowbreak file-question-mark-BdQdbGky.js} \\
+\texttt{e84fb4c27eab7b3b0f9248be0fd8467e2e03cbbc0dd02ba7815815fa8e7a96c4} & 310 & \texttt{assets/\allowbreak funnel-BXhsnETe.js} \\
+\texttt{c0cbf7de3ae73b6e884a75eb848c87a8758b2becf7a66554b6e946504a1967fa} & 14674 & \texttt{assets/\allowbreak globalResourceService-Carw1lqL.js} \\
+\texttt{9b6c790e609d1aea93f84cb724f65178fe640cfa0d2e1033db067f200245061f} & 4063 & \texttt{assets/\allowbreak globalTaskService-CyRyfACf.js} \\
+\texttt{c4c9a2cc7476e57481892f9227cc5d5a861e02b9784cf4ec969607ffe6f13493} & 413096 & \texttt{assets/\allowbreak index-B4ayxRv4.js} \\
+\texttt{bcc4541f375a005baac56c6b85a76908b112011d46bb93ac4d81f47bec32fced} & 109463 & \texttt{assets/\allowbreak index-DnT-M3sy.css} \\
+\texttt{7df42aefd25cf9e30a511163a4203587c6111f38247caf67d3baf4e2f9d1ae07} & 582 & \texttt{assets/\allowbreak library-bE0VcBQ2.js} \\
+\texttt{a77e2c046d35dcc46c00ea9659e0d5f5108af4c054a3d8264bace28a636e55d0} & 329 & \texttt{assets/\allowbreak link-2-off-DYTBZmBA.js} \\
+\texttt{3aa11dd2352031ac993d748d11548ace6d2fda87c904aa481a7a4147adb0e674} & 180694 & \texttt{assets/\allowbreak persistence-TrGJyyJ7.js} \\
+\texttt{d9d94ae4794189316df441a3cfbbdabc0678c6b103be5bc36f54604636ae3aa2} & 425 & \texttt{assets/\allowbreak shield-exclamation-point-B6-Ku\_Nk.js} \\
+\texttt{5a04165680ced03237085541dbbce945ce70975ab457caed2213013eee0cffb6} & 1106 & \texttt{assets/\allowbreak timeEntryService-DhA\_mlP-.js} \\
+\texttt{7842bc4962bfa96a135baf4485c4d5c0c8f83575c29b1c20305fea01ccd52b23} & 356 & \texttt{assets/\allowbreak triangle-exclamation-point-ZvR2L3a0.js} \\
+\texttt{c374ba7a4736723ac2c95a6db4025d60d61f3aeec9ff5363643965658c4f1bb4} & 826 & \texttt{index.html} \\
+\bottomrule
+\end{longtable}}
+\section{中文抽样 45 条}
+除注明外，含义正确、术语一致、1440 下无截断。
+
+{\small
+\begin{longtable}{p{0.1\linewidth}p{0.41\linewidth}p{0.43\linewidth}}
+\toprule 位置 & 中文 & 英文原文 \\ \midrule
+\endhead
+概览 & 继续研究 & Continue research \\
+概览 & 回到上次位置 & Return to context \\
+概览 & 进度依据已配置的研究阶段，而非任务完成数量。 & Progress follows configured research stages, not task completion counts. \\
+概览 & 最近文献 & Recent literature \\
+概览 & 常用资料 & Quick resources \\
+空项目 & 没有下一步事项 & No next actions \\
+空项目 & 没有即将到来的里程碑 & No upcoming milestones \\
+文献 & 未连接 Zotero & Zotero not connected \\
+文献 & 更多筛选 & More filters \\
+文献 & 收起分类（aria-label） & Collapse collections \\
+任务 & 待排入日历 & Calendar-ready queue \\
+任务 & 未安排日期或时间段 & no day or time block \\
+任务 & 按排期状态筛选（aria-label） & Filter scheduled state \\
+实验 & 新建手动运行记录 & New manual run \\
+实验 & 复现准备度 & Reproduction readiness \\
+实验 & 此清单不代表实验已被成功复现。 & This checklist is not certification that the experiment was reproduced successfully. \\
+运行详情 & 不计入个人时间记录 & not personal TimeEntry \\
+运行详情 & 越低越好 & lower \\
+比较 & 在记录的条件下可比 & Comparable under the recorded context \\
+比较 & 样卷（\textbf{误译}，应为样本） & Sample \\
+资料 & 元数据与上下文索引。原件仍保存在其权威来源中。 & A metadata and context index. Originals stay in their authoritative source. \\
+资料 & 虚拟分类 & Virtual collections \\
+资料 & 任意可用状态（\textbf{截断}） & Any availability \\
+时间线 & 不根据任务完成情况推算百分比。 & No percentage is inferred from task completion. \\
+时间线 & 官方来源待核实 & Official source pending verification \\
+时间线 & 复习（\textbf{误译}，应为回顾类词语） & Review \\
+投稿 & 已核对 1/4 · 不代表投稿进度 & 1/4 checked · not submission progress \\
+投稿 & “就绪”不代表已投稿。不会执行任何上传、登录、付款或提交。 & Ready never means submitted. No portal upload, login, payment or submission is performed. \\
+投稿 & 来源追溯 & Provenance \\
+会议浏览 & 投稿方向 & Track \\
+会议浏览 & 滚动受理 & Rolling submission \\
+会议浏览 & 无法精确换算 & No exact conversion \\
+机会详情 & 官方 AoE 时间按 UTC−12 解释 & Official AoE interpreted as UTC−12 \\
+日历 & 请切换月份或来源筛选。不会虚构日历记录。 & Change the month or source filter. No calendar records are fabricated. \\
+日历 & 仅显示日期，不补写时间 & Date shown without invented time \\
+全局任务 & 项目视图、日历和计时器共用同一个固定任务 ID。 & One stable Task ID across project views, Calendar and Timer. \\
+课程库 & 每个学期单独开课，资料、进度和考核各自独立。 & Each semester is a separate offering with its own materials, progress and assessments. \\
+课程概览 & 待复习队列 & Review queue \\
+课程概览 & 只统计实际时间记录，不含导入和扫描时间。 & Canonical actual TimeEntries only. Import and scan time is excluded. \\
+材料 & 原目录结构 & Original tree \\
+材料 & 仅安全预览文件清单，不解压、不上传。 & Safe manifest preview only. No extraction or upload. \\
+进度 & 跟踪的末级单元 & Tracked leaf units \\
+习题 & 作答 2 次 & 2 attempt(s) \\
+考试 & 此前已确认 · 需要重新确认 & Previously confirmed · Reconfirmation needed \\
+考试 & 较早一次（夏令时） & Earlier (summer time) \\
+\bottomrule
+\end{longtable}}
+
+\end{document}
