@@ -1,0 +1,139 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Sans CJK SC}
+\setmonofont{DejaVu Sans Mono}[Scale=0.84]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{array,longtable,booktabs,xurl,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\sloppy
+\title{I18N-01 阶段 3A 返修 03 · 开发证据}
+\author{yu ziyi · Execution}
+\date{2027-01-01（Europe/Berlin）}
+\begin{document}
+\maketitle
+
+\textbf{结论：DONE。} P2-1 至 P2-4 和 O-3 的修订历史时间已按附录 12 修正。本地 452/452 通过，R25 的 48 个状态修后全部合格，自然首次 CI 一次成功。
+
+本文只写本次增量，为开发自测，不代表 G2 或独立 QA 结论。已有报告保留不变。
+
+\section{锚点}
+{\small
+\begin{longtable}{p{0.2\linewidth}p{0.74\linewidth}}
+\toprule 项目 & 值 \\ \midrule
+\endhead
+任务 & \texttt{I18N-01-3A-REWORK-03}，\texttt{PM\_TO\_EXECUTION.md@32}，blob \nolinkurl{fb04547c7f451585d14f6858c5e9f7555b55a996} \\
+授权 & 附录 12 @\nolinkurl{2ad190e4e933d33d9bd0d01e68890b32034c1887}，blob \nolinkurl{b320f4920fea6aa96d661bf29e2049e7d516a28d}，DEC-26 至 DEC-29 \\
+起点 / tree & \nolinkurl{9204b671be80e4fd56c8e2bc817ce3f198add2b4} / \nolinkurl{918e713b3f9d501d61e26ff79a34e27a767f2031} \\
+新 HEAD / tree & \nolinkurl{f6da7f9db6e2a9b1cca56b235030c23366a1be0a} / \nolinkurl{8fcabd2c33248139ea7b0d49895e480f3f5056d0} \\
+PR / Issue & \href{https://github.com/zyyu1/personal-workspace/pull/22}{PR \#22} OPEN / DRAFT，Issue \#21 OPEN \\
+\bottomrule
+\end{longtable}}
+由提交 seq16 的原执行窗口继续，全程 Node 24.24.0。开工和推送前各核对一次，远端与本地均为起点。未接触用户电脑。
+
+\section{改动}
+一个普通提交，作者 yu ziyi，一次推送，未 amend、rebase 或强推。只改附录 12 列出的 8 个已有文件。
+
+{\small
+\begin{longtable}{p{0.13\linewidth}p{0.81\linewidth}}
+\toprule 项目 & 改动 \\ \midrule
+\endhead
+P2-1 & 两份词典各加 4 个语境键：\texttt{passed|deadline}、\texttt{Passed|deadline}（已过期），\texttt{Needs review|requirement}（需要复核），\texttt{target|link}（投稿目标）。三个组件只改取词，选项值不变。原有键和译文不变 \\
+P2-2 & \texttt{styles.css} 在 768 px 及以上让两个任务工具栏换行，控件保留文字宽度，高度不低于 42 px \\
+P2-3 & 中文 \texttt{typed value} 改为“参数值”，这是唯一改动的旧译文 \\
+P2-4 & \texttt{index.html} 标题改为 \texttt{Personal Workspace} \\
+O-3 & 修订历史显示时把 \texttt{T} 换成空格，时区、备注和存储值不变 \\
+\bottomrule
+\end{longtable}}
+
+\section{R20 至 R24 先红后绿}
+测试只加在 \texttt{stage3a-remediation.test.tsx}，新增 10 例，未删改已有行。起点源码上 7 例失败，3 个反例通过；新代码全部通过。
+
+{\small
+\begin{longtable}{p{0.07\linewidth}p{0.47\linewidth}p{0.38\linewidth}}
+\toprule 编号 & 起点失败原因 & 起点已通过的反例 \\ \midrule
+\endhead
+R20 & 机会详情和截止日期视图各显示“通过”，应为“已过期”（时钟设为 2027-02-20） & 考试结果仍为“通过” \\
+R21 & 要求选项显示“需要复习”，应为“需要复核” & 学习单元仍为“需要复习” \\
+R22 & 关联类型显示“目标值”，应为“投稿目标” & 指标方向仍为“目标值” \\
+R23 & 显示 \texttt{2027-02-21T23:59:00}，含 \texttt{T} & 无 \\
+R24 & 占位符为“按类型填写的值”；标题含 \texttt{Research Overview}（2 例） & 无 \\
+\bottomrule
+\end{longtable}}
+各例同时核对英文原文。R21 还核对选择后存储为 \texttt{needs-review}，R22、R23 核对存储数据不变。
+
+\section{R25 真实浏览器实测}
+生产构建，Chromium 普通用户，沙箱开启。全局任务页和项目任务页、中英文、6 个宽度、详情开关，共 48 个状态，起点与修后各测一次。表中为每个宽度 8 个状态的结果。
+
+{\small
+\begin{longtable}{p{0.08\linewidth}p{0.52\linewidth}p{0.3\linewidth}}
+\toprule 宽度 & 起点 & 修后 \\ \midrule
+\endhead
+1440 & 详情关闭时最长选项被截；打开后控件文字被截，横向溢出 198 / 211 px，每页 2 个控件被面板遮住 & 截断 0，溢出 0，遮挡 0 \\
+1280 & 开关均有截断；打开后溢出 358 / 371 px，每页 3 个控件被遮住 & 截断 0，溢出 0，遮挡 0 \\
+1024 & 截断 0，溢出 0 & 截断 0，溢出 0 \\
+768 & 均有截断，溢出 17 / 43 px & 截断 0，溢出 0 \\
+390、375 & 截断 0，溢出 0 & 与起点相同，控件尺寸逐项一致 \\
+\bottomrule
+\end{longtable}}
+溢出两数依次为全局任务页、项目任务页。1280 以下详情是覆盖式抽屉，按附录 12 不计遮挡。
+
+\textbf{“参数值”占位符。} 按 QA 的路由（实验页 \texttt{?tab=runs\&run=run-baseline}）测量，单位 px：
+
+{\small
+\begin{longtable}{p{0.1\linewidth}p{0.18\linewidth}p{0.3\linewidth}p{0.3\linewidth}}
+\toprule 宽度 & 可用宽度 & 起点“按类型填写的值” & 修后“参数值” \\ \midrule
+\endhead
+1440 & 77 & 需要 112，被截 & 需要 48，完整 \\
+1024 & 97 & 需要 112，被截 & 需要 48，完整 \\
+\bottomrule
+\end{longtable}}
+
+\section{检查与 CI}
+{\small
+\begin{longtable}{p{0.3\linewidth}p{0.64\linewidth}}
+\toprule 检查 & 结果 \\ \midrule
+\endhead
+typecheck、build、\texttt{git diff -{}-check} & 通过 \\
+lint & 0 错误，12 条既有 warning \\
+测试 & 14 个文件 452/452；原 442 项全部保留，新增 10 项 \\
+词典 & 中英各 1733 键，键集与占位符一致 \\
+原样 browser smoke & 30/30，普通用户，沙箱开启 \\
+首屏 JS（Vite gzip 之和） & 189.00 kB（起点 188.93 kB），供 G4 判断 \\
+自然首次 CI & I18N-01 CI，\texttt{pull\_request}，attempt 1，run 53205246716，\href{https://github.com/zyyu1/personal-workspace/actions/runs/53205246716/job/164761320175}{job 164761320175}，全部步骤成功，Tested HEAD 与新 HEAD 一致，452/452，smoke 30/30。未重跑 \\
+\bottomrule
+\end{longtable}}
+
+\section{偏差与限制}
+\begin{itemize}
+\item 授权偏差：无。
+\item R22 只测到一处。\texttt{ResourceInspector} 有两处显示关联类型，两处都已改；但投稿目标目前没有跳转地址，界面只会走到不带链接的那一处。
+\item \textbf{只报告，未修：}实验页运行详情中，英文占位符 \texttt{parameter key}（需 109 px）和 \texttt{typed value}（需 89 px）在 1440 宽只有 55 px，1024 宽只有 75 px，仍被截断。起点相同，附录 12 规定英文不变。
+\item R24 占位符用例只核对文字，是否截断以浏览器实测为准。
+\item 探针和测试各有一次自身错误，已改正后重测：占位符探针起初选择器有误，随后又走了面板较宽的运行页；R21 反例和 R22 的夹具也各调整一次。正式红灯记录来自调整后的测试和未改的源码。
+\end{itemize}
+
+\section{仓外证据 SHA-256}
+{\footnotesize
+\begin{longtable}{p{0.2\linewidth}p{0.75\linewidth}}
+\toprule 文件 & SHA-256 \\ \midrule
+\endhead
+\nolinkurl{r20-red.json} & \nolinkurl{59cbde8bf830cd22bdd837514a4e2f907659b76a906b729da1f043a594488791} \\
+\nolinkurl{e-test.json} & \nolinkurl{a4476c3243fc8aabf4236b1bb55841903cd21a661eb7d9e713704aec08f8d161} \\
+\nolinkurl{e-build.log} & \nolinkurl{82341cf9a318eee03f18170b2e26e2fa366fc865ef70d6dbd5693efd8051d15d} \\
+\nolinkurl{e-smoke.log} & \nolinkurl{c7b3685b52ba0414f8e0ea5989b8980c6d15cccaadb73025a8442dc235dce4de} \\
+\nolinkurl{r25-old.json} & \nolinkurl{83e350641d86408b61c53491b8dca451e64cd45005bd7af6a1bd790991b08e95} \\
+\nolinkurl{r25-new.json} & \nolinkurl{0fa4f92483bd1b3c290189949f4e9fed464f3130333d6a1d27416c1b0106892b} \\
+\nolinkurl{r25p-old.json} & \nolinkurl{64ef5a0d588d83f77126a88c62c54d5999a866e6e931df52264956202fa5d505} \\
+\nolinkurl{r25p-new.json} & \nolinkurl{fe225572173a4d5c22347ff22e33aade73629973738f7b01c162d2f74cb6e2c6} \\
+\nolinkurl{ci4.log} & \nolinkurl{6ce4587d61b5d99bad3371681fcac5b3177a604abc9954612a76f61b7a36d856} \\
+\bottomrule
+\end{longtable}}
+仓外文件只在本执行会话内，仓库中只有本报告。
+
+\end{document}
