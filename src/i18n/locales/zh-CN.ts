@@ -1497,7 +1497,7 @@ export const zhCN={
   "shared Task model": "共享任务模型",
   "split unknown": "划分未知",
   "to": "至",
-  "typed value": "按类型填写的值",
+  "typed value": "参数值",
   "unset": "未设置",
   "updated {date}": "更新于 {date}",
   "{count} linked": "已关联 {count} 项",
@@ -1728,4 +1728,8 @@ export const zhCN={
   "{count} bytes": "{count} 字节",
   "N/A": "不适用",
   "current-browser": "当前浏览器",
+  "passed|deadline": "已过期",
+  "Passed|deadline": "已过期",
+  "Needs review|requirement": "需要复核",
+  "target|link": "投稿目标",
 } as const

@@ -590,6 +590,9 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .resource-toolbar { display: flex; flex-wrap: wrap; }
   .resource-toolbar .task-search { flex: 1 1 240px; }
   .resource-toolbar :is(select, .view-switch) { flex: 0 0 auto; max-inline-size: 100%; min-block-size: 42px; }
+  :is(.task-toolbar, .global-task-toolbar) { display: flex; flex-wrap: wrap; }
+  :is(.task-toolbar, .global-task-toolbar) .task-search { flex: 1 1 240px; }
+  :is(.task-toolbar, .global-task-toolbar) select { flex: 0 0 auto; max-inline-size: 100%; min-block-size: 42px; }
 }
 @media (min-width: 1280px) {
   .with-submission-inspector .venue-filters { display: flex; flex-wrap: wrap; }

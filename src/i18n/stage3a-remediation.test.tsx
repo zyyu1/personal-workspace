@@ -26,6 +26,7 @@ import { GlobalCalendarService, type CalendarItem } from '../services/globalCale
 import { GlobalResourceService } from '../services/globalResourceService'
 import { GlobalTaskService } from '../services/globalTaskService'
 import { TimerSessionService } from '../services/timerSessionService'
+import indexHtml from '../../index.html?raw'
 import { I18nProvider, fallbacks, setLocale, t, tm, useI18n } from '.'
 
 const project = '/research/projects/adaptive-agents'
@@ -1090,5 +1091,114 @@ describe('rework 02: the stored dataset name does not depend on the language', (
       expect(shown()).toBe('RecoveryBench')
       expect(field('Dataset')).toHaveValue('RecoveryBench')
     }
+  })
+})
+
+/* ---- stage 3A rework 03 ---- */
+describe('rework 03: wording by context, revision times and the tab title', () => {
+  beforeEach(async () => { await resetStores(); fallbacks.clear() })
+  afterEach(async () => { vi.useRealTimers(); await resetStores() })
+  const complete = () => expect([...fallbacks]).toEqual([])
+  const all = (selector: string) => [...document.querySelectorAll(selector)].map(item => item.textContent)
+  const english = () => act(() => setLocale('en'))
+  const appears = (selector: string) => waitFor(() => expect(document.querySelector(selector)).toBeInTheDocument(), { timeout: 4000 })
+  const open = async (route: string, selector: string) => {
+    act(() => setLocale('zh-CN'))
+    renderRoute(route)
+    await appears(selector)
+  }
+
+  // R20: the abstract deadline passed on 2027-02-15; the paper deadline is still ahead.
+  it.each([
+    ['opportunity details', '/research/venues?opportunity=opp-atlas-main', '.submission-inspector .temporal', 'Passed'],
+    ['the deadline view', `${project}/submissions?view=deadlines`, '.temporal', 'passed'],
+  ])('shows a deadline that is over as 已过期 in %s', async (_, route, selector, original) => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-02-20T12:00:00Z') })
+    await open(route, selector)
+    expect(all(selector).filter(item => ['通过', '已过期'].includes(item!))).toEqual(['已过期'])
+    complete()
+    english()
+    expect(all(selector).filter(item => item === original)).toHaveLength(1)
+  })
+
+  it('still shows an exam result as 通过', async () => {
+    await open(`/study/courses/${offering}/exams?assessment=assessment-system-theory-exam`, '.inspector-shell option[value="passed"]')
+    expect(text('.inspector-shell option[value="passed"]')).toBe('通过')
+    english()
+    expect(text('.inspector-shell option[value="passed"]')).toBe('Passed')
+  })
+
+  // R21
+  it('offers 需要复核 for a submission requirement and stores the same state', async () => {
+    await open(targetRoute, '.requirement-row select')
+    const select = document.querySelector<HTMLSelectElement>('.requirement-row select')!
+    const option = () => text('.requirement-row option[value="needs-review"]')
+    const before = jas(await stored()).requirementChecks
+    expect(option()).toBe('需要复核')
+    fireEvent.change(select, { target: { value: 'needs-review' } })
+    const changed = async () => jas(await stored()).requirementChecks.filter((check, index) => check.state !== before[index]?.state)
+    await waitFor(async () => expect((await changed()).map(check => check.state)).toEqual(['needs-review']))
+    await waitFor(() => expect(document.querySelector('.requirement-row select')).toHaveDisplayValue('需要复核'))
+    complete()
+    english()
+    expect(option()).toBe('Needs review')
+    expect((await changed()).map(check => check.state)).toEqual(['needs-review'])
+  })
+
+  it('still offers 需要复习 for a learning unit', async () => {
+    const unit = await StudyLearningService.createUnit(offering, { title: 'Kapitel 1' })
+    await open(`/study/courses/${offering}/progress?unit=${unit.id}`, 'option[value="needs_review"]')
+    expect(text('option[value="needs_review"]')).toBe('需要复习')
+    english()
+    expect(text('option[value="needs_review"]')).toBe('Needs review')
+  })
+
+  // R22
+  it('names a linked submission target 投稿目标', async () => {
+    await GlobalResourceService.linkResource('r-survey-url', { type: 'target', id: 'target-jas-rolling', label: 'Submission target' }, 'draft candidate')
+    const links = (await GlobalResourceService.get('r-survey-url'))!.links
+    await open('/resources?resourceId=r-survey-url', '.resource-linked-list')
+    const kind = () => all('.resource-linked-list small').at(-1)
+    expect(kind()).toBe('投稿目标 · 候选草稿')
+    complete()
+    english()
+    expect(kind()).toBe('target · draft candidate')
+    expect((await GlobalResourceService.get('r-survey-url'))!.links).toEqual(links)
+  })
+
+  it('still names the metric direction 目标值', async () => {
+    await open(`${project}/experiments/exp-evaluation/runs/run-baseline`, '.run-inspector option[value="target"]')
+    expect(text('.run-inspector option[value="target"]')).toBe('目标值')
+    english()
+    expect(text('.run-inspector option[value="target"]')).toBe('Target')
+  })
+
+  // R23
+  it('separates date and time in the revision history and keeps the zone, note and stored value', async () => {
+    const revisions = async () => (await SubmissionService.getSnapshot()).deadlines.flatMap(item => item.revisions)
+    const before = await revisions()
+    expect(before.map(item => item.originalLocalDatetime)).toContain('2027-02-28T23:59:00')
+    await open('/research/venues?opportunity=opp-atlas-main', '.revision-history')
+    for (const locale of ['zh-CN', 'en'] as const) {
+      act(() => setLocale(locale))
+      expect(all('.revision-history span').join()).not.toMatch(/\d{4}-\d{2}-\d{2}T\d{2}:/)
+      expect(all('.revision-history span')).toEqual(before.map(item =>
+        `${item.originalLocalDatetime!.replace('T', ' ')} · AoE · ${item.note}`))
+      expect(all('.revision-history span')[0]).toMatch(/^2027-02-21 23:59:00 · AoE · Original/)
+    }
+    expect(await revisions()).toEqual(before)
+  })
+
+  // R24
+  it('uses a short parameter value placeholder', async () => {
+    await open(`${project}/experiments/exp-evaluation/runs/run-baseline`, '.parameter-add')
+    const input = () => inPanel().getByLabelText(t('Parameter value'))
+    expect(input()).toHaveAttribute('placeholder', '参数值')
+    english()
+    expect(input()).toHaveAttribute('placeholder', 'typed value')
+  })
+
+  it('names the browser tab after the app, not one page', () => {
+    expect(new DOMParser().parseFromString(indexHtml, 'text/html').title).toBe('Personal Workspace')
   })
 })

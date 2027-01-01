@@ -1728,4 +1728,8 @@ export const en={
   "{count} bytes": "{count} bytes",
   "N/A": "N/A",
   "current-browser": "current-browser",
+  "passed|deadline": "passed",
+  "Passed|deadline": "Passed",
+  "Needs review|requirement": "Needs review",
+  "target|link": "target",
 } as const
