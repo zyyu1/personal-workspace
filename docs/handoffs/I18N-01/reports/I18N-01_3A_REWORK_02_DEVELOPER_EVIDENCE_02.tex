@@ -1,0 +1,180 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Sans CJK SC}
+\setmonofont{DejaVu Sans Mono}[Scale=0.84]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{array,longtable,booktabs,xurl,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\sloppy
+\title{I18N-01 阶段 3A 第二轮返修 · 开发证据 02 · DONE}
+\author{yu ziyi · Execution}
+\date{2027-01-01（Europe/Berlin）}
+\begin{document}
+\maketitle
+
+\textbf{结论：DONE。} 授权范围内的修复已全部完成，R1 至 R18 均有旧代码失败、新代码通过的证据。本地 436/436 通过，自然首次 CI 一次成功。另按附录 10 §3 直接修了 4 处同类漏译，见 §4。
+
+本文为开发自测，不代表 G2 或独立 QA 结论。第一份报告（seq14 STOP）保留不变。
+
+\section{锚点}
+{\small
+\begin{longtable}{p{0.2\linewidth}p{0.74\linewidth}}
+\toprule 项目 & 值 \\ \midrule
+\endhead
+任务 & \texttt{I18N-01-3A-REWORK-02}，\texttt{PM\_TO\_EXECUTION.md@28}，blob \nolinkurl{e7d688b350f1a9e69216a351176824a586b4cfc3} \\
+授权 & 附录 08、09、10（10 的 blob \nolinkurl{deab7b95f87493bdef010726afe915380be23dea}），DEC-20、22、23、24 均为 A \\
+方案 & 返修方案 02 @\nolinkurl{45774672e08a96608951cbf594c0038746c1bc19} \\
+起点 / tree & \nolinkurl{db24d17f510339c566b225f6e2b42a3c00204261} / \nolinkurl{e9cbbf292f9496126cf3477781f57c3849f640a4} \\
+新 HEAD / tree & \nolinkurl{c15090b678a07fe6bc9ff23f109dd3ab52189832} / \nolinkurl{f0c06dbf26094ff1cd80ce6a8111f988e43a16ee} \\
+直接父 & \nolinkurl{669499d528dd4f0865a382608621704e8817fe11} \\
+PR / Issue & \href{https://github.com/zyyu1/personal-workspace/pull/22}{PR \#22} OPEN / DRAFT，Issue \#21 OPEN \\
+\bottomrule
+\end{longtable}}
+由提交 seq14 的原执行窗口继续。继续前和推送前各核对一次，候选与 PR head 均为起点，工作区无改动。未接触用户电脑或其他会话。
+
+\section{提交与文件}
+三个普通提交，作者 yu ziyi，一次推送，未 amend、rebase 或强推。每个提交单独通过 typecheck；第一个提交 419/419 通过，最终 436/436 通过。
+
+{\small
+\begin{longtable}{p{0.47\linewidth}p{0.47\linewidth}}
+\toprule 提交 & 内容 \\ \midrule
+\endhead
+\nolinkurl{f4f16a6f7ae24dc80091fa34d9a47bfca021e82d} & 成功提示与错误分离，补齐可达文案、ZIP 原因、资料与投稿标签（方案文件 1–10 与两个测试文件） \\
+\nolinkurl{669499d528dd4f0865a382608621704e8817fe11} & 时间线、日历、概览、资料来源、运行时间（文件 11–18、第 22 个文件与两个测试文件） \\
+\nolinkurl{c15090b678a07fe6bc9ff23f109dd3ab52189832} & 工具栏样式（\texttt{styles.css} 末尾追加 16 行） \\
+\bottomrule
+\end{longtable}}
+
+相对起点共改 \textbf{22 个已有文件}，与白名单逐一相同，无新增或删除。词典由各 1613 键增至各 \textbf{1729 键}：方案 97，附录 09 的 5，附录 10 的 11，直接修复 3。原 12 个测试文件、依赖、锁文件、workflow、smoke、持久化、种子和数据结构均未改。两个 I18N 测试文件中只删去附录 09 §3 指定的那条标题豁免，其余已有断言原样保留。
+
+\section{R1 至 R18}
+方法：把最终测试文件放到起点源码上运行，\textbf{114 项失败、322 项通过}；同一组 436 项在新代码上全部通过。R15 为浏览器测量，见 §5。
+
+{\small
+\begin{longtable}{p{0.07\linewidth}p{0.45\linewidth}p{0.4\linewidth}}
+\toprule 编号 & 起点源码上的失败 & 新代码验证 \\ \midrule
+\endhead
+R1 & 六项投稿操作已写入数据，提示却为“操作未完成：”加英文 & 先核对数据，再核对整句中文 \\
+R2 & 解除关联、修复、关联说明、未选文件四句同上 & 同上 \\
+R3 & 在 R1、R2 的中文阶段先失败 & 切到英文为原句，数据不变 \\
+R4 & 比较提示带失败前缀，字段名为 \texttt{unit} 等英文 & 五条提示与三种选择提示均为中文，回退为空 \\
+R5 & 未知错误没有登记为回退 & 已登记；原断言不变 \\
+R6 & 源码中 98 句无中文，清单只应有 40 句 & 剩余恰为方案 §3.5 的 40 句，逐句一致 \\
+R7 & 无效资料 ID、加载失败、实验与运行名称、\texttt{ftp} 网址、“Year 必须是正数”、非 ZIP 等为英文或夹英文 & 整句中文，投稿数不变，年份、满分、时长、得分均已翻译 \\
+R8 & \texttt{Unable to save tasks: …} 整句英文 & 显示“无法保存‘任务’数据”“无法保存‘课程学习’数据” \\
+R9 & 两条原因整串英文并带前缀 & 中文以“；”连接，英文逐字不变 \\
+R10 & 回退 \texttt{fixed-event}、\texttt{submission-deadline}，日历标题漏译 & 日程、三种回顾分组、2027 年 2 月与 3 月日历均无漏译和回退 \\
+R11 & 41 个取值（38 个枚举与 3 个时间线值）和真实页面抽查均回退 & 全部有译文，四处页面抽查无回退 \\
+R12 & 日历事件名、资料来源、学期示例为英文 & 已译；会议名、同名 ZIP 和同形任务标题不变 \\
+R13 & 表头“样卷”，页签“复习” & “样本”“回顾”；试卷仍为“样卷”，学习仍为“复习” \\
+R14 & 运行表、详情、观察记录显示 \texttt{…Z} 原值 & 双语均本地化，编辑框仍为 \texttt{2026-11-16T09:00}，存储值不变；28 条路由均检查 \\
+R15 & 72 个状态中 38 个有截断 & 72 个状态均无截断，见 §5 \\
+R16 & 四种来源和投稿目标关联名为英文 & 已译；六种产品或连接器名、同名任务关联不变 \\
+R17 & 概览显示 \texttt{Abstract registration (Demo)}，被旧豁免掩盖 & 显示“摘要注册（演示）”，收紧后的扫描器能报出旧英文 \\
+R18 & 附录 10 的 11 项与 §4 各项为英文 & 见 §4；同名用户内容不译，存储值不变 \\
+\bottomrule
+\end{longtable}}
+
+seq14 的 7 份真实 ZIP 样例在新代码上重跑：全部为中文、无前缀、无回退，英文与原来逐字相同。
+
+\section{按附录 10 §3 直接修复的 4 处}
+译文请 G2 复核。四处均只改显示，存储值不变，并已先红后绿。
+
+{\small
+\begin{longtable}{p{0.15\linewidth}p{0.14\linewidth}p{0.33\linewidth}p{0.28\linewidth}}
+\toprule 英文原值 & 中文 & 位置 & 发现方式 \\ \midrule
+\endhead
+\texttt{15 bytes} 一类大小 & 15 字节 & 资料列表、资料详情、课程资料详情的“大小” & 通读白名单源码 \\
+\texttt{N/A} & 不适用 & \texttt{SubmissionInspector} 要求清单的状态选项 & 通读白名单源码 \\
+\texttt{manual} 等运行来源 & 手动（沿用已有键） & \texttt{RunInspector} 的只读“来源”框 & 现有扫描不读输入框的值，通读源码发现 \\
+\texttt{current-browser} & 当前浏览器 & \texttt{ResourceInspector} 的资料位置 & 修复后走查中文界面 \\
+\bottomrule
+\end{longtable}}
+
+走查在 jsdom 中进行，覆盖 72 个页面、面板和对话框状态，并读取输入框的值，回退为 0。除上表最后一项外，没有再发现应用自带英文。走查在修复该项之前运行了一次，使用 Node 22，不能证明绝无遗漏。
+
+扫描器另有一处收紧：旧的通用拆分规则会把日历标题 \texttt{Atlas Research Conference · Abstract registration} 的两段都当作演示数据放行，现已改用附录 09 §3 的规则。没有新增技术词，也没有放宽旧豁免。
+
+\section{R15 · 真实构建测量}
+自带 Chromium 159.0.8154.112，普通用户 \texttt{ubuntu}，沙箱开启。起点与新构建各测 72 个状态：宽 1440、1280、1024、768、390、375，双语，资料中心两个路由与会议浏览，面板开和关。
+
+{\small
+\begin{longtable}{p{0.5\linewidth}p{0.2\linewidth}p{0.2\linewidth}}
+\toprule 项目 & 起点 & 新构建 \\ \midrule
+\endhead
+有截断的状态 / 控件 & 38 / 110 & 0 / 0 \\
+1440 资料中心“任意可用状态”“任意关联对象”（需 156 px） & 128.5 px & 不截断 \\
+1440 会议浏览、面板打开，搜索占位（需 210 px） & 196 px & 不截断 \\
+1440 会议浏览、面板打开，“已关注”（需 91 px） & 22 px，被面板遮住 & 完整可见 \\
+375 会议浏览“全部会议/期刊类型”（需 176 px） & 157.5 px & 不截断 \\
+选中最长选项时会截断的下拉 & 102 & 0 \\
+1280 及以上被遮住的控件 & 42 & 0 \\
+主区横向溢出（768 除外） & 最大 476 px & 0 \\
+\bottomrule
+\end{longtable}}
+3A 的四个反例均在起点复现。1440 与 1280 的截图已查看，版面正常，代价是工具栏会多一至两行。
+
+\textbf{保留问题：} 768 宽的会议浏览主区横向溢出 32 px，起点与新构建相同，控件文字不截断。768 不在 R15 规定宽度内，也不由方案样式覆盖，未处理。
+
+\section{全量检查与 CI}
+{\small
+\begin{longtable}{p{0.3\linewidth}p{0.64\linewidth}}
+\toprule 检查 & 结果 \\ \midrule
+\endhead
+typecheck、build & 通过 \\
+lint & 0 错误，12 条 warning，与起点相同 \\
+测试 & 14 个文件 436/436（原 317 项保留，新增 119 项） \\
+\texttt{git diff -{}-check} & 对 \texttt{origin/main} 通过 \\
+原样 browser smoke & 30/30，焦点 15/15 \\
+首屏 JS（Vite gzip 之和） & 184.59 kB → \textbf{188.94 kB}，增加 4.35 kB \\
+CSS gzip & 19.73 kB → 19.82 kB \\
+自然首次 CI & I18N-01 CI，\texttt{pull\_request}，attempt 1，run 53182749335，\href{https://github.com/zyyu1/personal-workspace/actions/runs/53182749335/job/164689995380}{job 164689995380}，全部步骤成功，Tested HEAD 与新 HEAD 一致，436/436，smoke 30/30。未重跑 \\
+\bottomrule
+\end{longtable}}
+体积增量高于方案估算的约 2.5 kB，主要来自两份词典（源文件 gzip 合计约增 3.7 kB）。DEC-21 未设上限。
+
+\section{偏差与过程记录}
+\begin{itemize}
+\item \textbf{样式多一项。} 方案 §4.5 的资料工具栏样式在 1280 开面板时会使仅含下拉框的一行高度塌到约 23 px。已补 \texttt{min-block-size: 42px}，与方案给会议浏览的写法相同，之后重新构建并全部重测。
+\item \textbf{曾误用 Node 22。} 几次本地中间运行漏设 Node 24 路径，三项原有 ZIP 测试因此失败，与 workflow 注释记录的已知现象一致。这些结果已作废，除 §4 的走查外，本文的检查、测试和红绿结果都在 Node 24.24.0 下重新取得；R15 所测产物与 Node 24 重新构建的产物逐字节相同。
+\item \textbf{测试夹具修正。} 首轮红灯中有一项因按钮名取错语言而失败，已修正后重跑，不计入证据。
+\item 授权偏差：除上述样式一项外无。
+\end{itemize}
+
+\section{未验证与已知限制}
+\begin{itemize}
+\item 文案、提示和时间的回归在 jsdom 中进行；真实浏览器只做了 R15 与原样 smoke。
+\item “用户取消选择文件夹”按 Chromium 公开文案匹配，未用真实选择器验证。
+\item jsdom 不产生 \texttt{unhandledrejection}，R8 的任务页用例把服务的真实错误转发为该事件。
+\item O-3、O-4 按授权未处理，也未增加扫描豁免。
+\item 冻结第 18、19 行仍为 NOT VERIFIED。Execution 未评 20 行。
+\item \textbf{观察，未改：} 在没有数据集的运行中填写数据集版本或划分时，\texttt{RunInspector} 会把当前语言的“未知 / Unknown”写入数据集名称。起点即如此，属写入数据的行为，不在本轮范围。仅静态阅读，未运行验证。
+\end{itemize}
+
+\section{仓外证据 SHA-256}
+{\footnotesize
+\begin{longtable}{p{0.27\linewidth}p{0.68\linewidth}}
+\toprule 文件 & SHA-256 \\ \midrule
+\endhead
+\nolinkurl{red-final.json} & \nolinkurl{7d26e6ea2aceefb216b93d1bec122c88f73abe3b1fb36a7fb24329eb9cff9b79} \\
+\nolinkurl{f-test.json} & \nolinkurl{2fa4d96ebfce85209a13e6819939542b6dae9a2831b7a3158db688894f87f1a5} \\
+\nolinkurl{c1-test.json} & \nolinkurl{e2b3c10a2f63b65ddb686634b82ad4ea010facd0190130aed0e88c8f3e19d82a} \\
+\nolinkurl{f-build.log} & \nolinkurl{f563453fca8c2b7a42bb68c82532b39069e9d78609c2be9916ce8dce09eb0291} \\
+\nolinkurl{smoke.log} & \nolinkurl{45a9efff55e8f51f6ce078ee3e0a4b0950f7304c2ef8dbd56fd4411eff21a008} \\
+\nolinkurl{ci.log} & \nolinkurl{18440a30f755aac54ab8fc6406c7c61774a2ec2cbeabf0401f60c8b1c73648a1} \\
+\nolinkurl{r15/measure.mjs} & \nolinkurl{eccd0b6156edea34fe40a042afa517c63ff8821ae822498533744ebec58dacbd} \\
+\nolinkurl{r15/old.json} & \nolinkurl{8e4996a3605a075e3eb65571fdff3b68af25dcf6a21eb4c8f80239383bc4533b} \\
+\nolinkurl{r15/new.json} & \nolinkurl{6e754f6fa18aef13aa13fb1a7eaed458fa875ee99bfb3a40e928ecff09cb8656} \\
+\nolinkurl{probe-zip-new.jsonl} & \nolinkurl{cc6f5108d2417be82b03ad885142e152cbd938cb88c0904c783e2b37db9b7a61} \\
+\nolinkurl{explore.txt} & \nolinkurl{4a0c3662bd16debce14d6aea5be08c6c6212ca08482ad5db56bf670867057e89} \\
+\bottomrule
+\end{longtable}}
+仓外文件只在本执行会话内，仓库中只有本报告。
+
+\end{document}
