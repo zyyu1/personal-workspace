@@ -1,6 +1,6 @@
-# I18N-01 · DEC-23（待决）· 是否把两处同类英文一并修掉
+# I18N-01 · DEC-23=A · 两处同类英文一并修掉
 
-PM · 2027-01-01 · **尚未决定，本文不构成授权。**
+PM · 2027-01-01 · **已决定：DEC-23=A。** 用户 2027-01-01 18:27:44 CET 原话“两处都修（推荐）”。执行以[附录 09](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_09.md) 与 `PM_TO_EXECUTION` seq26 为准，seq25 未执行即被取代。以下保留呈报时的选项。
 
 Design 在[返修方案 02 §7](https://github.com/zyyu1/personal-workspace/blob/45774672e08a96608951cbf594c0038746c1bc19/docs/handoffs/I18N-01/I18N-01_STAGE3A_REMEDIATION_02_DESIGN.md) 中另外发现两处中文界面仍显示英文的地方。它们不在 3A 报告内，因此不属于 DEC-20 已批准的范围。PM 已在候选源码中确认两处都会显示给用户。
 
