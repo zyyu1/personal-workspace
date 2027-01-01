@@ -11,6 +11,7 @@ import { ExperimentRepository } from '../features/research/experiments/services/
 import { LiteratureLibrary } from '../features/research/literature/components/LiteratureLibrary'
 import { LiteratureService } from '../features/research/literature/services/literatureService'
 import { AddResourceDialog } from '../features/research/resources/components/AddResourceDialog'
+import { PlanningService } from '../features/research/planning/services/planningService'
 import { SubmissionInspector } from '../features/research/submissions/components/SubmissionInspector'
 import { SubmissionService } from '../features/research/submissions/services/submissionService'
 import { CourseResourceInspector } from '../features/study/components/CourseResourceInspector'
@@ -937,5 +938,106 @@ describe('rework 02: labels this app stored itself', () => {
       snapshot={{ ...snapshot, submissions: [other] }}/></MemoryRouter>)
     expect(event()[0]).toMatch(/ · Current user$/)
     expect(event()[1]).toBe('Receipt missing; not externally verified.')
+  })
+})
+
+describe('rework 02: event names, source labels and word choice', () => {
+  beforeEach(async () => { await resetStores(); await PlanningService.reset(); fallbacks.clear() })
+  afterEach(async () => { vi.useRealTimers(); await resetStores() })
+  const complete = () => expect([...fallbacks]).toEqual([])
+  const titles = () => [...document.querySelectorAll('.calendar-item h3')].map(item => item.textContent)
+
+  // R12
+  it.each([
+    ['2027-02-10', ['Atlas Research Conference · 摘要注册', 'Atlas Research Conference · 长文'],
+      ['Atlas Research Conference · Abstract registration', 'Atlas Research Conference · Full paper']],
+    ['2027-03-10', ['Atlas Research Conference · 补充材料'], ['Atlas Research Conference · Supplementary']],
+  ])('localises only the event name of calendar deadlines on %s', async (day, zh, en) => {
+    const stored = await GlobalCalendarService.query()
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(day + 'T12:00:00') })
+    await GlobalTaskService.create({ projectId: 'adaptive-agents', title: 'Atlas · Full paper', stage: 'Paper writing',
+      taskType: 'writing', dueDate: day })
+    act(() => setLocale('zh-CN'))
+    renderRoute('/calendar')
+    await waitFor(() => expect(titles()).toHaveLength(zh.length + 1), { timeout: 4000 })
+    expect(titles()).toEqual(expect.arrayContaining([...zh, 'Atlas · Full paper']))
+    complete()
+    fireEvent.click(screen.getByRole('button', { name: 'English' }))
+    expect(titles()).toEqual(expect.arrayContaining([...en, 'Atlas · Full paper']))
+    const deadlines = (rows: CalendarItem[]) => rows.filter(row => row.sourceType === 'submission-deadline')
+    expect(deadlines(await GlobalCalendarService.query())).toEqual(deadlines(stored))
+  })
+
+  it('localises the library source of a course resource, but not a ZIP with the same name', async () => {
+    await StudyCourseService.addExistingResource(offering, 'r-survey-url')
+    await StudyCourseService.confirmManifest(offering, { ...preview, sourceKind: 'archive', sourceLabel: 'Global Resource Library',
+      entries: preview.entries.map(entry => ({ ...entry, size: 15 })) })
+    act(() => setLocale('zh-CN'))
+    renderRoute(`/study/courses/${offering}/materials`)
+    await waitFor(() => expect(document.querySelectorAll('.course-material-row:not(.head)')).toHaveLength(2), { timeout: 4000 })
+    const row = (title: string) => [...document.querySelectorAll('.course-material-row:not(.head)')]
+      .find(item => item.querySelector('strong')?.textContent === title)!
+    const source = (title: string) => row(title).querySelector(':scope > span')!.textContent
+    const fact = (name: string) => [...inspector().querySelectorAll('dt')].find(item => item.textContent === name)!.nextElementSibling!.textContent
+    expect([source('Autonomous Agents survey'), source('evaluation-config.yaml')]).toEqual(['全局资料库', 'Global Resource Library'])
+    fireEvent.click(row('evaluation-config.yaml').querySelector('button')!)
+    await waitFor(() => expect(fact('来源')).toBe('Global Resource Library'))
+    expect(fact('大小')).toBe('15 字节')
+    fireEvent.click(row('Autonomous Agents survey').querySelector('button')!)
+    await waitFor(() => expect(fact('来源')).toBe('全局资料库'))
+    switchPanel(/^English/)
+    expect([source('Autonomous Agents survey'), fact('Source')]).toEqual(['Global Resource Library', 'Global Resource Library'])
+    const view = await StudyCourseService.getOffering(offering)
+    expect(view!.sources.map(item => item.label)).toEqual(['Global Resource Library', 'Global Resource Library'])
+  })
+
+  it('localises the origin of a course resource without a source', async () => {
+    const resource = (await GlobalResourceService.get('resource-eval-config'))!
+    act(() => setLocale('zh-CN'))
+    const view = render(<CourseResourceInspector resource={resource} onClose={vi.fn()} onMark={vi.fn()}
+      onCreateTask={vi.fn()} onStartTimer={vi.fn()} onOpen={vi.fn()}/>)
+    expect(text('.study-inspector-facts dd')).toBe('本地')
+    act(() => setLocale('en'))
+    view.rerender(<CourseResourceInspector resource={resource} onClose={vi.fn()} onMark={vi.fn()}
+      onCreateTask={vi.fn()} onStartTimer={vi.fn()} onOpen={vi.fn()}/>)
+    expect(text('.study-inspector-facts dd')).toBe('local')
+  })
+
+  it('localises the term example', async () => {
+    act(() => setLocale('zh-CN'))
+    renderRoute('/study/courses')
+    fireEvent.click(await screen.findByRole('button', { name: t('Add course') }))
+    const term = document.querySelector('input[name="term"]')
+    expect(term).toHaveAttribute('placeholder', '例如 2026/27 冬季学期')
+    fireEvent.click(screen.getByRole('button', { name: 'English' }))
+    expect(term).toHaveAttribute('placeholder', 'Winter 2026/27')
+    complete()
+  })
+
+  // R13
+  it('heads the run sample size with 样本', async () => {
+    act(() => setLocale('zh-CN'))
+    renderRoute(`${project}/experiments/exp-evaluation/compare?runs=run-baseline,run-reflection`)
+    await waitFor(() => expect(text('.compare-table th:last-child')).toBe('样本'), { timeout: 4000 })
+    fireEvent.click(screen.getByRole('button', { name: 'English' }))
+    expect(text('.compare-table th:last-child')).toBe('Sample')
+  })
+
+  it('names the timeline review 回顾', async () => {
+    act(() => setLocale('zh-CN'))
+    renderRoute(`${project}/timeline`)
+    const tabs = () => [...document.querySelectorAll('.timeline-tabs button')].map(item => item.textContent)
+    await waitFor(() => expect(tabs()).toEqual(['路线图', '日程', '回顾']), { timeout: 4000 })
+    fireEvent.click(screen.getByRole('button', { name: 'English' }))
+    expect(tabs()).toEqual(['Roadmap', 'Schedule', 'Review'])
+  })
+
+  it('keeps 样卷 for papers and 复习 for study', async () => {
+    act(() => setLocale('zh-CN'))
+    renderRoute(`/study/courses/${offering}/exams`)
+    fireEvent.click(await screen.findByRole('tab', { name: t('Past Papers') }, { timeout: 4000 }))
+    expect(within(screen.getByLabelText(t('Paper kind'))).getByRole('option', { name: '样卷' })).toHaveValue('sample')
+    expect(t('Review')).toBe('复习')
+    complete()
   })
 })

@@ -3,9 +3,10 @@ import { AddResourceDialog } from '../features/research/resources/components/Add
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import ts from 'typescript'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
 import { ExperimentRepository } from '../features/research/experiments/services/experimentRepository'
+import { PlanningService } from '../features/research/planning/services/planningService'
 import { SubmissionService } from '../features/research/submissions/services/submissionService'
 import { StudyCourseService } from '../features/study/services/studyCourseService'
 import { StudyExamService } from '../features/study/services/studyExamService'
@@ -162,6 +163,8 @@ const dataNodes = [
   '.resource-table td', '.resource-card :is(strong,small)', '.library-summary h2',
   '.timeline-module :is(.deadline-detail strong,.stage-dates input)', 'dd.mono',
   '.calendar-page :is(option,.calendar-item strong)',
+  '.calendar-item h3', '.agenda-item.fixed > span > strong', '.agenda-item > span > strong', '.review-table td:first-child',
+  '.schedule-backlog > button > :is(strong,small)',
 ].join(',')
 const attributeNames = ['aria-label', 'title', 'placeholder', 'alt']
 type Fragment = { text: string; element: Element; node?: Node; attribute?: string }
@@ -186,9 +189,16 @@ function visibleStrings(): Fragment[] {
   return found
 }
 
+/** "<venue> · <event>": the venue is demo data, the event name belongs to the app and must be translated. */
+const deadlineTitles = '.milestone-row strong, .calendar-item h3, .agenda-item.fixed > span > strong'
+
 function isFixtureValue(text: string, element: Element) {
   const value = text.replace(/^(?:·\s*)|(?:\s*·)$/g, '').trim()
   if (fixtureData.has(value)) return true
+  const separator = value.lastIndexOf(' · ')
+  if (separator >= 0 && element.matches(deadlineTitles)) {
+    return fixtureData.has(value.slice(0, separator)) && !/[A-Za-z]/.test(value.slice(separator))
+  }
   if (element.matches('.evidence-row small')) {
     const verifier = value.match(/^(.+) 于 [\d/]+ 核实$/)?.[1]
     if (verifier && fixtureData.has(verifier)) return true
@@ -197,8 +207,6 @@ function isFixtureValue(text: string, element: Element) {
     const unit = value.match(/^[\d.]+\s+(.+)$/)?.[1]
     if (unit && fixtureData.has(unit)) return true
   }
-  if (element.closest('.project-deadline, .overview-grid') && element.matches('strong') &&
-      value === 'Atlas Research Conference · Abstract registration (Demo)') return true
   if (element.matches('.status-event small') && fixtureData.has(value.split(' · ').at(-1) ?? '')) return true
   const composite = value.replace(/\s\+\d+$/, '').split(/ · |, /)
   if (composite.length > 1 && composite.every(part => fixtureData.has(part))) return true
@@ -257,6 +265,8 @@ const controlDataFields: [control: string, field: string][] = [
   ['button.target-card','.target-grid button.target-card > :is(h4,p,.risk-note)'],
   ['button.resource-card','.resource-mobile-list button.resource-card > small,.resource-mobile-list button.resource-card > div:first-child > span > strong'],
   ['button.exam-card','.exam-card-grid button.exam-card > .exam-card-head > strong'],
+  ['button.agenda-item','button.agenda-item > span > strong'],
+  ['.schedule-backlog > button','.schedule-backlog > button > strong'],
 ]
 
 function isRunSummaryUnit(node: Node | undefined) {
@@ -277,6 +287,8 @@ function isDataField(element: Element, node: Node | undefined) {
   if (control.matches('button.run-summary-row') && element.matches('button.run-summary-row > span > small')) {
     return isRunSummaryUnit(node)
   }
+  // "<stage> · due date unchanged": only the leading stage name is data.
+  if (element.matches('.schedule-backlog > button > small')) return node === element.firstChild
   return controlDataFields.some(([owner, field]) => control.matches(owner) && element.matches(field))
 }
 
@@ -379,6 +391,8 @@ function assertCoverage(leaks: string[], missing: string[]) {
   expect({ leaks, fallbacks: missing }).toEqual({ leaks: [], fallbacks: [] })
 }
 
+/** A stored UTC instant such as 2026-11-16T09:00:00Z shown as is. */
+const rawInstant = /\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z\b/
 const EXPERIMENT = `${PROJECT}/experiments/exp-evaluation`
 const routes: Array<[route: string, ready: string, tab?: string]> = [
   ['/research/venues/venue-atlas/opportunities/opp-atlas-main', '.submission-inspector'],
@@ -450,6 +464,7 @@ describe('Chinese coverage',()=>{
     const results = visibleStrings().map(fragment => ({ fragment, words: untranslated(fragment, context) }))
     const leaks = languageLeaks(results)
     const missing = [...fallbacks]
+    expect(results.filter(({ fragment }) => rawInstant.test(fragment.text)).map(({ fragment }) => fragment.text)).toEqual([])
     if (route === overview) {
       const titles = rows.map(({ strong }) => {
         const matches = results.filter(({ fragment }) => fragment.node === strong?.firstChild)
@@ -928,4 +943,133 @@ describe('values shown through the dictionary', () => {
     await ExperimentRepository.updateRun('adaptive-agents', 'exp-evaluation', 'run-baseline', { status: 'queued' })
     await shows(`${EXPERIMENT}/compare?runs=run-baseline,run-reflection`, '.compare-table', '排队中')
   }, 15000)
+
+  // R18: the same kind of text, found while implementing
+  it('localises the run source and keeps the stored value', async () => {
+    renderAt(`${EXPERIMENT}/runs/run-baseline`)
+    const source = await screen.findByLabelText('来源')
+    expect(source).toHaveValue('手动')
+    switchLanguage('English')
+    expect(source).toHaveValue('manual')
+    expect((await ExperimentRepository.getRun('adaptive-agents', 'exp-evaluation', 'run-baseline'))?.sourceKind).toBe('manual')
+  })
+})
+
+describe('schedule, calendar and recorded times', () => {
+  afterEach(async () => { vi.useRealTimers(); await PlanningService.reset(); await ExperimentRepository.reset() })
+  const scan = () => {
+    assertCoverage(languageLeaks(), [...fallbacks])
+    expect(visibleStrings().map(item => item.text).filter(text => rawInstant.test(text))).toEqual([])
+  }
+  const tab = (index: number) => fireEvent.click(document.querySelectorAll('.timeline-tabs button')[index])
+
+  // R10
+  it('has no untranslated text or fallback in the schedule and every review grouping', async () => {
+    renderAt(`${PROJECT}/timeline`)
+    await waitFor(() => expect(document.querySelector('.timeline-tabs')).toBeInTheDocument(), { timeout: 4000 })
+    tab(1)
+    await waitFor(() => expect(document.querySelector('.schedule-layout .agenda-item')).toBeInTheDocument())
+    scan()
+    const fixed = () => [...document.querySelectorAll('.agenda-item.fixed')].map(item => [...item.querySelectorAll('strong,small')].map(part => part.textContent))
+    expect(fixed()).toEqual([['Methods review meeting', '11:00–11:45 · 固定事件'],
+      ['Atlas Research Conference · 摘要注册（演示）', '11:59 UTC · 投稿截止日期']])
+    tab(2)
+    await waitFor(() => expect(document.querySelector('.review-table')).toBeInTheDocument())
+    const groups = document.querySelectorAll('.review-view .segmented button')
+    expect([...groups].map(item => item.textContent)).toEqual(['按日期', '按任务', '按阶段'])
+    for (const [index, heading] of ['日期', '任务', '阶段'].entries()) {
+      fireEvent.click(groups[index])
+      expect(document.querySelector('.review-table th')).toHaveTextContent(heading)
+      scan()
+    }
+    tab(1)
+    switchLanguage('English')
+    expect(fixed()).toEqual([['Methods review meeting', '11:00–11:45 · fixed-event'],
+      ['Atlas Research Conference · Abstract registration (Demo)', '11:59 UTC · submission-deadline']])
+  })
+
+  it.each(['2027-02-10', '2027-03-10'])('has no untranslated text or fallback in the calendar on %s', async day => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(day + 'T12:00:00') })
+    renderAt('/calendar')
+    await waitFor(() => expect(document.querySelector('.calendar-item')).toBeInTheDocument(), { timeout: 4000 })
+    scan()
+  })
+
+  // R17
+  it('localises the event name in upcoming milestones and leaves other titles alone', async () => {
+    await PlanningService.createMilestone('adaptive-agents', 'Lab · Full paper (Demo)', '2026-12-20')
+    renderAt(overview)
+    await waitFor(() => expect(document.querySelector('.milestone-row')).toBeInTheDocument(), { timeout: 4000 })
+    const titles = () => [...document.querySelectorAll('.milestone-row strong')].map(item => item.textContent)
+    const others = ['Evaluation protocol review', 'Pilot run checkpoint', 'Internal methods draft', 'Lab · Full paper (Demo)']
+    expect(titles()).toEqual([...others, 'Atlas Research Conference · 摘要注册（演示）'])
+    switchLanguage('English')
+    expect(titles()).toEqual([...others, 'Atlas Research Conference · Abstract registration (Demo)'])
+  })
+
+  it('reports an English event name and accepts only the venue as data', () => {
+    const venue = 'Atlas Research Conference · '
+    render(<><section className="overview-grid"><div className="milestone-row"><strong>{venue}Abstract registration (Demo)</strong>
+      <strong>{venue}摘要注册（演示）</strong></div></section><article className="calendar-item"><h3>{venue}Abstract registration</h3>
+      <h3>{venue}长文</h3><h3>Unknown venue · 长文</h3></article></>)
+    expect(visibleStrings().filter(item => item.element.matches('h3,.milestone-row strong') && item.node === item.element.firstChild)
+      .map(item => untranslated({ ...item, text: item.element.textContent! }))).toEqual([
+      ['Atlas', 'Research', 'Conference', 'Abstract', 'registration', 'Demo'], null,
+      ['Atlas', 'Research', 'Conference', 'Abstract', 'registration'], null, ['Unknown', 'venue']])
+  })
+
+  it('checks the text after the stage name in the backlog', () => {
+    const stage = 'Method design'
+    render(<aside className="schedule-backlog"><button><strong>{stage}</strong><small>{stage} · {'due date unchanged'}</small></button></aside>)
+    expect(visibleStrings().filter(item => /[a-z]/.test(item.text)).map(item => untranslated(item)))
+      .toEqual([null, null, ['due', 'date', 'unchanged']])
+  })
+
+  // R14
+  it('localises recorded times and keeps the edit fields and stored values', async () => {
+    const stored = await ExperimentRepository.listRuns('adaptive-agents', 'exp-evaluation')
+    const view = async (route: string, selector: string, check: (english: boolean) => void) => {
+      setLocale('zh-CN')
+      renderAt(route)
+      await waitFor(() => expect(document.querySelector(selector)).toBeInTheDocument(), { timeout: 4000 })
+      for (const english of [false, true]) {
+        if (english) switchLanguage('English')
+        check(english)
+        expect(visibleStrings().map(item => item.text).filter(text => rawInstant.test(text))).toEqual([])
+      }
+      cleanup()
+    }
+    const content = (selector: string) => document.querySelector(selector)!.textContent!
+    const fact = (root: string, name: string) => [...document.querySelectorAll(`${root} dt`)]
+      .find(item => item.textContent === name)!.nextElementSibling!.textContent!
+    const started = (text: string, english: boolean) => {
+      for (const part of english ? ['Nov 16, 2026', '09:00', 'UTC'] : ['2026年11月16日', '09:00', 'UTC']) expect(text).toContain(part)
+    }
+    await view(`${EXPERIMENT}?tab=runs`, '.runs-page tbody tr', english => {
+      started(content('.runs-page tbody tr:first-child td:nth-child(4)'), english)
+      expect(content('.runs-page tbody tr:first-child td:nth-child(4)')).toContain('09:42')
+    })
+    await view(`${EXPERIMENT}/runs/run-baseline`, '.run-inspector', english => {
+      started(fact('.run-inspector', t('Started')), english)
+      expect(fact('.run-inspector', t('Ended'))).toContain('09:42')
+      const fields = [...document.querySelectorAll<HTMLInputElement>('.run-inspector input[type="datetime-local"]')]
+      expect(fields.map(field => field.value)).toEqual(['2026-11-16T09:00', '2026-11-16T09:42'])
+      expect(content('.run-inspector .observation small')).toContain(english ? '11/16/2026' : '2026/11/16')
+    })
+    await view(`${EXPERIMENT}?tab=notes`, '.observation', english =>
+      expect(content('.observation small')).toContain(english ? '11/16/2026' : '2026/11/16'))
+    await view(`${EXPERIMENT}/runs/run-legacy-cache`, '.run-inspector', english =>
+      expect(fact('.run-inspector', t('Last synced'))).toContain(english ? '11/20/2026' : '2026/11/20'))
+    expect(await ExperimentRepository.listRuns('adaptive-agents', 'exp-evaluation')).toEqual(stored)
+  })
+
+  it('shows a time typed without a zone as typed', async () => {
+    await ExperimentRepository.updateRun('adaptive-agents', 'exp-evaluation', 'run-baseline', { startedAt: '2026-12-01T08:15' })
+    renderAt(`${EXPERIMENT}?tab=runs`)
+    await waitFor(() => expect(document.querySelector('.runs-page tbody tr')).toBeInTheDocument(), { timeout: 4000 })
+    const cell = document.querySelector('.runs-page tbody tr:first-child td:nth-child(4)')!
+    expect(cell.firstChild).toHaveTextContent('2026年12月1日')
+    expect(cell.firstChild).toHaveTextContent('08:15')
+    expect(cell.firstChild).not.toHaveTextContent('UTC')
+  })
 })
