@@ -17,7 +17,7 @@
   - 覆盖全部界面文字、可访问性标签与日期/时间本地化展示；不修改时区/DST 内部计算与考试精度真实性规则。
   - **明确排除：** 不翻译用户录入内容、演示/种子数据、URL、IANA 时区 ID、文件名；不新增依赖；不做 IndexedDB schema 变更或迁移。
 - **权威文档：** [`docs/handoffs/I18N-01/DESIGN_APPROVED.md`](../handoffs/I18N-01/DESIGN_APPROVED.md)、[`EXECUTION_AUTHORIZATION.md`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION.md)、[`ADDENDUM_01`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_01.md)、[`ADDENDUM_02`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_02.md)、[`ADDENDUM_03`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_03.md)、[`I18N-01_STAGE3A_REMEDIATION_DESIGN.md`](../handoffs/I18N-01/I18N-01_STAGE3A_REMEDIATION_DESIGN.md)、[`QA_PLAN.md`](../handoffs/I18N-01/QA_PLAN.md)、[`QA_PLAN_ADDENDUM_01.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_01.md)、[`QA_PLAN_ADDENDUM_02.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_02.md)、[`QA_PLAN_ADDENDUM_03.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_03.md)
-- **当前状态：** **候选 `db24d17f510339c566b225f6e2b42a3c00204261` 独立 3A 不通过，已按 [DEC-20 至 22=A](./I18N-01_STAGE3A_db24d17_DECISIONS.md) 完成第二轮返修，新候选 `9204b671be80e4fd56c8e2bc817ce3f198add2b4` G2 PASS，新的完整 3A 已完成（15 / 3 / 0 / 2，P2=4），[DEC-26 至 29](./I18N-01_STAGE3A_9204b67_DECISIONS.md) 待决；阶段 3B、最终 G3、G4 与合并严格 HOLD**。
+- **当前状态：** **候选 `db24d17f510339c566b225f6e2b42a3c00204261` 独立 3A 不通过，已按 [DEC-20 至 22=A](./I18N-01_STAGE3A_db24d17_DECISIONS.md) 完成第二轮返修，新候选 `9204b671be80e4fd56c8e2bc817ce3f198add2b4` G2 PASS，新的完整 3A 已完成（15 / 3 / 0 / 2，P2=4），[DEC-26 至 29=A](./I18N-01_STAGE3A_9204b67_DECISIONS.md)，返修 03 已派发；阶段 3B、最终 G3、G4 与合并严格 HOLD**。
 - **用户确认记录：** `DEC-2=A`、`DEC-6=A`、`DEC-7`、`DEC-8=A`、`DEC-9=A`、`DEC-12=A`、`DEC-13=A`、`DEC-14=A`、`DEC-15=A`（含 2026-12-29 23:55:57 委托采纳不改冻结条款之推荐方案）
 
 ---
@@ -66,22 +66,22 @@
 ## REQ-006：运行详情的数据集名称无法修改
 
 - **类型：** 现有功能缺陷（与 I18N-01 无关，合并基线 `cec4285` 即有）
-- **优先级：** P2（待用户排期）
+- **优先级：** P2（`DEC-28=A`：I18N-01 合并后与 REQ-007 一起处理）
 - **关联模块：** Research · Experiments
 - **现象：** 在手动运行的详情中修改已有数据集名称时，新输入会被旧值盖回。源码为 `{datasetName: 新值, ...run.dataset}`，旧值排在后面。静态推断：空白时逐字输入只留下第一个字符；先填版本或划分后，名称会一直是 `Unknown`。
 - **预期行为：** 用户输入的名称应被保存。
 - **来源：** Design [技术复审 06 §6](../handoffs/I18N-01/I18N-01_G2_REV06_TECHNICAL_REVIEW.md)，PM 已核对源码。独立 QA 于 `9204b671be80e4fd56c8e2bc817ce3f198add2b4` 复现，与合并基线相同，不计入 I18N-01 的 20 行。
-- **当前状态：** 已登记，未立项，未授权修复。
+- **当前状态：** 已登记并排序，未授权修复。开工前须用户另行批准。
 
 ---
 
 ## REQ-007：日历投稿条目的日期比本地截止日早一天
 
 - **类型：** 现有功能缺陷（与 I18N-01 无关，合并基线 `cec4285` 即有）
-- **优先级：** P2（归属与顺序随 `DEC-28` 待决）
+- **优先级：** P2（`DEC-28=A`：I18N-01 合并后与 REQ-006 一起处理）
 - **关联模块：** 全局日历 · Research Submissions
 - **现象：** AoE 2月14日 23:59 的截止在柏林是 2月15日 12:59，日历显示“14日 · 12:59”。月末的截止还会归到上一个月：AoE 2月28日 23:59 在柏林是 3月1日。
 - **成因：** `globalCalendarService.ts` 的日期取自 AoE 原文，时刻按本地时区显示。概览“近期节点”（`researchProjectService.ts`）的日期取法相同，是否一并调整由 Design 核定。
 - **预期行为：** 同一条目的日期、时刻和月份使用同一时区，并保留 AoE 原文。
 - **来源：** 独立 QA seq6 @9ef1009a2ee27ba42a6d12609f874ca804fdf589，PM 已核对源码。
-- **当前状态：** 已登记，未立项，未授权修复。
+- **当前状态：** 已登记并排序，未授权修复。开工前须用户另行批准。
