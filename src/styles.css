@@ -487,3 +487,119 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 @media(max-width:767px){.exam-card-grid{grid-template-columns:1fr}.exam-create-form>*{flex:1 1 100%!important}}
 /* Module 009 F-01 reconfirmation warnings */
 .exam-review-warning,.calendar-review-warning{margin:8px 0;padding:8px 10px;border:1px solid #e0b25c;border-left-width:4px;border-radius:8px;background:#fff6e0;color:#5c3d00;font-size:.84rem;overflow-wrap:anywhere}.exam-review-warning strong,.calendar-review-warning strong{margin-right:4px}.exam-calendar-status{margin:0 0 10px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface)}.exam-calendar-status p{margin:3px 0;font-size:.84rem;overflow-wrap:anywhere}.exam-review-flag{display:inline-block;padding:1px 7px;border-radius:999px;background:#fff6e0;color:#5c3d00!important;font-weight:600}
+
+/* I18N-01: language switcher in the sidebar footer. */
+.sidebar-foot{flex-wrap:wrap}
+.language-switch{display:flex;gap:4px;flex-basis:100%;margin-top:8px}
+.language-switch button{flex:1;padding:4px 8px;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;cursor:pointer;opacity:.7}
+.language-switch button[aria-pressed="true"]{opacity:1;font-weight:600}
+/* Collapsed rail: keep the switcher reachable, hide only the footer note. */
+@media (min-width:768px) and (max-width:1279px){
+  .sidebar-foot{display:flex;padding:10px 0 0;justify-content:center}
+  .sidebar-foot .status-dot,.sidebar-foot-note{display:none}
+  .language-switch{flex-direction:column;margin-top:0}
+  .language-switch button{padding:4px 0;font-size:.68rem}
+}
+/* The compact shortcuts keep the same names at every sidebar width. */
+.research-shortcuts button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.research-shortcuts button > svg { flex: none; }
+@media (min-width: 768px) and (max-width: 1279px) {
+  .sidebar { overflow-y: auto; }
+  .research-shortcuts {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .research-shortcuts > span { display: none; }
+  .research-shortcuts button {
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+  }
+  .research-shortcuts button > span {
+    display: none;
+    position: fixed;
+    inset-inline-start: var(--sidebar-width);
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    background: var(--card);
+    white-space: nowrap;
+  }
+  .research-shortcuts button:focus-visible > span { display: block; }
+}
+
+.inspector-shell > .inspector-shell-header, .material-wizard > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 8px 12px;
+}
+.inspector-shell-header .language-switch-inline,
+.material-wizard > header .language-switch-inline {
+  grid-column: 1 / -1;
+  justify-self: start;
+  flex-direction: row;
+  margin: 0;
+  font-size: .82rem;
+}
+.language-switch-inline button { min-block-size: 32px; padding: 4px 10px; }
+.language-switch-inline button:focus-visible,
+.research-shortcuts button:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: -2px;
+}
+
+.timeline-module,
+.timeline-module :is(.timeline-two-column, .timeline-card, .milestone-line > span,
+  .timeline-stage, .stage-dates, .quick-add, .deadline-detail, .review-table-card) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.timeline-module .timeline-two-column {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+}
+.timeline-module .milestone-line.editable span { grid-template-columns: minmax(0, 1fr) 145px; }
+.timeline-module :is(.milestone-line.editable, .stage-dates) input {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+.timeline-module :is(.deadline-detail, .timeline-card, .review-table-card) { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .timeline-module .timeline-two-column,
+  .timeline-module .milestone-line.editable span,
+  .timeline-module .stage-dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .timeline-module .milestone-line.editable > svg { flex: none; }
+  .timeline-module .milestone-line.editable { align-items: flex-start; }
+  .timeline-module :is(.roadmap-controls, .segmented, .timeline-tabs, .quick-add) { flex-wrap: wrap; }
+  .timeline-module .timeline-tabs { margin-inline-start: 0; overflow: visible; }
+  .timeline-module .quick-add input { flex-basis: 12rem; }
+}
+
+/* I18N-01: toolbar controls keep their text width and wrap instead of clipping. */
+@media (min-width: 768px) {
+  .resource-toolbar { display: flex; flex-wrap: wrap; }
+  .resource-toolbar .task-search { flex: 1 1 240px; }
+  .resource-toolbar :is(select, .view-switch) { flex: 0 0 auto; max-inline-size: 100%; min-block-size: 42px; }
+  :is(.task-toolbar, .global-task-toolbar) { display: flex; flex-wrap: wrap; }
+  :is(.task-toolbar, .global-task-toolbar) .task-search { flex: 1 1 240px; }
+  :is(.task-toolbar, .global-task-toolbar) select { flex: 0 0 auto; max-inline-size: 100%; min-block-size: 42px; }
+}
+@media (min-width: 1280px) {
+  .with-submission-inspector .venue-filters { display: flex; flex-wrap: wrap; }
+  .with-submission-inspector .venue-filters .task-search { flex: 1 1 280px; }
+  .with-submission-inspector .venue-filters :is(select, .filter-toggle) { flex: 0 0 auto; max-inline-size: 100%; min-block-size: 42px; }
+}
+.filter-toggle { white-space: nowrap; }
+@media (max-width: 767px) {
+  .venue-filters { grid-template-columns: minmax(0, 1fr) max-content; }
+}

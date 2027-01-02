@@ -1,3 +1,4 @@
+import { t, tm } from '../../../../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, CloudOff, Library, RefreshCcw } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -35,8 +36,8 @@ export function LiteratureLibrary({projectId,selectedPaperId,onSelectPaper,onSta
   const closeInspector=()=>{onSelectPaper(undefined);requestAnimationFrame(()=>scrollRef.current?.scrollTo?.({top:listScroll.current}))}
   const selectPaper=(paper:LiteraturePaper)=>{listScroll.current=scrollRef.current?.scrollTop??window.scrollY;onSelectPaper(paper.stableId)}
 
-  if(!snapshot&&!error)return <div className="literature-loading" aria-label="Loading literature library"><span/><span/><span/><span/></div>
-  if(error)return <div className="library-state error"><AlertTriangle/><h2>Literature library unavailable</h2><p>{error}</p><button className="secondary-button" onClick={load}><RefreshCcw/> Retry</button></div>
+  if(!snapshot&&!error)return <div className="literature-loading" aria-label={t('Loading literature library')}><span/><span/><span/><span/></div>
+  if(error)return <div className="library-state error"><AlertTriangle/><h2>{t('Literature library unavailable')}</h2><p>{tm(error)}</p><button className="secondary-button" onClick={load}><RefreshCcw/> {t('Retry')}</button></div>
   if(!snapshot)return null
   const years=[...new Set(snapshot.papers.flatMap(p=>p.year?[p.year]:[]))].sort((a,b)=>b-a)
   const tags=[...new Set(snapshot.papers.flatMap(p=>projectId?p.projectStates[projectId]?.tags??[]:[]))].sort()
@@ -44,12 +45,12 @@ export function LiteratureLibrary({projectId,selectedPaperId,onSelectPaper,onSta
   return <div className={`literature-layout ${selected?'with-paper-inspector':''}`}>
     <CollectionNavigator collections={snapshot.collections} selectedId={filters.collectionId} collapsed={collapsed} onToggle={()=>setCollapsed(!collapsed)} onSelect={id=>setFilters({...filters,collectionId:id})}/>
     <div className="literature-main" ref={scrollRef}>
-      <div className="library-summary"><div><span className="eyebrow">{projectId?'Project literature':'Global literature'}</span><h2>Literature library <span>{papers.length}</span></h2></div><div className="library-switch"><Link to={projectId?'/research/literature':'/research/projects/adaptive-agents/literature'}>{projectId?'Open global library':'Open project library'}</Link></div></div>
-      <div className="connector-banner"><CloudOff/><div><strong>Zotero not connected</strong><span>Showing explicitly labeled demo metadata. Reading state and notes are stored by Workspace.</span></div><button className="secondary-button" disabled title="Connector setup is outside this increment">Connect Zotero</button></div>
-      {offline&&<div className="offline-banner"><CloudOff/> Offline mode · cached metadata remains available.<button onClick={()=>setOffline(false)}>Dismiss</button></div>}
-      <div className="mobile-collection-row"><CollectionPicker collections={snapshot.collections} selectedId={filters.collectionId} onSelect={id=>setFilters({...filters,collectionId:id})}/><button className="secondary-button" onClick={()=>setOffline(!offline)}>{offline?'Go online':'Test offline'}</button></div>
+      <div className="library-summary"><div><span className="eyebrow">{projectId?t('Project literature'):t('Global literature')}</span><h2>{t('Literature library')} <span>{papers.length}</span></h2></div><div className="library-switch"><Link to={projectId?'/research/literature':'/research/projects/adaptive-agents/literature'}>{projectId?t('Open global library'):t('Open project library')}</Link></div></div>
+      <div className="connector-banner"><CloudOff/><div><strong>{t('Zotero not connected')}</strong><span>{t('Showing explicitly labeled demo metadata. Reading state and notes are stored by Workspace.')}</span></div><button className="secondary-button" disabled title={t('Connector setup is outside this increment')}>{t('Connect Zotero')}</button></div>
+      {offline&&<div className="offline-banner"><CloudOff/> {t('Offline mode · cached metadata remains available.')}<button onClick={()=>setOffline(false)}>{t('Dismiss')}</button></div>}
+      <div className="mobile-collection-row"><CollectionPicker collections={snapshot.collections} selectedId={filters.collectionId} onSelect={id=>setFilters({...filters,collectionId:id})}/><button className="secondary-button" onClick={()=>setOffline(!offline)}>{offline?t('Go online'):t('Test offline')}</button></div>
       <LiteratureToolbar filters={filters} onChange={setFilters} onClear={()=>setFilters({...defaults,collectionId:filters.collectionId})} availableYears={years} tags={tags}/>
-      {papers.length?<><PaperTable papers={papers} projectId={projectId} selectedId={selectedPaperId} onSelect={selectPaper}/><PaperCards papers={papers} projectId={projectId} selectedId={selectedPaperId} onSelect={selectPaper}/></>:<div className="library-state empty"><Library/><h2>{emptyCollection?'This collection is empty':'No papers match'}</h2><p>{emptyCollection?'Items added to this Zotero collection will appear after a read-only sync.':'Adjust or clear search and filter criteria.'}</p>{!emptyCollection&&<button className="secondary-button" onClick={()=>setFilters({...defaults,collectionId:filters.collectionId})}>Clear filters</button>}</div>}
+      {papers.length?<><PaperTable papers={papers} projectId={projectId} selectedId={selectedPaperId} onSelect={selectPaper}/><PaperCards papers={papers} projectId={projectId} selectedId={selectedPaperId} onSelect={selectPaper}/></>:<div className="library-state empty"><Library/><h2>{emptyCollection?t('This collection is empty'):t('No papers match')}</h2><p>{emptyCollection?t('Items added to this Zotero collection will appear after a read-only sync.'):t('Adjust or clear search and filter criteria.')}</p>{!emptyCollection&&<button className="secondary-button" onClick={()=>setFilters({...defaults,collectionId:filters.collectionId})}>{t('Clear filters')}</button>}</div>}
     </div>
     {selected&&<PaperInspector paper={selected} projectId={projectId} onClose={closeInspector} onStartTimer={onStartTimer} onCreateExperiment={onCreateExperiment?()=>onCreateExperiment(selected):undefined} onUpdate={async values=>refreshPaper(await LiteratureService.updateProjectState(selected.stableId,projectId!,values))} onCreateTask={async()=>{await LiteratureService.createReadingTask(selected.stableId,projectId!);const fresh=await LiteratureService.getSnapshot();setSnapshot(fresh)}} onUnlink={async()=>{refreshPaper(await LiteratureService.unlinkProject(selected.stableId,projectId!));closeInspector()}}/>}
   </div>

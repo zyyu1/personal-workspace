@@ -1,3 +1,4 @@
+import { t, formatDateTime } from '../../../i18n'
 /**
  * Module 009 civil-date / zoned-time validation.
  *
@@ -115,7 +116,7 @@ export function normalizeExamDate(input:ExamDateInput):NormalizedExamDate{
 export const viewerToday=(now=new Date())=>`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`
 
 export function describeExamDate(value:{datePrecision:DatePrecision;localDate?:string;localTime?:string;timezone?:string;instant?:string}){
-  if(value.datePrecision==='unknown'||!value.localDate)return{label:'Unknown date',detail:'No confirmed date yet'}
-  if(value.datePrecision==='date-only')return{label:value.localDate,detail:'Date known, time unknown'}
-  return{label:`${value.localDate} ${value.localTime} (${value.timezone})`,detail:value.instant?`Your time: ${new Date(value.instant).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}`:'Exact time'}
+  if(value.datePrecision==='unknown'||!value.localDate)return{label:t('Unknown date'),detail:t('No confirmed date yet')}
+  if(value.datePrecision==='date-only')return{label:value.localDate,detail:t('Date known, time unknown')}
+  return{label:`${value.localDate} ${value.localTime} (${value.timezone})`,detail:value.instant?t('Your time: {value}',{value:formatDateTime(value.instant,{dateStyle:'medium',timeStyle:'short'})}):t('Exact time')}
 }
