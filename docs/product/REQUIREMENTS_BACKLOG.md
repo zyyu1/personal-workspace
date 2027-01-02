@@ -17,7 +17,7 @@
   - 覆盖全部界面文字、可访问性标签与日期/时间本地化展示；不修改时区/DST 内部计算与考试精度真实性规则。
   - **明确排除：** 不翻译用户录入内容、演示/种子数据、URL、IANA 时区 ID、文件名；不新增依赖；不做 IndexedDB schema 变更或迁移。
 - **权威文档：** [`docs/handoffs/I18N-01/DESIGN_APPROVED.md`](../handoffs/I18N-01/DESIGN_APPROVED.md)、[`EXECUTION_AUTHORIZATION.md`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION.md)、[`ADDENDUM_01`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_01.md)、[`ADDENDUM_02`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_02.md)、[`ADDENDUM_03`](../handoffs/I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_03.md)、[`I18N-01_STAGE3A_REMEDIATION_DESIGN.md`](../handoffs/I18N-01/I18N-01_STAGE3A_REMEDIATION_DESIGN.md)、[`QA_PLAN.md`](../handoffs/I18N-01/QA_PLAN.md)、[`QA_PLAN_ADDENDUM_01.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_01.md)、[`QA_PLAN_ADDENDUM_02.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_02.md)、[`QA_PLAN_ADDENDUM_03.md`](../handoffs/I18N-01/QA_PLAN_ADDENDUM_03.md)
-- **当前状态：** **候选 `db24d17f510339c566b225f6e2b42a3c00204261` 独立 3A 不通过，已按 [DEC-20 至 22=A](./I18N-01_STAGE3A_db24d17_DECISIONS.md) 完成第二轮返修，新候选 `9204b671be80e4fd56c8e2bc817ce3f198add2b4` G2 PASS，新的完整 3A 已完成（15 / 3 / 0 / 2，P2=4），[DEC-26 至 29=A](./I18N-01_STAGE3A_9204b67_DECISIONS.md)，返修 03 已交付 `f6da7f9db6e2a9b1cca56b235030c23366a1be0a`，G2 建议返工，[DEC-30=A](./I18N-01_G2_f6da7f9_DECISION.md)，返修 04 `94da9cda913b1f66941adf2464fd6c12a5009c50` G2 PASS，完整 3A 已完成（16 / 2 / 0 / 2，P2=2），[DEC-31 至 33](./I18N-01_STAGE3A_94da9cd_DECISIONS.md) 待决；阶段 3B、最终 G3、G4 与合并严格 HOLD**。
+- **当前状态：** **候选 `db24d17f510339c566b225f6e2b42a3c00204261` 独立 3A 不通过，已按 [DEC-20 至 22=A](./I18N-01_STAGE3A_db24d17_DECISIONS.md) 完成第二轮返修，新候选 `9204b671be80e4fd56c8e2bc817ce3f198add2b4` G2 PASS，新的完整 3A 已完成（15 / 3 / 0 / 2，P2=4），[DEC-26 至 29=A](./I18N-01_STAGE3A_9204b67_DECISIONS.md)，返修 03 已交付 `f6da7f9db6e2a9b1cca56b235030c23366a1be0a`，G2 建议返工，[DEC-30=A](./I18N-01_G2_f6da7f9_DECISION.md)，返修 04 `94da9cda913b1f66941adf2464fd6c12a5009c50` G2 PASS，完整 3A 已完成（16 / 2 / 0 / 2，P2=2），[DEC-31 至 33=A](./I18N-01_STAGE3A_94da9cd_DECISIONS.md)，3B 准备中；阶段 3B、最终 G3、G4 与合并严格 HOLD**。
 - **用户确认记录：** `DEC-2=A`、`DEC-6=A`、`DEC-7`、`DEC-8=A`、`DEC-9=A`、`DEC-12=A`、`DEC-13=A`、`DEC-14=A`、`DEC-15=A`（含 2026-12-29 23:55:57 委托采纳不改冻结条款之推荐方案）
 
 ---
@@ -91,7 +91,7 @@
 ## REQ-008：文献筛选栏、运行时间框的版面与投稿时间字段名
 
 - **类型：** 版面缺陷两项、译词一项
-- **优先级：** P2（版面）、P3（译词）。处理时机随 `DEC-31` 待决
+- **优先级：** P2（版面）、P3（译词）。`DEC-31=A`：I18N-01 合并后与 REQ-006、REQ-007 一起处理；若候选因其他原因必须更改，则随那次一并修复
 - **关联模块：** Research · Literature / Experiments / Submissions
 - **现象：**
   1. 文献页在 1440 宽打开论文详情时，“更多筛选”按钮被详情面板盖住 10 px，中文下文字竖排；表格中 PDF 状态与日期文字重叠。1280 宽时按钮被完全盖住。
@@ -100,4 +100,4 @@
 - **成因：** 前两项的样式在合并基线 `cec4285` 即有，I18N-01 未改过。文献筛选栏在 1280 宽及以上不换行。第 3 项为 I18N-01 的译词。
 - **预期行为：** 控件完整可见且不重叠；字段名改为“投稿时间”。
 - **来源：** 独立 QA seq7 @a5c960a464fa38e5eaab21b4f3405969fa8ab582，[报告](https://github.com/zyyu1/personal-workspace/blob/9468a976dc9a0156fb7e29e19ae5d751471ee082/docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_STAGE3A_94da9cd.tex)。
-- **当前状态：** 已登记，未立项，未授权修复。
+- **当前状态：** 已登记并排序，未授权修复。开工前须用户另行批准。
