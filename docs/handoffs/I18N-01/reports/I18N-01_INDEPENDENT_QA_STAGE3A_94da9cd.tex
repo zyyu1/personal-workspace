@@ -1,0 +1,915 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.7cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Sans CJK SC}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{array,longtable,booktabs,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\sloppy
+\title{I18N-01 独立 QA 报告 · 阶段 3A · 94da9cd}
+\author{yu ziyi · Independent Review Only QA}
+\date{2027-01-02（Europe/Berlin）}
+\begin{document}
+\maketitle
+\textbf{仅阶段 3A，阶段 3B 尚未完成，不构成最终 G3 PASS。}
+
+\textbf{结论：3A 执行完成，仍有 2 项 P2 待处理。} 20 行为 \textbf{16 PASS / 2 PARTIAL / 0 FAIL / 2 NOT VERIFIED}，P0=0、P1=0、P2=2。DONE 只表示取证和交付结束。3B、最终 G3 / G4 / G5、Ready、合并和关闭 Issue 均保持 HOLD。
+
+返修 03 与返修 04 的目标（N12 至 N16）在真实浏览器中均已达到，上次 3A 的四项 P2 不再出现。存储数据没有受语言影响。
+
+两项 P2 都是第 14 行的版面问题，合并基线已有同一成因，不会让用户误解状态或数据：文献页在 1440 宽打开详情时，“更多筛选”按钮被挤成竖排；运行详情的开始与结束时间框重叠。第 8 行不给 PASS \textbf{仅因旧版课程记录的考试时间原文（DEC-27=A）}。
+
+\section{任务、锚点与独立性}
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.200\linewidth}>{\raggedright\arraybackslash}p{0.760\linewidth}}
+\toprule 项目 & 值 \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+任务 & \texttt{I18N-\allowbreak{}01-\allowbreak{}QA-\allowbreak{}3A-\allowbreak{}05}，\texttt{PM\_\allowbreak{}TO\_\allowbreak{}QA.\allowbreak{}md} seq=14，依据 DEC-29=A、DEC-30=A \\
+候选 / tree & \texttt{94da9cda913b1f66941adf2464fd6c12a5009c50} / \texttt{d772ab606095ce7c361d2c4922b9da2baabaef1c} \\
+直接父 / 合并基线 & \texttt{f6da7f9db6e2a9b1cca56b235030c23366a1be0a} / \texttt{cec428511eec1060f838feece68f8c32cc83e74d} \\
+PR / Issue & PR \#22 OPEN / DRAFT，未合并；Issue \#21 OPEN \\
+main & \texttt{3b3c6efe336ab369f1ce471846fe5e3a73fe5546}（Board R70），包含 \texttt{d363ffcf129f7f54a9d33e1ad6133e00c81ed3ad} \\
+文件 blob & 派单 \texttt{b59f7dc8aefd07030f4a9b927f520d610e95cfec}；授权 \texttt{012121abb694add8f52ba7ff0574ea3b0af4e60a}；附录 07 \texttt{daac71b1b3872186c49fdfe700468c33ceb973ad}，均一致 \\
+核对时间（CET） & 开工 02:33:54；验证完成 03:36:05；交付前 03:39:06。三次的 PR HEAD、\texttt{refs/\allowbreak{}pull/\allowbreak{}22/\allowbreak{}head}、\texttt{refs/\allowbreak{}heads/\allowbreak{}i18n-\allowbreak{}01}、本地 HEAD 与 tree 均一致，工作区干净 \\
+\end{longtable}}
+执行者为全新 Claude 云会话（Opus 5.6），全新克隆，探针、夹具与日志都在候选仓库之外。未访问用户电脑，未使用其他窗口的工作区、产物、脚本或浏览器配置。开工核对总线时读到了 \texttt{QA\_\allowbreak{}TO\_\allowbreak{}PM.\allowbreak{}md} seq=6 的摘要；上次 3A 报告只在结论形成后查看了开头的排版格式。两者都不抵扣验证。
+
+\section{环境}
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.200\linewidth}>{\raggedright\arraybackslash}p{0.760\linewidth}}
+\toprule 项目 & 值 \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+系统 & Ubuntu 24.04.5 LTS，Linux 6.18.44，KVM；Intel Xeon 2.30 GHz，2 核；内存 15 GiB；时区 Europe/Berlin \\
+Node / npm & \texttt{/\allowbreak{}opt/\allowbreak{}node24} 24.24.0 / 11.21.3，与 CI 相同。每份命令日志首部都有版本与路径 \\
+浏览器 & \texttt{/\allowbreak{}opt/\allowbreak{}pw-\allowbreak{}browsers/\allowbreak{}chromium} 159.0.8154.112，headless，普通用户 \texttt{qa}（uid 30033），未使用 \texttt{-\allowbreak{}-\allowbreak{}no-\allowbreak{}sandbox} \\
+沙箱证据 & \texttt{chrome:\allowbreak{}/\allowbreak{}/\allowbreak{}sandbox}：Namespace、PID、Network、Seccomp-BPF 均为 Yes，“You are adequately sandboxed.”；渲染进程 \texttt{Seccomp:\allowbreak{} 2}（\texttt{00-\allowbreak{}env-\allowbreak{}sandbox.\allowbreak{}log}） \\
+驱动 & 会话自带的 Playwright 1.63.0，未安装任何软件。浏览器只访问 127.0.0.1，探针记录的外部请求为 0 \\
+构建来源 & \texttt{dist} 由候选克隆生成；预览服务的 28 个文件与清单逐一同哈希（\texttt{22-\allowbreak{}served-\allowbreak{}vs-\allowbreak{}dist.\allowbreak{}log}），测试结束后 \texttt{dist} 未变 \\
+对照构建 & 合并基线与 \texttt{9204b67} 在候选仓库外另行构建，只用于判断缺陷是否原有 \\
+\end{longtable}}
+\section{静态检查与 CI}
+\begin{itemize}
+\item{} 提交链 15 个，均为单父、作者 \texttt{yu ziyi}，各提交文件数与附录 07 §1 一致。净差 62 个文件，均为普通文件模式 100644（新增 10，修改 52）。
+\item{} 返修 03 与返修 04 各 8 个文件，与附录 12、13 的白名单一致。两次测试文件分别 +110 / −0 与 +128 / −0，没有删改已有测试。\texttt{9204b67} 至候选为 13 个文件，+272 / −17。
+\item{} 原 12 个测试文件与合并基线逐一同 blob。\texttt{package.\allowbreak{}json}、锁文件、构建配置、\texttt{module-\allowbreak{}009-\allowbreak{}ci.\allowbreak{}yml}、\texttt{src/\allowbreak{}data/\allowbreak{}**} 无差异；无 schema、迁移或种子改动；workflow 只新增 \texttt{i18n-\allowbreak{}01-\allowbreak{}ci.\allowbreak{}yml}；\texttt{setupTests.\allowbreak{}ts} 与 smoke 只有英文偏好初始化；服务目录只有 \texttt{deadlineTime.\allowbreak{}ts}、\texttt{examDates.\allowbreak{}ts} 的显示改动。
+\item{} \texttt{index.\allowbreak{}html} 相对 \texttt{9204b67} 只改标题一行；相对合并基线另有 \texttt{lang=\allowbreak{}"zh-\allowbreak{}CN"} 一行，为冻结设计 §2 的要求。
+\item{} 两份词典各 1736 键，键集相同，无空值，占位符对等。新增 7 个语境键；旧译文只改 \texttt{typed value}（参数值）与 \texttt{reviewed}（已读），英文值无改动。
+\end{itemize}
+CI 原始日志直接读取，没有重跑：
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.130\linewidth}>{\raggedright\arraybackslash}p{0.300\linewidth}>{\raggedright\arraybackslash}p{0.100\linewidth}>{\raggedright\arraybackslash}p{0.160\linewidth}>{\raggedright\arraybackslash}p{0.230\linewidth}}
+\toprule 候选 & run / job & attempt & 测试 & smoke / 步骤 \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{5439bfe} & 51604926292 / 159502590909 & 1 & 252/252 & 30 / 0，成功 \\
+\texttt{cd95f29} & 52572429917 / 162667741261 & 1 & \textbf{失败 257/258} & StudyLearning 用例失败，smoke 30 / 0 \\
+\texttt{cd95f29} & 52572429917 / 162678532026 & 2 & 258/258 & 30 / 0，成功 \\
+\texttt{cd28979} & 52663157818 / 162976258972 & 1 & 284/284 & 30 / 0，成功 \\
+\texttt{48d20ba} & 52748905399 / 163260584839 & 1 & 305/305 & 30 / 0，成功 \\
+\texttt{c768c92} & 52801456906 / 163439717048 & 1 & \textbf{失败 311/312} & 概览页扫描用例失败，smoke 30 / 0 \\
+\texttt{db24d17} & 52884982381 / 163722735609 & 1 & 317/317 & 30 / 0，成功 \\
+\texttt{c15090b} & 53182749335 / 164689995380 & 1 & 436/436 & 30 / 0，成功 \\
+\texttt{9204b67} & 53186494183 / 164701842572 & 1 & 442/442 & 30 / 0，成功 \\
+\texttt{f6da7f9} & 53205246716 / 164761320175 & 1 & 452/452 & 30 / 0，成功 \\
+\textbf{\texttt{94da9cd}} & \textbf{53220584865 / 164809989601} & \textbf{1} & \textbf{469/469} & 30 / 0，全部步骤成功 \\
+\end{longtable}}
+当前候选为 \texttt{pull\_\allowbreak{}request} 触发，Tested HEAD 为 \texttt{94da9cda913b1f66941adf2464fd6c12a5009c50}，14 个测试文件，lint 0 错误 / 12 警告。同一 SHA 的 \texttt{Module 009 CI} run 53220584868 为 skipped，不计为成功。历史两次失败保留，后来的成功不抵消。
+
+\section{命令结果}
+按附录 07 §4 的顺序各执行一次，首轮即最终结果。
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.420\linewidth}>{\raggedright\arraybackslash}p{0.340\linewidth}>{\raggedright\arraybackslash}p{0.100\linewidth}>{\raggedright\arraybackslash}p{0.080\linewidth}}
+\toprule 命令 & 结果 & 耗时 s & 退出码 \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{npm ci} & 227 个包 & 4.41 & 0 \\
+\texttt{npm run typecheck} & 通过 & 7.37 & 0 \\
+\texttt{npm run lint} & 0 错误 / 12 警告 & 2.53 & 0 \\
+\texttt{npm run build} & 通过 & 7.00 & 0 \\
+\texttt{npm test -\allowbreak{}-\allowbreak{} -\allowbreak{}-\allowbreak{}run} & 14 文件，469/469 & 69.18 & 0 \\
+StudyLearning 连续五轮 & 各 24/24 & 1.36–1.42 & 0 \\
+两个 I18N 文件 & 253/253（126 + 127） & 45.05 & 0 \\
+三条 \texttt{git diff -\allowbreak{}-\allowbreak{}check} & 无输出 & 各 ≤0.03 & 0 \\
+原样 \texttt{module-\allowbreak{}009-\allowbreak{}browser-\allowbreak{}smoke.\allowbreak{}mjs} & 30 项，0 失败；归焦 15/15，最长 8 ms & 8.67 & 0 \\
+\end{longtable}}
+\textbf{执行偏差：} 两个 I18N 文件运行期间，QA 同时在仓库外构建了两个对照版本，约重叠 22 秒，未完全做到附录要求的互不重叠。该命令首轮即全部通过，未重跑。
+
+\textbf{体积：} 取 \texttt{dist/\allowbreak{}index.\allowbreak{}html} 的入口与 modulepreload，去重后 5 个 JS。Vite 显示值合计 \textbf{189.05 kB} gzip，与预期一致，是否接受留给 G4。
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.420\linewidth}>{\raggedright\arraybackslash}p{0.140\linewidth}>{\raggedright\arraybackslash}p{0.180\linewidth}>{\raggedright\arraybackslash}p{0.180\linewidth}}
+\toprule 文件 & 原始字节 & Vite gzip kB & Node zlib 默认级别字节 \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{assets/\allowbreak{}index-\allowbreak{}DIsw3d2D.\allowbreak{}js} & 414429 & 123.34 & 122194 \\
+\texttt{assets/\allowbreak{}persistence-\allowbreak{}ycA4Hnzh.\allowbreak{}js} & 195132 & 59.83 & 59611 \\
+\texttt{assets/\allowbreak{}globalResourceService-\allowbreak{}BFp9xhRg.\allowbreak{}js} & 14674 & 3.96 & 3951 \\
+\texttt{assets/\allowbreak{}globalTaskService-\allowbreak{}Cb5Zu-\allowbreak{}Ld.\allowbreak{}js} & 4063 & 1.32 & 1319 \\
+\texttt{assets/\allowbreak{}timeEntryService-\allowbreak{}S7XgGsA-\allowbreak{}.\allowbreak{}js} & 1106 & 0.60 & 603 \\
+合计 & 629404 & 189.05 & 187678 \\
+\end{longtable}}
+对照值（附录所列 Vite 值）：133.66（基线）、183.43（DEC-14）、184.59（DEC-21）、188.93（\texttt{9204b67}）。Node zlib 独立计算的数值略小，只因压缩实现不同。
+
+\section{20 行矩阵}
+除注明外，第 1 至 17、20 行均在真实 Chromium 中以 1440×900、1024×768、390×844、DPR 1、中英双语取证。证据类别：[静] 静态，[自] 自动化测试，[浏] 云端浏览器真实操作，[合] 合成夹具或合成时钟。
+
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.035\linewidth}>{\raggedright\arraybackslash}p{0.100\linewidth}>{\raggedright\arraybackslash}p{0.230\linewidth}>{\raggedright\arraybackslash}p{0.450\linewidth}>{\raggedright\arraybackslash}p{0.120\linewidth}}
+\toprule 行 & 结论 & 预期与步骤 & 实际 & 证据日志 \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+1 & PASS & 全新配置打开；预期中文且 \texttt{lang=\allowbreak{}zh-\allowbreak{}CN} & 三尺寸首访均为中文，\texttt{pws.\allowbreak{}locale} 为空，\texttt{html lang} 为 \texttt{zh-\allowbreak{}CN} & [浏] 30、31 \\
+2 & PASS & 28 个路由、三尺寸只用 Tab / Shift+Tab / Enter / Space 切换；另做 S1 & 84 组均有具名语言组，切换后同一按钮节点获焦，\texttt{aria-\allowbreak{}pressed} 与节点保持；详情内正反循环不离开面板 & [浏] 31、33、48 \\
+3 & PASS & 不刷新中 → 英 → 中，含已显示的提示；S2、N1 & 84 组切换均无刷新，切回后全部文字、属性、输入值逐项相同；提示、错误、忙碌与结果状态即时换译 & [浏][合] 30、34、41、50、51 \\
+4 & PASS & 重载、新标签页、8 种非法值、存储读写异常 & 英文选择保留；非法值均回中文；读、写或访问抛错时仍可切换并跨页保持 & [浏][合] 31 \\
+5 & PASS & 28 个路由加约 70 个动态状态，核对文字、属性、输入值；N3、N4、N5、N8、N9、N12、N15、N16 & 无漏译，语境译词均正确，标题均为 \texttt{Personal Workspace}。另有不影响判定的用词建议，见 P3 & [静][浏][合] 30、42、44、50 \\
+6 & PASS & 空态、离线、警告、校验、错误页；N1、N2、N9 & 整句双语，无“操作未完成”误报，无英文字段名，被拒绝的输入均未写入 & [浏][合] 41、42、43、50 \\
+7 & PASS & \texttt{aria-\allowbreak{}label}、\texttt{title}、地标、读屏文字；跨模块抽样 & 随语言切换，无残留；抽样 48 条见附表 & [静][浏] 30、48、50 \\
+8 & \textbf{PARTIAL} & 月份、星期及全部日期时间；N7、N14 & 日历 12 个月名、星期、日期与时间均随语言变化。旧版课程记录两种语言都显示原文 \texttt{2027-\allowbreak{}02-\allowbreak{}10T08:\allowbreak{}30:\allowbreak{}00Z}。\textbf{不给 PASS 仅因 DEC-27=A 这一项}；演示数据中没有此类记录，以合成记录和源码取证 & [静][浏][合] 43、44 \\
+9 & PASS & 未知、仅日期、精确时间、夏令时缺口与重叠，柏林与上海时区 × 双语 & 未知与仅日期不出现时刻；精确时间保留当地时间与 IANA 时区；缺口被拒绝；重叠须选择，存为 00:30Z 与 01:30Z；四组存储的节点完全相同 & [自][浏] 43 \\
+10 & PASS & 切换前后核对用户输入、演示数据、网址、文件名、IANA、任务与计时标题；同名反例 & 均为原值。名为 Review、Notes、Passed、Failed、\texttt{user-\allowbreak{}selected} 的用户数据不翻译 & [浏][合] 42、44、50、52 \\
+11 & PASS & 每次切换前后导出 IndexedDB；N11；基线数据由候选打开 & 84 组切换前后逐字节相同；版本 1，备份 0；基线写入的业务记录原样保留；合成 v2 数据的迁移结果与备份和基线相同 & [静][浏][合] 30、49、52 \\
+12 & PASS & 词典、零回退、扫描；S3、P2、N3 & 各 1736 键，对等；28 个路由漏译与回退为 0；P2 48/48 & [静][自][浏] 14、23、36 \\
+13 & PASS & 原 12 个文件同 blob；分组测试数 & 469/469；i18n 126、返修 127、StudyLearning 五轮各 24 & [静][自] 14–16、20 \\
+14 & \textbf{PARTIAL} & 三尺寸溢出、截断、遮挡；N6、N13 & 页面根部无横向溢出，任务、资料、会议筛选栏在三个判定宽度全部合格。1440 与 1024 宽有 \textbf{P2-1、P2-2} 两处反例 & [浏] 45–47、54、55 \\
+15 & PASS & 计时、任务、Tab 循环、单次 Escape、原节点归焦 & 键盘 720 项通过；时序 180/180；计时开始、暂停、继续、切换、丢弃正确，模态框后方的面板不被 Escape 关闭 & [浏] 37、48、50、51、53 \\
+16 & PASS & 依赖与体积 & 依赖零新增，锁文件不变；体积已如实报告 & [静] 18、20 \\
+17 & PASS & 候选上的全部检查与 CI & typecheck、lint、build、测试、diff-check、smoke 与自然首次 CI 均通过 & [自][浏] 11–17、21 \\
+18 & \textbf{NOT VERIFIED} & 3A 规定值 & Windows 真机 Guest 走查属于 3B & — \\
+19 & \textbf{NOT VERIFIED} & 3A 规定值 & 没有真实读屏证据，保留 A11Y-SR-1 & — \\
+20 & PASS & 双语完成 007 概览与导入、008 进度与习题、009 考试与往年试卷 & 流程均完成；日历确认警告在考试页、概览、日历三处双语显示，确认日期保留 & [浏] 42–44、49 \\
+\end{longtable}}
+\section{缺陷}
+P0=0，P1=0，\textbf{P2=2}。均未修改候选。
+
+\subsection{P2-1 · 文献页打开详情时，筛选按钮竖排并被面板盖住（第 14 行）}
+\begin{itemize}
+\item{} \textbf{复现：} 1440×900，中文，打开 \texttt{/\allowbreak{}research/\allowbreak{}projects/\allowbreak{}adaptive-\allowbreak{}agents/\allowbreak{}literature?\allowbreak{}paper=\allowbreak{}demo-\allowbreak{}library\%3AREFLEX2}，或在文献页点任一论文。\texttt{/\allowbreak{}research/\allowbreak{}literature} 相同。
+\item{} \textbf{预期：} 按钮文字完整，控件不被详情面板遮住。
+\item{} \textbf{实际：} 工具栏可用宽 486 px，需要 512 px。“更多筛选”被压成 58×75 px、四行竖排，右缘 980 px，越过主区右缘 954 px，被左缘 970 px 的面板盖住 10 px。按钮中部仍可点击。同一状态下，表格中“仅 Windows”与“11月20日”重叠，表头折行。
+\item{} \textbf{合并基线：} 已有同一成因。英文按钮 \texttt{More filters} 被盖住 50 px，表格同样重叠。竖排的样子只在中文出现。\texttt{9204b67} 与候选数值相同。
+\item{} \textbf{影响：} 可读性与操作，不会误解状态或数据。1280 宽时按钮完全被盖住，仅作补充。
+\item{} \textbf{证据：} \texttt{54-\allowbreak{}literature-\allowbreak{}panel.\allowbreak{}log}、\texttt{55-\allowbreak{}occlusion.\allowbreak{}log}、\texttt{shots/\allowbreak{}lit-\allowbreak{}cand-\allowbreak{}zh-\allowbreak{}1440-\allowbreak{}p.\allowbreak{}png}、\texttt{shots/\allowbreak{}lit-\allowbreak{}base-\allowbreak{}en-\allowbreak{}1440-\allowbreak{}p.\allowbreak{}png}。
+\end{itemize}
+\subsection{P2-2 · 运行详情的开始与结束时间框重叠并超出面板（第 14 行）}
+\begin{itemize}
+\item{} \textbf{复现：} 1440×900 或 1024×768，打开 \texttt{/\allowbreak{}research/\allowbreak{}projects/\allowbreak{}adaptive-\allowbreak{}agents/\allowbreak{}experiments/\allowbreak{}exp-\allowbreak{}evaluation?\allowbreak{}tab=\allowbreak{}runs\&run=\allowbreak{}run-\allowbreak{}baseline}，看“编辑手动元数据”。
+\item{} \textbf{预期：} 两个输入框并排且完整，位于面板内。
+\item{} \textbf{实际：} 输入框的固有宽度大于半栏。重叠与超出面板正文的像素见下表，开始时间的末尾或日历图标被盖住。390 宽为单列，正常。
+\item{} \textbf{合并基线：} 相同，逐像素一致。
+\item{} \textbf{影响：} 上方只读的开始、结束时间完整正确，因此不会误解数据；编辑时看不到完整内容。同一面板的指标名等窄输入框也只能显示一部分值，基线相同。
+\item{} \textbf{证据：} \texttt{46c-\allowbreak{}ui-\allowbreak{}language.\allowbreak{}log}、\texttt{shots/\allowbreak{}dt-\allowbreak{}ui-\allowbreak{}zh-\allowbreak{}CN.\allowbreak{}png}、\texttt{shots/\allowbreak{}dt-\allowbreak{}ui-\allowbreak{}de.\allowbreak{}png}、\texttt{shots/\allowbreak{}dt-\allowbreak{}ui-\allowbreak{}en-\allowbreak{}US.\allowbreak{}png}。
+\end{itemize}
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.240\linewidth}>{\raggedright\arraybackslash}p{0.200\linewidth}>{\raggedright\arraybackslash}p{0.200\linewidth}>{\raggedright\arraybackslash}p{0.200\linewidth}}
+\toprule 浏览器界面语言 & 单框宽 px & 1440：重叠 / 超出 & 1024：重叠 / 超出 \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+en-US & 249 & 71 / 61 & 51 / 41 \\
+en-GB & 219 & 41 / 31 & 21 / 11 \\
+de & 213 & 35 / 25 & 15 / 5 \\
+zh-CN & 199 & 21 / 11 & 1 / 未超出 \\
+\end{longtable}}
+\subsection{P3 · 观察与用词建议，不计入缺陷统计，不影响行结论}
+\begin{itemize}
+\item{} 投稿记录详情中，投稿时间的字段名译作“已投稿”，草稿因此显示“已投稿：未投稿”。旁边的值和“投稿状态：草稿”能说明真实状态，建议改为“投稿时间”。属于译词，基线英文为 \texttt{Submitted /\allowbreak{} Not submitted}。
+\item{} 同一状态两种叫法：\texttt{changed} 为“有变更”与“已变更”；投稿事件来源为“自行填报”与“用户记录”。
+\item{} 日历日期“28日”在日期栏折成两行；部分日期显示为“3月01日”，带前导零。
+\item{} 没有扩展名的本地文件以文件名作为类型。文件名恰为 \texttt{user-\allowbreak{}selected} 时，标题保持原样，但类型显示“用户选择”。
+\item{} 375 宽（不在第 14 行内）\texttt{/\allowbreak{}tasks} 的项目筛选选中 \texttt{adaptive-\allowbreak{}agents} 时，末尾字母被截去约 6 px，基线与 \texttt{9204b67} 相同。
+\item{} [合] 新建课程保存失败后，输入内容被清空，须重新填写。表单提交写法与基线相同。
+\end{itemize}
+\section{专项 N1 至 N16}
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.050\linewidth}>{\raggedright\arraybackslash}p{0.100\linewidth}>{\raggedright\arraybackslash}p{0.790\linewidth}}
+\toprule 项 & 结论 & 实际 \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+N1 & PASS & 10 项提示中英整句一致且无失败前缀，先核对写入再核对提示，切换后数据不变；登记投稿后投稿数恰好加一；最后两项未写入。五条比较提示均为中文。 \\
+N2 & PASS & 不存在的资料、空实验名、空运行名、\texttt{ftp:\allowbreak{}/\allowbreak{}/\allowbreak{}portal}、年份 −3、满分 −1、时长 −1、得分 −1、非 ZIP、含 \texttt{.\allowbreak{}.\allowbreak{}/\allowbreak{}} 的 ZIP 均为中文整句且未写入。后者整包被拒：“ZIP 预检未通过：包含不安全的文件名”。[合] 写入失败显示“无法保存‘任务’数据”“无法保存‘课程学习’数据”，恢复后可保存。 \\
+N3 & PASS & 日程、回顾三种分组，2027 年 2 月与 3 月日历，均无应用自带英文和内部标识。 \\
+N4 & PASS & “摘要注册”“长文”“补充材料”“全局资料库”“例如 2026/27 冬季学期”均正确，会议名不变。 \\
+N5 & PASS & 比较表头“样本”，时间线页签“回顾”；试卷类别“样卷”、学习模块“复习”不变。 \\
+N6 & PASS & 72 个状态中，1440、1280、1024、390、375 全部不截断、不溢出；1280 及以上不被面板遮住。768 宽会议页 4 个状态主区溢出，为附录 07 §7 已知限制。 \\
+N7 & PASS & 柏林与上海时区均为 UTC 09:00，编辑框 \texttt{2026-\allowbreak{}11-\allowbreak{}16T09:\allowbreak{}00}；改填后按原样显示且不标 UTC；观察记录与上次同步随浏览器时区；投稿节点 \texttt{11:\allowbreak{}59 UTC}；无以 Z 结尾的原始时刻。 \\
+N8 & PASS & 来源与关联标签均正确，六个产品名保持原样。文件夹快照标签为 [合]。 \\
+N9 & PASS & 7 种原因（含双原因，以“；”连接）均为中文。用真实 ZIP 触发，\textbf{由驱动经页面文件选择事件注入，不代表原生选择器}。登记投稿后，历史记录显示“当前用户”“尚无回执，未经外部核实。”，演示数据的操作者保持原文；三个标签正确。 \\
+N10 & PASS & “n 字节”“不适用”“手动”“当前浏览器”正确；三个同名反例不翻译，后两个为 [合]。 \\
+N11 & PASS & 两个全新配置按相同步骤操作，10 个域 1970 个字段逐一相同，中文配置的存储中没有中文。归一化：UUID 按首次出现编号、运行当天的毫秒时间戳、计时秒数。数据集名称均为 \texttt{Unknown}；编辑框按 DEC-25=A 显示原值。 \\
+N12 & PASS & [合，时钟 2027-02-20] 机会详情“已过期 / Passed”，截止日期视图“已过期 / passed”；全文截止为“即将到期”“即将到来”。默认时钟下摘要注册尚未过期。要求选项“需要复核”，存储 \texttt{needs-\allowbreak{}review}；关联类型“投稿目标 / target”。反例“通过”“需要复习”“目标值”不变。带跳转地址的一处未触发。 \\
+N13 & PASS（判定宽度） & 48 个状态：筛选栏均不溢出主区；1280 及以上不被遮住；768 及以上控件高 42 px；390 与 375 布局与 \texttt{9204b67} 一致。44 个状态完全不截断，其余 4 个为 375 宽 \texttt{/\allowbreak{}tasks} 的项目选项，见 P3。“参数值”在 1440 与 1024 宽完整。 \\
+N14 & PASS & 两种语言均为 \texttt{2027-\allowbreak{}02-\allowbreak{}28 23:\allowbreak{}59:\allowbreak{}00 · AoE}，备注保留，不含 T。截止日期是随程序打包的演示数据，不存入 IndexedDB，包内原值仍含 T。 \\
+N15 & PASS & 28 个路由、三尺寸、双语标题均为 \texttt{Personal Workspace}。 \\
+N16 & PASS & 12 个显示位置全部符合，英文大小写一致（按 DOM 文本核对，部分位置由样式改变大小写显示）。存储值 \texttt{failed}、\texttt{notes}、\texttt{failed} 不变；比较页“失败”、文献页“已读”、导入向导“笔记”一致；四个反例不变。往期记录为 [合]。 \\
+\end{longtable}}
+\section{专项 S1、S2、S3、P2 与附录 04 §4}
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.160\linewidth}>{\raggedright\arraybackslash}p{0.100\linewidth}>{\raggedright\arraybackslash}p{0.680\linewidth}}
+\toprule 项 & 结论 & 实际 \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+S1 日历返回 & PASS & 16 组（2 语言 × 2 筛选 × 2 条目 × Escape / 关闭按钮），从 2027 年 1 月切到 2 月。网址、月份、项目、来源恢复，同一条目按钮只归焦一次；其后移动焦点、改月份、改筛选、前进后退、刷新均不再抢焦点。直接打开时回会议列表并聚焦标题。条目缺失、查询失败、伪造来源为 [合]。 \\
+S2 复制归属 & PASS & 真实剪贴板与延迟夹具分开执行。A 的结果不出现在 B；只显示当前资源最近一次请求；每次点击写入一次，接口缺失时为零次且只显示失败。 \\
+S3 扫描器 & PASS & 全套与独跑日志中，扫描前四条链接的顺序、ID、标题、href 均正确，漏译与回退为零；真实页面一致；空项目无链接且正常完成。自编 11 类负例均能报告。Embodied 的 \texttt{Source} 为数据分类。 \\
+P2 四属性 & PASS & 仓外副本只追加观察，48/48 观察点照常报告，文字豁免只属于正确位置的节点。补丁 SHA-256 \texttt{f69bffd80e45e5d66726a42b96d7a97378c33ca7f5b44208fe041c00b9777f63}。 \\
+键盘与退出 & PASS & 两类深链、运行详情、007 至 009 共 720 项。投稿退出后标题约 12 ms 获焦。 \\
+时序 Progress & PASS & 120/120。立即组在面板首次可见后 1.8–18.4 ms 发出唯一一次 Escape，稳定组约 350 ms。面板在按键后 2.7–28.0 ms 移除，焦点在移除的同一次提交内回到原节点；观察 6000 ms 无反弹、无重挂，\texttt{r4=\allowbreak{}keep} 保留。 \\
+时序 Exams & PASS & 60/60，移除用时 3.0–32.9 ms，其余同上。 \\
+渲染 & PASS & 时间线三种刻度、日程、回顾在四个宽度（含有滚动条时实际 360 与 375 px）均不溢出；78 px 窄栏两个按钮为 45×44 px，键盘提示完整。 \\
+StrictMode & PASS & 开发模式 11/11，来自仓外副本。 \\
+\end{longtable}}
+\section{NOT VERIFIED 与限制}
+\begin{itemize}
+\item{} 第 18、19 行，属于 3B。
+\item{} 原生文件与文件夹选择器：ZIP、文件均由驱动注入，文件夹取消与不支持的提示为合成。
+\item{} 快速离页后是否抢焦：标题约 12 ms 获焦，驱动无法在其间插入真实操作。
+\item{} 已知日历来源的投稿返回：日历投稿条目都指向机会页，没有可走到的路径。
+\item{} 历史 CI 两次首败与后来通过的差异原因。
+\item{} REQ-006、REQ-007、O-4 未重做，已登记另行处理。
+\end{itemize}
+\section{首次异常与探针更正}
+产品测试没有首次失败。下列均为探针错误，首次记录已保留，更正后完整重跑，没有放宽判据。
+
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.270\linewidth}>{\raggedright\arraybackslash}p{0.680\linewidth}}
+\toprule 日志 & 原因与更正 \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{00-\allowbreak{}env-\allowbreak{}sandbox} & 驱动模块路径写错 \\
+\texttt{30-\allowbreak{}routes} & 390 宽关闭菜单时点到被侧栏盖住的位置，改点遮罩右侧 \\
+\texttt{31-\allowbreak{}switch-\allowbreak{}keyboard} & 重载后未等页面加载完就读文字 \\
+\texttt{37-\allowbreak{}timing-\allowbreak{}*} & 记录器在文档元素替换前挂载，改为监听 \texttt{document}；考试页本来就有一张卡片，定位器不唯一 \\
+\texttt{42-\allowbreak{}materials} & 误以为含 \texttt{.\allowbreak{}.\allowbreak{}/\allowbreak{}} 的 ZIP 会逐条列出，实际整包被拒；索引数量误写为 4，应为 5 \\
+\texttt{44-\allowbreak{}n3-\allowbreak{}n16} & 月份步数算错；受控复选框改用点击；误以为截止日期存于 IndexedDB；误把样式大写当作文字 \\
+\texttt{47-\allowbreak{}timeline-\allowbreak{}rail} & 误以为手机菜单应显示两个快捷入口，基线本来就隐藏 \\
+\texttt{50-\allowbreak{}dynamic} & 演示数据词表不全，逐项与基线种子核对后补充；两个控件定位错误 \\
+\texttt{52-\allowbreak{}upgrade} & 候选首次读取时补建实验域，改为只比较基线已写入的域 \\
+\end{longtable}}
+\texttt{45-\allowbreak{}layout} 保留 10 条未通过记录：4 条为 768 宽会议页已知溢出，6 条为 375 宽项目选项。\texttt{54}、\texttt{55} 为测量日志，不设自动判定。\texttt{55} 是在人工查看截图发现 P2-1 后补做的全页面扫描；它在基线上也能识别此前已修复的任务页与时间线问题。
+
+Progress 时序运行期间，QA 同时执行了其他浏览器探针，属于更重的负载，结果仍为 120/120；Exams 60 轮中有一部分也与其他探针重叠。
+
+\section{请用户决定}
+\begin{itemize}
+\item{} P2-1、P2-2 在合并前修复，还是登记后延期。两项都只涉及样式，且不会误导数据；修复会改变候选 SHA，须重走 G2 并重做 3A。
+\item{} 第 8 行在 DEC-27=A 的前提下如何处理。
+\item{} P3 中“已投稿”字段名是否随下次改动一并更正。
+\end{itemize}
+\section{附表：中文抽样 48 条}
+位置缩写同附录 07：P、E、C。用词均恰当。截断指该条在 1440、1024、390 的首次出现位置。
+
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.240\linewidth}>{\raggedright\arraybackslash}p{0.080\linewidth}>{\raggedright\arraybackslash}p{0.300\linewidth}>{\raggedright\arraybackslash}p{0.240\linewidth}>{\raggedright\arraybackslash}p{0.060\linewidth}}
+\toprule 位置 & 类型 & 英文原文 & 中文 & 截断 \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{P/\allowbreak{}overview} & 文字 & Continue research & 继续研究 & 无 \\
+\texttt{P/\allowbreak{}overview} & 文字 & Recent literature & 最近文献 & 无 \\
+\texttt{P/\allowbreak{}overview} & 文字 & Recent experiment · Demo & 最近实验 · 演示 & 无 \\
+\texttt{P/\allowbreak{}overview} & 文字 & Upcoming milestones & 即将到来的里程碑 & 无 \\
+\texttt{P/\allowbreak{}overview} & 文字 & Time investment & 时间投入 & 无 \\
+\texttt{P/\allowbreak{}timeline} & 文字 & No percentage is inferred from task completion. & 不根据任务完成情况推算百分比。 & 无 \\
+\texttt{P/\allowbreak{}timeline} & 文字 & Separate from stages & 独立于阶段 & 无 \\
+\texttt{P/\allowbreak{}tasks} & 文字 & Calendar-ready queue & 待排入日历 & 无 \\
+\texttt{P/\allowbreak{}tasks} & 文字 & Unscheduled backlog & 未排期待办 & 无 \\
+\texttt{P/\allowbreak{}tasks} & 选项 & Any schedule & 任意排期 & 无 \\
+\texttt{P/\allowbreak{}tasks} & aria-label & Filter scheduled state & 按排期状态筛选 & 无 \\
+\texttt{E} & 文字 & Canonical global tasks & 全局统一任务 & 无 \\
+\texttt{E} & 文字 & Reproduction readiness & 复现准备度 & 无 \\
+\texttt{E} & 文字 & Information completeness & 信息完整度 & 无 \\
+\texttt{E?\allowbreak{}tab=\allowbreak{}results} & 文字 & Guarded comparison & 受控比较 & 无 \\
+\texttt{E/\allowbreak{}compare?\allowbreak{}runs=\allowbreak{}run-\allowbreak{}baseline,\allowbreak{}run-\allowbreak{}reflection} & 文字 & Comparable under the recorded context & 在记录的条件下可比 & 无 \\
+\texttt{E} & 文字 & Measured values only & 仅实测值 & 无 \\
+\texttt{E/\allowbreak{}runs/\allowbreak{}run-\allowbreak{}baseline} & 文字 & Parameter \& metric context & 参数与指标信息 & 无 \\
+\texttt{E/\allowbreak{}runs/\allowbreak{}run-\allowbreak{}baseline} & 占位符 & typed value & 参数值 & 无 \\
+\texttt{E?\allowbreak{}tab=\allowbreak{}artifacts} & 文字 & Fingerprint not recorded & 未记录指纹 & 无 \\
+\texttt{E?\allowbreak{}tab=\allowbreak{}notes} & 文字 & Workspace annotations & 工作区标注 & 无 \\
+\texttt{/\allowbreak{}research/\allowbreak{}submissions/\allowbreak{}submission-\allowbreak{}atlas-\allowbreak{}draft} & 文字 & Submitted package snapshot & 已提交稿件快照 & 无 \\
+\texttt{/\allowbreak{}research/\allowbreak{}submissions/\allowbreak{}submission-\allowbreak{}atlas-\allowbreak{}draft} & 文字 & User reported · not externally verified & 自行填报 · 未经外部核实 & 无 \\
+\texttt{/\allowbreak{}research/\allowbreak{}venues/\allowbreak{}venue-\allowbreak{}atlas/\allowbreak{}opportunities/\allowbreak{}opp-\allowbreak{}atlas-\allowbreak{}main} & 文字 & Evidence \& change history & 依据与变更历史 & 无 \\
+\texttt{/\allowbreak{}research/\allowbreak{}venues/\allowbreak{}venue-\allowbreak{}atlas/\allowbreak{}opportunities/\allowbreak{}opp-\allowbreak{}atlas-\allowbreak{}main} & 文字 & Official AoE interpreted as UTC−12 & 官方 AoE 时间按 UTC−12 解释 & 无 \\
+\texttt{/\allowbreak{}research/\allowbreak{}venues/\allowbreak{}venue-\allowbreak{}atlas/\allowbreak{}opportunities/\allowbreak{}opp-\allowbreak{}atlas-\allowbreak{}main} & 文字 & Needs Recheck & 需要复核 & 无 \\
+\texttt{/\allowbreak{}research/\allowbreak{}venues/\allowbreak{}venue-\allowbreak{}atlas/\allowbreak{}opportunities/\allowbreak{}opp-\allowbreak{}atlas-\allowbreak{}main} & 文字 & Rolling submission & 滚动受理 & 无 \\
+\texttt{/\allowbreak{}research/\allowbreak{}venues/\allowbreak{}venue-\allowbreak{}atlas/\allowbreak{}opportunities/\allowbreak{}opp-\allowbreak{}atlas-\allowbreak{}main} & 文字 & Fictional opportunities only. & 仅包含虚构的投稿机会。 & 无 \\
+\texttt{/\allowbreak{}resources} & 文字 & Cross-domain canonical library & 跨领域统一资料库 & 无 \\
+\texttt{P/\allowbreak{}files} & 选项 & Permission required & 需要授权 & 无 \\
+\texttt{P/\allowbreak{}files} & 文字 & Missing / needs attention & 缺失 / 需处理 & 无 \\
+\texttt{P/\allowbreak{}files} & 文字 & Virtual collections & 虚拟分类 & 无 \\
+\texttt{/\allowbreak{}calendar} & 文字 & Shared query view & 统一查询视图 & 无 \\
+\texttt{/\allowbreak{}calendar} & 选项 & Assessment deadlines & 考核截止日期 & 无 \\
+\texttt{/\allowbreak{}calendar} & 文字 & No items in this month & 本月没有条目 & 无 \\
+\texttt{/\allowbreak{}research/\allowbreak{}venues/\allowbreak{}venue-\allowbreak{}atlas/\allowbreak{}opportunities/\allowbreak{}opp-\allowbreak{}atlas-\allowbreak{}main} & aria-label & Global navigation & 全局导航 & 无 \\
+\texttt{/\allowbreak{}research/\allowbreak{}venues/\allowbreak{}venue-\allowbreak{}atlas/\allowbreak{}opportunities/\allowbreak{}opp-\allowbreak{}atlas-\allowbreak{}main} & aria-label & Close opportunity inspector & 关闭投稿机会详情面板 & 无 \\
+\texttt{C/\allowbreak{}overview} & 文字 & Course tasks & 课程任务 & 无 \\
+\texttt{C/\allowbreak{}overview} & 文字 & Registration unknown & 注册状态未知 & 无 \\
+\texttt{C/\allowbreak{}overview} & 文字 & Not verified · not placed on Calendar & 未核实 · 未放入日历 & 无 \\
+\texttt{C/\allowbreak{}progress} & 文字 & Tracked leaf units & 跟踪的末级单元 & 无 \\
+\texttt{C/\allowbreak{}progress} & 文字 & No denominator & 无统计总数 & 无 \\
+\texttt{C/\allowbreak{}exercises} & 文字 & Exercise sets and attempts & 习题集与作答记录 & 无 \\
+\texttt{C/\allowbreak{}exams} & 文字 & Upcoming \& Registration & 即将到来与注册 & 无 \\
+\texttt{C/\allowbreak{}exams} & 占位符 & e.g. Final exam (Klausur) & 例如 期末考试（Klausur） & 无 \\
+\texttt{C/\allowbreak{}overview} & title & Re-select the folder to restore current-session access & 重新选择文件夹以恢复本次会话的访问权限 & 无 \\
+\texttt{C/\allowbreak{}materials} & 文字 & Original tree & 原目录结构 & 无 \\
+\texttt{C/\allowbreak{}overview} & title & Planned for a later module & 后续模块实现 & 无 \\
+\end{longtable}}
+\section{附表：dist 文件清单}
+共 28 个文件，是 \texttt{dist} 的全部内容。3B 若使用本构建，须逐文件核对。
+
+{\tiny
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.36\linewidth}r>{\ttfamily}l}
+\toprule 文件 & 字节 & \rmfamily SHA-256 \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+\_\allowbreak{}redirects & 19 & 6036983e5fc00f0169c9e939b1816ed771eee00e27f2fcc517b819041460b9ef \\
+assets/CourseLibrary-\allowbreak{}DalKPoRb.js & 3772 & 3e5f197dfb1a49c49f325c7fcbc8d50ad2cf8340c7959b33e903a405f3e52fbe \\
+assets/CourseWorkspace-\allowbreak{}DhV-\allowbreak{}bYq1.js & 214232 & c7cf2df21e747a01c7fbce24f146c249907330edb9d1ff7930afe67b0dba8a2a \\
+assets/ExperimentsWorkspace-\allowbreak{}DzeH3rrm.js & 48978 & f11b22b3e2cbb904e2c312954a359950a48bae25bc41f0f0854f2d95c7980ea9 \\
+assets/GlobalCalendarPage-\allowbreak{}D9Yxp0a2.js & 12869 & 5d64d6dcac1688f35650fd81109824f29cbcc70d49174cd6a2cdbbaa47f75186 \\
+assets/GlobalTasksPage-\allowbreak{}v6pmXmzV.js & 7311 & c66b8b7e19e17a795667540e02937384506fc7fce6c896152a16c88a48929995 \\
+assets/LiteratureLibrary-\allowbreak{}CNervWRl.js & 70603 & abe436643612a6f8af44db82a31a29357d1c0f9c7eba337e25b2d999162fa288 \\
+assets/ProjectSubmissions-\allowbreak{}C9gfstB4.js & 11454 & 48dad1ae2be5877086f168626fa72632b591e281c4ece9ce3df2374833aa072f \\
+assets/ResourceCenter-\allowbreak{}Bdw0L\_\allowbreak{}mF.js & 27723 & 5b92cd9f274f997047b41cf551f8385a84f68d3223ca5016b90fa2d4e16993a8 \\
+assets/SubmissionInspector-\allowbreak{}DmUK\_\allowbreak{}UC0.js & 14837 & 74b39e0525bc91fe00ffe5dea246bd8c8cbdbee7fa59c26a52d629415455cdeb \\
+assets/VenueExplorer-\allowbreak{}Ci6umGGJ.js & 8852 & 5b207fa8d0bce57eae6e61aa3903ac92268a11a53fcb3d1b760a175b8a72b8fe \\
+assets/archive-\allowbreak{}H1IEckMr.js & 288 & 673388e4213e4cb1eeb1e42e792060342e91a99e5ffc7adb6ebed8e27d3e23f4 \\
+assets/chevron-\allowbreak{}right-\allowbreak{}CxpXNMo0.js & 165 & 490ab59b6bbda59078537c7cad35dad2a795f41c380975984a2d56d26a76c133 \\
+assets/cloud-\allowbreak{}off-\allowbreak{}DoA-\allowbreak{}Jk4j.js & 335 & 883d64ce109ec33d97decfca613c3a91472987f8fa2c402ad7a54cec6be77c32 \\
+assets/file-\allowbreak{}check-\allowbreak{}corner-\allowbreak{}D-\allowbreak{}Bz\_\allowbreak{}6Oi.js & 375 & 7a748b31fd39cc87045efb26ae1edc667f9e0529a9782acded5cad7d3377c05c \\
+assets/file-\allowbreak{}question-\allowbreak{}mark-\allowbreak{}9aMLoEiI.js & 395 & 0fc716e428cad3c96d5a37c4a438849ff2b0a593365467372e3551f66ce553c6 \\
+assets/funnel-\allowbreak{}D9\_\allowbreak{}vR9tm.js & 310 & 75b9ae1428bb94889a405215d98f219b1c36eef37ef5bc1a8f512808bf916f0b \\
+assets/globalResourceService-\allowbreak{}BFp9xhRg.js & 14674 & e91ec308ad0cbdac2a9f9bd6e8eee3a5ff22b13afcf0a6ae527011938ca5c728 \\
+assets/globalTaskService-\allowbreak{}Cb5Zu-\allowbreak{}Ld.js & 4063 & 7b5233ccf05bb5dab0c946e869ea7b8dfe4389ca365c871317c5946dde2137a2 \\
+assets/index-\allowbreak{}BduPe0Rb.css & 110298 & fdcf216308416ac495cbb7b21bd66d6e05aec8c4b6a9bfbffabd5ea63b7ddc39 \\
+assets/index-\allowbreak{}DIsw3d2D.js & 414429 & 9401e59ab87fda3648ad5acf0dbd5deb0d2d28295cbf567cc1397e22257d3cd9 \\
+assets/library-\allowbreak{}By6IZArq.js & 582 & ea242523d56b098854fed384a71d09b4896e256339958d5f1a8f7bc94eede882 \\
+assets/link-\allowbreak{}2-\allowbreak{}off-\allowbreak{}CosObz4m.js & 329 & f51279c957051e2f97801e8b05a805861d8fa69b42f8a57434640464162dc36d \\
+assets/persistence-\allowbreak{}ycA4Hnzh.js & 195132 & dd47101cfdbd8127d20b520c6633b479eb0bc89efdfb44737f829db64fc6d5e6 \\
+assets/shield-\allowbreak{}exclamation-\allowbreak{}point-\allowbreak{}xQICa96k.js & 425 & 34c65581d5dda58341d20b6cf7a140674e9e80a7e2aa4629f82abd4a0073bb18 \\
+assets/timeEntryService-\allowbreak{}S7XgGsA-\allowbreak{}.js & 1106 & e499521030b933bcb0c49fe161ac28b3fcb87c3051c26d955f3f28eefdebf146 \\
+assets/triangle-\allowbreak{}exclamation-\allowbreak{}point-\allowbreak{}CENtgbiF.js & 356 & 766990da58ab090ccdbb7b61a5f21cc25452d5b762e71ae4d93add0c69c428f7 \\
+index.html & 805 & 25dbf176122b35656638305a66cf03672e16e9d68662fb616c1dd077d204796c \\
+\end{longtable}}
+\section{附表：原始日志与证据文件}
+共 531 个文件，已扫描确认不含令牌或凭据。全部文件保留在 QA 会话，并打包在会话内交给用户，不提交到仓库。会话保留到最终 G3。
+
+{\tiny
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.36\linewidth}r>{\ttfamily}l}
+\toprule 文件 & 字节 & \rmfamily SHA-256 \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+logs/00-\allowbreak{}env-\allowbreak{}sandbox.first-\allowbreak{}probe-\allowbreak{}error.log & 1173 & 137d9a89d486c1ddf1528f184aac8cc862a74b7f35e89782f7baa100a81f7299 \\
+logs/00-\allowbreak{}env-\allowbreak{}sandbox.log & 3655 & e6cb5e472539ad6d367a456a6e32fcb5c6a4c2468ad15519a9ccaf56bbbe965a \\
+logs/01-\allowbreak{}anchor-\allowbreak{}start.log & 753 & ee20a7de6163b98343c2dff459889aab063ac653c4bf5196c7812674602c283e \\
+logs/10-\allowbreak{}npm-\allowbreak{}ci.log & 223 & c5604206974234feafc019c6127e467bcd84438328af829d7455552f2839264c \\
+logs/11-\allowbreak{}typecheck.log & 289 & d12b919b51bcf8ddd592c730860eaf9795f69173438f676f1a6a15b2d4d947e1 \\
+logs/12-\allowbreak{}lint.log & 2678 & 2b9e9496519327bc0daa1f1519ccb2fc3646fdc63997efac54b3ccffc0b08c5b \\
+logs/13-\allowbreak{}build.log & 2660 & d4c14b84e6d5adec042c2cfafd426bbc30335cf1c2a0a1d43fb764580c69d0cf \\
+logs/14-\allowbreak{}test-\allowbreak{}full.log & 14045 & 46a539c1a330d351fbae29a6a2572e1d6e04e9273d66862003674f460abd7dde \\
+logs/15-\allowbreak{}studylearning-\allowbreak{}1.log & 507 & a4b186d669c9bdaf049f1b8afddb3ec4a583c131c845dbc21975d70d95330473 \\
+logs/15-\allowbreak{}studylearning-\allowbreak{}2.log & 507 & d7e3916a067af1e9358de8b8fb3a2f2cc3a2bb3a3fa6fc2b07327290aa80e4a6 \\
+logs/15-\allowbreak{}studylearning-\allowbreak{}3.log & 507 & 5b5b3a896a8c3b1dd16a043eb1ae3f0621dcb1546d7dcfc0fc02685ad2ec5b4b \\
+logs/15-\allowbreak{}studylearning-\allowbreak{}4.log & 507 & 8cc4527e2c9b4315308ea7941be5798e25cdda3c75c064cceb67f805b22a710a \\
+logs/15-\allowbreak{}studylearning-\allowbreak{}5.log & 507 & 2cea70cb1e989a73023f2afb1cd218bf35d61d7a75ebcf78de0280343f8daadf \\
+logs/16-\allowbreak{}i18n-\allowbreak{}two.log & 11016 & 176dc1d3967ce1a689cb50ecacd6f68e6b97dc1f0713f5324f66228787fcc642 \\
+logs/17-\allowbreak{}diffcheck-\allowbreak{}base.log & 290 & a55f8c013d5b33112a09527a55b57095e6867f14655fc702730ef9ba60a71739 \\
+logs/17-\allowbreak{}diffcheck-\allowbreak{}prev.log & 290 & 4291c65a205b1cd0ec4d870a041fefd13bd33ff185ff8e8078e964bc00b821b4 \\
+logs/17-\allowbreak{}diffcheck-\allowbreak{}wt.log & 207 & 956754c0ab598d9601b56f3fa6009e050c6959e459a8e01c05a37da3084f2c7b \\
+logs/18-\allowbreak{}size.log & 1551 & 7a1be6f6ece54c6cd0394028892761364e63c8ede7fca690715444b3558183f7 \\
+logs/19-\allowbreak{}base-\allowbreak{}install-\allowbreak{}build.log & 2693 & 92094dfc86e114a96946ee5020723e76ba5ccd166dc60649891e346426f3d9d4 \\
+logs/19-\allowbreak{}prev-\allowbreak{}install-\allowbreak{}build.log & 2693 & 90589c1e708f2225c97370d530469acd602a5c45b5bdf2e2b20a6e57322c43a7 \\
+logs/20-\allowbreak{}static.log & 12716 & 4d22cc2725baf36286a8f25909adcd2534eae82d717b35110c5d8afc6fb60a5d \\
+logs/21-\allowbreak{}smoke.log & 9947 & 96ca344f2819dfdc6ab394b8ba0a4d1a335da0c74a7380fda713dbe1af0e6f68 \\
+logs/22-\allowbreak{}served-\allowbreak{}vs-\allowbreak{}dist.log & 1197 & 3523f507b2dd5cb6508aeac30c2147a129bb700098da197669234b799d9b4403 \\
+logs/23-\allowbreak{}dict.log & 1541 & e681ee05f2365a8469b3a664b2493ad08ccccb374cc8e3575f512a0edc634775 \\
+logs/24-\allowbreak{}words.log & 32517 & 6b2a040d0a0cc8886b1ee17ee027d80c79a8afa0f788ae9c0ff8e6b75c673438 \\
+logs/30-\allowbreak{}routes.first-\allowbreak{}probe-\allowbreak{}error.log & 11138 & 0a1f8d128c8c43b57f8462adff299ee24a26f031e96c184a5a45e2e505343f95 \\
+logs/30-\allowbreak{}routes.log & 11895 & 8ee6af7d2c48a1d5df81678b5812e1abb5d9a3c0e484ec570b91126f8d55d04c \\
+logs/31-\allowbreak{}switch-\allowbreak{}keyboard.first-\allowbreak{}probe-\allowbreak{}error.log & 8968 & 02073eaa0537df5997c7b779bf61960618e28486025c0bdab7c2577cf7d6ef42 \\
+logs/31-\allowbreak{}switch-\allowbreak{}keyboard.log & 8428 & 70cd7dbeb208159fae716a56b65123f0e6a63ba1e37d3456aff346111ee6ede7 \\
+logs/33-\allowbreak{}s1-\allowbreak{}calendar.log & 3097 & 50980f0c928d888d4be2578a60642d3771949fb6848e4665810d0a02b70d87d6 \\
+logs/34-\allowbreak{}s2-\allowbreak{}copy.log & 487 & 4610615e5946764a0a7a8d38f308f7b7ff9eb8ab372ef27b9f9891c884123748 \\
+logs/36-\allowbreak{}p2-\allowbreak{}s3-\allowbreak{}oneoff.log & 12726 & b1c612dff99c20c509f68c0efc701a671d8b949bea125267477daccb2ede9ed9 \\
+logs/37-\allowbreak{}timing-\allowbreak{}exams.first-\allowbreak{}probe-\allowbreak{}error.log & 440 & 308cc339d5c8ded5d19de2f90b2cdf82b3ad04910ceee81f1adddea2a893bfcd \\
+logs/37-\allowbreak{}timing-\allowbreak{}exams.log & 8199 & 13014ffa52cfe48bf5c3377c86420e05dc691ff9b13d28f372487021598a1d3a \\
+logs/37-\allowbreak{}timing-\allowbreak{}exams.probe-\allowbreak{}error2.log & 1456 & 66276f6d2dd9a1e2326205cea72804adb821017634c9e4500e3ef55bb618dd17 \\
+logs/37-\allowbreak{}timing-\allowbreak{}progress.first-\allowbreak{}probe-\allowbreak{}error.log & 443 & 373cd322610681fa08abae07ca1bcea24147d816f04d0dba8b1dcd04f492dfc4 \\
+logs/37-\allowbreak{}timing-\allowbreak{}progress.log & 16354 & f66030d6b173d0b2b7391cf87c9458dd261efd379f4d76c84e1a7cac5cf53502 \\
+logs/41-\allowbreak{}n1-\allowbreak{}n2.log & 3174 & 15cad7be3dcb429f101d7e1de57f5c07fdac383a250f6552c9e04122e3e93b9d \\
+logs/42-\allowbreak{}materials.first-\allowbreak{}probe-\allowbreak{}error.log & 2444 & 0a0c628c5f8263eca7f01103fc87448f9a767184bedb57a30e334d5d634ed9d9 \\
+logs/42-\allowbreak{}materials.log & 5884 & 11d195128424061112981c054ab1d516dc719ef776020ac8dc56cb4f822c91f2 \\
+logs/42-\allowbreak{}materials.second-\allowbreak{}probe-\allowbreak{}error.log & 6122 & 8bd4e436927f7a11f8037b46866426b134b24450f38eadde230c788944a0edbc \\
+logs/42a-\allowbreak{}fixtures.log & 233 & e41f6cde7c982671e71b728e6970fabaf56e3f1e673a9af35f87bf43303fa1e8 \\
+logs/42b-\allowbreak{}traversal-\allowbreak{}debug.log & 453 & 5cd15658da832c76ed1bef17cddae06f6ea00a4b62f14f7cbe67dbd3198b51fb \\
+logs/43-\allowbreak{}exams.log & 7585 & 4c1294ecda3683f2451f825be6cb93fd71a1845e0e441792b9d64a427d237d3e \\
+logs/44-\allowbreak{}n3-\allowbreak{}n16.first-\allowbreak{}probe-\allowbreak{}error.log & 6592 & 1807403386420867f30be57793adc2858228d81eaa10b43761f153b606ef35bf \\
+logs/44-\allowbreak{}n3-\allowbreak{}n16.log & 14823 & 494482374e22111b74aa6d5c3b131d7a477cb594500789f10f2723cd24ebcd33 \\
+logs/44-\allowbreak{}n3-\allowbreak{}n16.second-\allowbreak{}probe-\allowbreak{}error.log & 15275 & 1cb46a16f5b04bcc2583d7683e1d6da6209a3f4d19881ab135be321b16481206 \\
+logs/45-\allowbreak{}layout.log & 22560 & 587c2bbb4b516122c5668a3e75e997a243066ac95d777139c41f4f3443b24a20 \\
+logs/45b-\allowbreak{}375.log & 660 & 64c618a009d1e050501ff153d8d3a66e674650954d169f74486a77cb5cf348bb \\
+logs/46-\allowbreak{}trunc.log & 13157 & ddfae1001c28603d2b1e9bc0499c599673946eec6319f194f38bbedd462144fd \\
+logs/46b-\allowbreak{}datetime.log & 988 & afcab5977449d75fe0a9cefb970975e4522108b46f2fde341e2799322af9deb3 \\
+logs/46c-\allowbreak{}ui-\allowbreak{}language.log & 4017 & 1b1df376db4e09dfad795c1c575c273cd97c84447e9e1a5e48fb4fc4ef2ef364 \\
+logs/47-\allowbreak{}timeline-\allowbreak{}rail.first-\allowbreak{}probe-\allowbreak{}error.log & 10066 & 893e6a355c48b69afed2f0c96f999380abeb255aff1a78aaff94cf162bb7b17a \\
+logs/47-\allowbreak{}timeline-\allowbreak{}rail.log & 9841 & d617570cd87321fbed62adad38e33a920c93d62ae231184b9fd7d6c4a1ef197f \\
+logs/48-\allowbreak{}keyboard.log & 1064 & 984ec8cccb105263831b2f421d69c2c95a7cab2234de49a5f714f97cb8d2f656 \\
+logs/49-\allowbreak{}n11.log & 1709 & 764a2ea278f84125dc22f7a66b56e38608edf115944e540a9750a47d60a36778 \\
+logs/50-\allowbreak{}dynamic.first-\allowbreak{}probe-\allowbreak{}error.log & 3221 & 44d5d37235c19be7dba911f36a2b84d96a1b651c968033b30ac099ef2da397d1 \\
+logs/50-\allowbreak{}dynamic.log & 5022 & f3c91796a1972e8373d2449d5c8b23abdf1ddd4b0dd8b049d95f0b667cc2370b \\
+logs/50-\allowbreak{}dynamic.second-\allowbreak{}probe-\allowbreak{}error.log & 3287 & c372bc753b31e767ce351e233814f714baac0b414945ff4f800019076b90a6b0 \\
+logs/50-\allowbreak{}dynamic.third-\allowbreak{}probe-\allowbreak{}error.log & 11151 & cbd6312f34268ecfe760c4b79f6ddf24f8c99d454528a1f41fb1bf620146b2bd \\
+logs/51-\allowbreak{}feedback.log & 1755 & bfed0c151b5aca10bfcdf7e45226af6ed00ba0ee4c7b63989a2fc0c383c99199 \\
+logs/52-\allowbreak{}upgrade.first-\allowbreak{}probe-\allowbreak{}error.log & 567 & 51916603b57a2a296f2bc4e25ed17f0ae65a31589dfe7572deeb69ae6e7a1454 \\
+logs/52-\allowbreak{}upgrade.log & 675 & 83742a55cd47a6f8892368b73554c9b0a029d8d27e1d827ae46b11d46915abbc \\
+logs/53-\allowbreak{}strictmode.log & 266 & 906b69323a16837552b84130b956ffc85ab63391b34249e2ebebae906a1bae61 \\
+logs/54-\allowbreak{}literature-\allowbreak{}panel.log & 38439 & b3124e2cbfe5662f155bbc993cea17b39b4e754ea23d9f4c52322dfec55899a2 \\
+logs/55-\allowbreak{}occlusion.log & 44704 & c665c1bfe4356f7d5f5531f4fa46c653faf45ab8a8df26a62b1706c1a5e6a69c \\
+logs/56-\allowbreak{}history.log & 1955 & 700baf6719b8971caee27ae27bcc068240b4cfac3851bc9f5f41d2fba0372ea5 \\
+logs/90-\allowbreak{}anchor-\allowbreak{}verified.log & 865 & e8b0bd71cda4136f71fb40ac6e6cc3d509653407bfd765a59071894b1e128a6f \\
+logs/91-\allowbreak{}anchor-\allowbreak{}predelivery.log & 841 & b128920e364fa38cac8dde9c715e2720eae8d161cdbcf43731f6cb9957bdcbea \\
+logs/preview-\allowbreak{}base.log & 39 & 307fa0aeac4355f87cd890bb17a0be205f0f65b82649d50b83584a4140802ef5 \\
+logs/preview-\allowbreak{}candidate.log & 78 & 375b92600f879174881b94455214a6961c179fd027d47c6451afbd371dace204 \\
+logs/preview-\allowbreak{}prev.log & 39 & 0763ce6a1a2a54bcda881583e493e07fad5720058638416d5d8d4f9a34320716 \\
+logs/smoke-\allowbreak{}chrome.log & 5783 & 8d1d57ab5274f8ab87a7b8fd119c030cefd3a7c34923e699092a7ac095babc0a \\
+data/dist-\allowbreak{}manifest.txt & 2879 & f6fd5cd6dce28db9b24593f5d5784d5c4e674146042de701759da2cba7f69994 \\
+data/dynamic.json & 3314 & fa9baa86bf3f58d2a6cc6038d541719fb5bb0831d9fca68423fe5f9368792384 \\
+data/layout.json & 186510 & da3aa7b2c9a0e822518ddd5d6020dea8ab921e392070bd307743c6a53a457fed \\
+data/n11-\allowbreak{}en.json & 86839 & 7f2b685f5108590f3d5a1f03b7e6f819a4ab2e841bffffd4408efd1d4927b845 \\
+data/n11-\allowbreak{}zh-\allowbreak{}CN.json & 86839 & 4dfb743cd213abc17cb02a0a62540d949d49325ccb2e63420d100487a670ee71 \\
+data/p2-\allowbreak{}oneoff.patch & 5118 & f69bffd80e45e5d66726a42b96d7a97378c33ca7f5b44208fe041c00b9777f63 \\
+data/pairs-\allowbreak{}routes.json & 101364 & c2e65809824da237d2e6b1fcec76d63eea7c83fbe7e9130acb9a914c02cd0b4e \\
+data/routes-\allowbreak{}strings.json & 3070629 & de2920be72f73f7f0d55273e36e73acd3916d84ec9bc6467d8f272f4981a4be1 \\
+data/timing-\allowbreak{}exams.json & 64330 & 85d871b90a92745dbeccd9cd65a34ad6117d6bdc4b571ce96be681d451de624b \\
+data/timing-\allowbreak{}progress.json & 132306 & 078aa645134ab7c690a3d6706f8b820104c9303363bb55a95708053389cb8557 \\
+data/trunc.json & 38618 & 3eb8c8e77334cb50fe794d68be74c9caea8aa60557d22bcfc16f068b22551566 \\
+ci/job-\allowbreak{}159502590909.err & 0 & e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 \\
+ci/job-\allowbreak{}159502590909.json & 760 & 1ff8323970f8e643ecb9efbdf63dc76b771ada175cb66abfa39ff3eb4658f5c3 \\
+ci/job-\allowbreak{}159502590909.log & 53737 & 1b8cfff7e5c1c9eda340760e6e6740f285d329916aa3e4261b1783c5004eed6c \\
+ci/job-\allowbreak{}162667741261.err & 0 & e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 \\
+ci/job-\allowbreak{}162667741261.json & 760 & 35a9b9ed7b4720417ccaa6ac257f0cb3ee6990644fd92951fd9b9cbb04ab734f \\
+ci/job-\allowbreak{}162667741261.log & 103365 & 25a2ddb6858780097a67f85a6df7523901571cedcb1e08317c17670333b32c5d \\
+ci/job-\allowbreak{}162678532026.err & 0 & e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 \\
+ci/job-\allowbreak{}162678532026.json & 760 & e2611aaf5a74cdc44aef24d2a70d00f0f86ad7a04f203ee0386142d7e4bfb1cf \\
+ci/job-\allowbreak{}162678532026.log & 54518 & bb0681066ae26a5af288eee6d702240a1329212d7ba9ea0a5e836debadebf9ea \\
+ci/job-\allowbreak{}162976258972.err & 0 & e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 \\
+ci/job-\allowbreak{}162976258972.json & 760 & 944e03818cc86e7bb2831b828332bcc51ba8d10cb5c478748bd30b7dda9a0ce3 \\
+ci/job-\allowbreak{}162976258972.log & 54512 & b47742e6c0ad18beb98c14e1b82d95c16373e48898ddfff2e06b013f0561ad93 \\
+ci/job-\allowbreak{}163260584839.err & 0 & e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 \\
+ci/job-\allowbreak{}163260584839.json & 760 & 7b48c9bf6ac19c042f2765e43f91851f0f0e9094001c965f618a82b39bd8eab4 \\
+ci/job-\allowbreak{}163260584839.log & 55075 & 4d92e7fefdb74c9d850902c1480c4e2f1b001d7d1257e3cf7782d0d34c2b83d7 \\
+ci/job-\allowbreak{}163439717048.err & 0 & e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 \\
+ci/job-\allowbreak{}163439717048.json & 760 & ca1ba9f9699ccb52b86b1b2d5c68cf378c64d27a19c78c1b25f6b2725583de1d \\
+ci/job-\allowbreak{}163439717048.log & 62628 & 4fd51f1e2e1a1ed90fcb4b1180ca9e8f7fc05850ab41e89b05bc303f18052a83 \\
+ci/job-\allowbreak{}163722735609.err & 0 & e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 \\
+ci/job-\allowbreak{}163722735609.json & 760 & 3c0832654a20d480f96cdbfe7dad701c099a00b1c98ba82d5d418514a1a8888c \\
+ci/job-\allowbreak{}163722735609.log & 59360 & b54b188d1af923f59bbbcba24ed274ab95a2bdee9ffaf68450f5c87473b95b17 \\
+ci/job-\allowbreak{}164689995380.err & 0 & e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 \\
+ci/job-\allowbreak{}164689995380.json & 760 & e7786fb6b7f0336eedeb80335d694fe7459a4e2fc4c4b12de55f5a2fd5b8bef6 \\
+ci/job-\allowbreak{}164689995380.log & 64446 & 18440a30f755aac54ab8fc6406c7c61774a2ec2cbeabf0401f60c8b1c73648a1 \\
+ci/job-\allowbreak{}164701842572.err & 0 & e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 \\
+ci/job-\allowbreak{}164701842572.json & 760 & 0169870322d8cc1ae5012ee8d8e231a8712e40ecc6d9d8c830df74b3a2d0f635 \\
+ci/job-\allowbreak{}164701842572.log & 64681 & ea6ba2d4fb7d3dbf8d57417ab74b4a14b9774b19015b8ddc4a44e2525968ff03 \\
+ci/job-\allowbreak{}164761320175.err & 0 & e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 \\
+ci/job-\allowbreak{}164761320175.json & 760 & bf4a30fb8ea833d9beae60264295ee5b5b94f6a987e058ca3e221ce4e2a5328a \\
+ci/job-\allowbreak{}164761320175.log & 65282 & 6ce4587d61b5d99bad3371681fcac5b3177a604abc9954612a76f61b7a36d856 \\
+ci/job-\allowbreak{}164809989601.err & 0 & e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 \\
+ci/job-\allowbreak{}164809989601.json & 760 & 03ad26fd6ab1bc0df8b87251441c38248361f487cc1034fdccc227f2410572a0 \\
+ci/job-\allowbreak{}164809989601.log & 66634 & 9cd1de86f01a8260b323c2142d6e051fab32fd399315a1e7fa91c60039a8bcdc \\
+probes/00-\allowbreak{}env.mjs & 1288 & 302815d100faabd174126d85d7034594b85b53057413bd03e47ebbd5a5e60e40 \\
+probes/01-\allowbreak{}size.mjs & 514 & fdb4d14542cf4b7297d432579e686ab330df52a57ae2763c8b93b71068fd83ce \\
+probes/23-\allowbreak{}dict.mjs & 1280 & f43778455f7c0567e140a1a148a26d18b12a69f1817f90b92e8e6d6914f6bce8 \\
+probes/24-\allowbreak{}words.mjs & 415 & d5d67d4b2bff845f5b0757eecd282ef50a9d122e601a57d479bc219b874a573e \\
+probes/30-\allowbreak{}routes.mjs & 2506 & 166f3c6d940e9430b2b38b5f0edf800add6dda4db987e6b395b9641382b9c270 \\
+probes/31-\allowbreak{}switch-\allowbreak{}keyboard.mjs & 4995 & 88366a8c950e04d7f57974796fb51c12c96b533e278f0476576faecf82248be5 \\
+probes/33-\allowbreak{}s1-\allowbreak{}calendar.mjs & 7813 & b0fcf968d65e920d1824602824706afa9e814a93e90a37f0e5c03efc9fed714d \\
+probes/34-\allowbreak{}s2-\allowbreak{}copy.mjs & 6082 & d7b2276935d3d3fbbd123190c018327e704da278561ffd5d70640cbbdab1e1b0 \\
+probes/37-\allowbreak{}timing.mjs & 5352 & addc3c926c4f58cbb16d1db2242cf10f9a5b814f13eb498f26b1b9f47a6a860d \\
+probes/41-\allowbreak{}n1-\allowbreak{}n2.mjs & 12985 & 466c6b8c2a975b340c4b01b1e6114a45cc352e33bbe34752b2fca6cbb30ed0aa \\
+probes/42-\allowbreak{}materials.mjs & 12004 & 4bf531cc7bd46b1f60e7cefd0758e1cb55caa8a4a2f1f8fcf436b099472d83bc \\
+probes/42b-\allowbreak{}trav.mjs & 785 & f7b2121e8fea7802fa283db3c61614f86743dceeac81eab5d2ea2e7abbf46d2f \\
+probes/43-\allowbreak{}exams.mjs & 14080 & 8a1c03e083c54f4bddef5199cd3d8d34a18c0bb3e9e88177d158469b0d5ffebe \\
+probes/44-\allowbreak{}n3-\allowbreak{}n16.mjs & 19508 & 702a55143b821d07dc5af109b7dce81c22e97cc3d1a47488d620059ae79bef06 \\
+probes/45-\allowbreak{}layout.mjs & 4159 & 7c27d10da2383ab6c263c68e48cb2bd31f80cc733025851d9b7dccd85461e77c \\
+probes/45b.mjs & 634 & fbb9ca5b5979ed14b48a32a4b3fefced809a8ccffa7a2b8c02349930b418cc6a \\
+probes/46-\allowbreak{}trunc.mjs & 5485 & 7e96688f826a421860b1406a394e324d5449a37f06475792a3805b957b54dc61 \\
+probes/46b.mjs & 847 & 46d3410e9d6cc07802e4198d8bd43a8afcea98a7eeff1770cfea01dd0ecabe2d \\
+probes/46c.mjs & 1806 & e67d881a381aefaa692608890e8072ad868ca6fb77e9664a38947e6ce898c8ce \\
+probes/47-\allowbreak{}timeline-\allowbreak{}rail.mjs & 6022 & 54928a3876339a05e3848e28dc45f3a1786025f3d6791819d05c96f3610af0b3 \\
+probes/48-\allowbreak{}keyboard.mjs & 8679 & 65037801572f00ee15990dd41bc1a20aa0eea900a8a0f6650d8b6e1be92ca8c7 \\
+probes/49-\allowbreak{}n11.mjs & 13076 & 185eeb201b61b5ee6d4ff227efd0c64974ebb84f45a22d29ed23d3e49dc14d4d \\
+probes/50-\allowbreak{}dynamic.mjs & 13445 & d95a7e465a45074bba69340bcf61ba4b62a25f5181c860af17f7706366a1466d \\
+probes/51-\allowbreak{}feedback.mjs & 8091 & 2dfe5119fd39426023f32e8c36650a13d0dcefe5fa94c3f847ba037dc46145d5 \\
+probes/52-\allowbreak{}upgrade.mjs & 5181 & 4356566a3d232b5e2de526bebe15e83cd69a90fc7ccd8cae0301536d0e9a5611 \\
+probes/53-\allowbreak{}strict.mjs & 1851 & 31acdf1f0151b8c37af08d2a176e32eaaf9b9c4137a647bdf7bf5da9374aaea2 \\
+probes/54-\allowbreak{}lit.mjs & 2535 & 94d812b6a2ccf27dca3818622d77d891b64e9ee91fb01c09a61285f81920eb8a \\
+probes/55-\allowbreak{}occl.mjs & 4175 & 77d63f1aaa255943333747eececcd44f6a551f594fea9400de5145beda11b877 \\
+probes/56-\allowbreak{}history.mjs & 1960 & a48e383cacdcfe13533a59fcee05cf0f907ce8b955206ebcd8008f6f9fba3bb8 \\
+probes/bi.mjs & 558 & 0fe5dd44e63ecf967b80e93d1c804656fb430dc66d3cdb7425553b543efea84b \\
+probes/lib.mjs & 8420 & d1aac8ef133a38251e4eafedd19c30f898dc2d247df8ee1a305a294df97c7442 \\
+probes/meas.js & 2612 & 8a2f4032acff86b6bbe63b5264113f12f46d038bbdf17bf0f2b4180dd7ce1430 \\
+fixtures/Global Resource Library.zip & 267 & 4de9c6c51b605e2dd922125ad783dd937e8b094e4622d64cbc3fd260d6a590c2 \\
+fixtures/bzip2.zip & 314 & 6adb5393a5a632e6d3f0637dc0917f7fe918f9efc20b1e7877e6ad3e8ce8e809 \\
+fixtures/encoding.zip & 278 & d788d3a5001ed2f24c1af2ba450c1113357b6cd7cb5aee6e326791f646ac2507 \\
+fixtures/encrypted.zip & 278 & 95724affecca80cbb35d987d7807427fbb99b728d5f223058893f2de99a47c68 \\
+fixtures/good.zip & 665 & 9922e7fd0308ac171f4b5c9b865b8a04b8d5b2d73e6f7ae697978f5e603d035d \\
+fixtures/make.py & 2794 & 0a408fea97a93c7686278e8aad431cdb8eb64f1457e2375cce423a5d266835aa \\
+fixtures/not-\allowbreak{}a-\allowbreak{}zip.zip & 1400 & b2d2785a569579ddb8cae369fe0709c0d8a1e4f17e68893fc93bab6a41628387 \\
+fixtures/ratio.zip & 19719 & 4c6b977834af55082cd1864d7373701fe4ba551e5856ec53cd5f6b62adec7065 \\
+fixtures/single-\allowbreak{}limit.zip & 3575437 & bba304b3507e7caacc9859eb324e95c3a25d1c686cbebfc2244b14d3933f9aa2 \\
+fixtures/symlink.zip & 286 & 53592a6e4960253bdff0c4206f5366c627b2c69bc0bd759af85bd89e6715bee9 \\
+fixtures/traversal.zip & 364 & 329e9441cdb102f259df0b2a0ff3a219aecdebdbc67244c219db79632fdbb1ed \\
+fixtures/two-\allowbreak{}reasons.zip & 288 & 5e75437a593604a4e7737a09118a4a76f5eb15401b704f967c3cd38eb2cfe890 \\
+fixtures/wrong.txt & 4 & 982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1 \\
+shots/375-\allowbreak{}project-\allowbreak{}base.png & 10824 & ff575e51bb09d7ace86b74750ba3b796dbaa4df2857e2068d64dabaf684badea \\
+shots/375-\allowbreak{}project-\allowbreak{}cand.png & 11491 & 6da3629aee2539e4d704631610bec4ee79a19a7edd1d0e44e30bd2504c229d87 \\
+shots/375-\allowbreak{}project-\allowbreak{}prev.png & 11491 & 6da3629aee2539e4d704631610bec4ee79a19a7edd1d0e44e30bd2504c229d87 \\
+shots/calendar-\allowbreak{}2027-\allowbreak{}02.png & 122038 & f3216875c31500cb12741497a32223919c5450973601152b44a927f06ee9b6c4 \\
+shots/calendar-\allowbreak{}2027-\allowbreak{}03.png & 102100 & 8747898c283b0faad6b7e394674810776e477fb693bdd3fd45bab938fca9f41d \\
+shots/d-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}Add\_\allowbreak{}course.png & 85679 & dda721ccb1cf2f8321812801ed0b5c13a83cf3d4f536d9f99c77a053f0600ce1 \\
+shots/d-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}Add\_\allowbreak{}refresh\_\allowbreak{}materials.png & 80802 & 529332ebb5f962b7d405568c7bbc9169d573aea481a7c72b212252b3ab7c5f17 \\
+shots/d-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}Add\_\allowbreak{}resource.png & 146576 & 228776f1dc35f80425fa3c86bf280b16449e8bb577b1deec683b57bc3de73541 \\
+shots/d-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}Add\_\allowbreak{}target.png & 147651 & 8ec61b5dee393d144996f68d161de0d9869fbbe2c36953401e27b01575618eee \\
+shots/d-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}New\_\allowbreak{}experiment.png & 96275 & 6f1af045906bde4c3542659d758dd31215346f57b71f2d627d0d2719eef12072 \\
+shots/d-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}New\_\allowbreak{}manual\_\allowbreak{}run.png & 149003 & 41534a86e88f932154864895f29d392c2a3d65ff3dc22e085867933b6e0fe756 \\
+shots/d-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}New\_\allowbreak{}task.png & 143708 & 63a6986211ca9d8f9c3f78136999c08ac123a66f58e3a8daee0b5a86075a3efe \\
+shots/d-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}Add\_\allowbreak{}course.png & 81590 & 3f1dbe1f45dde2bfe6ff53f43c04ff823485ced37c85c2f8937e951dcbbd358b \\
+shots/d-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}Add\_\allowbreak{}refresh\_\allowbreak{}materials.png & 77139 & 0b3f97910e6db5648865e49dbff0ed158555ac1b6a4bbf471229825c6a1c0828 \\
+shots/d-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}Add\_\allowbreak{}resource.png & 148786 & 31d6db4f507fceced069514a2912b51ef40a8ac27de6345c435eb60fb7a70811 \\
+shots/d-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}Add\_\allowbreak{}target.png & 147724 & f85285ba17cc82e945df24721be9306ac50693d286cf5ef15e15e4fb91598375 \\
+shots/d-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}New\_\allowbreak{}experiment.png & 93643 & a6cf6b3d0a34a258d984fb8210a34d98a4bb32a20dd3fbad733dce6b207d540f \\
+shots/d-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}New\_\allowbreak{}manual\_\allowbreak{}run.png & 152826 & 8b2ef13d7bcf70a6cf18cc3eaa6945a628f9adfeebaeff5629753398f75848cf \\
+shots/d-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}New\_\allowbreak{}task.png & 143448 & ea5f001cd7464ba8cdf1cee4082f4bbb54733eba64fa89e47a2f38b3c2ae55ed \\
+shots/d-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}Add\_\allowbreak{}course.png & 116106 & 2bdf6b9e1c36e2d3e48f67de6d60abc54b05b0f6b5d150796c105eded234ff00 \\
+shots/d-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}Add\_\allowbreak{}refresh\_\allowbreak{}materials.png & 151976 & 5a227eeaf71818304411f7677819696a04952acf0120afdaf29a1ea295f12dff \\
+shots/d-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}Add\_\allowbreak{}resource.png & 217980 & ce77c4c5043062bd83b2cf5d48f793193d3bacf2f4ac4a9accf78dad44da71ac \\
+shots/d-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}Add\_\allowbreak{}target.png & 212289 & 99f1666213f40ea36b7026864e77126912ce5ae99f913863c5b5c6fc5200258c \\
+shots/d-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}New\_\allowbreak{}experiment.png & 162093 & 9ee91ee7bc51aac9310fee715203c88e8547654358f3601829ac490df203c0b9 \\
+shots/d-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}New\_\allowbreak{}manual\_\allowbreak{}run.png & 205656 & b204724abd910134ede9a8c242964b0e4110542e3add5fe0de4bc323c6e52016 \\
+shots/d-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}New\_\allowbreak{}task.png & 211241 & 8cf34af6a7bc27021df5b52c2b8f7d72fb60bbb2edd63d671acc8d81546f2911 \\
+shots/d-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}Add\_\allowbreak{}course.png & 106556 & ce5cab6a1f14ccc88d384e29f79b8230a1c808c1958c3155f1a28cae99501db5 \\
+shots/d-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}Add\_\allowbreak{}refresh\_\allowbreak{}materials.png & 143313 & 5641bc6303d31e4efda029ef57f43d7d08915230a28b05a241624a393edcc9a0 \\
+shots/d-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}Add\_\allowbreak{}resource.png & 227854 & 39cbc8de3df13b374a107675ba27c2dfbbe4d15fdfe24f80e2803d96e2632fe9 \\
+shots/d-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}Add\_\allowbreak{}target.png & 204551 & cfc458c611dde56ae80ba11b1f13e451fdabf95b980596d6cd29cc1fd7b8e328 \\
+shots/d-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}New\_\allowbreak{}experiment.png & 156069 & 22831a517a8d17a923d9c2a76edd2de1eb00c5fde1dcfafb254cf4107e9a93f3 \\
+shots/d-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}New\_\allowbreak{}manual\_\allowbreak{}run.png & 207373 & d17eeaffcc02994afbaaa25b9e4c224c797c448b119cddae63fc20598a74c6ec \\
+shots/d-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}New\_\allowbreak{}task.png & 203912 & 6b4f07b0a6df8bace88086650cf3c18ddf8448f7dae2ca68236767201a1071a4 \\
+shots/d-\allowbreak{}390-\allowbreak{}en-\allowbreak{}Add\_\allowbreak{}course.png & 60571 & 0b706a12b3d13ba6886d4cb807ebc7ad479eab6fe9325836b397ab5e597047d9 \\
+shots/d-\allowbreak{}390-\allowbreak{}en-\allowbreak{}Add\_\allowbreak{}refresh\_\allowbreak{}materials.png & 66306 & f86ae587f2e1d192df80f440dd1417a1d1e9b354a42aad7e020c37c819cf2df2 \\
+shots/d-\allowbreak{}390-\allowbreak{}en-\allowbreak{}Add\_\allowbreak{}resource.png & 99837 & 34011d3081cf1cc74a182e4846cb9c764d8e11407401f493a68262b0afd1ed19 \\
+shots/d-\allowbreak{}390-\allowbreak{}en-\allowbreak{}Add\_\allowbreak{}target.png & 110572 & 946fd7976cd748e8cb5fc3764e900bfbe018bf6844de7d11b60d0e045c45255b \\
+shots/d-\allowbreak{}390-\allowbreak{}en-\allowbreak{}New\_\allowbreak{}experiment.png & 43905 & 228f44761968a8c0e1aba623ad4aed365a315a6a7bbbe0a0089f0f299b542686 \\
+shots/d-\allowbreak{}390-\allowbreak{}en-\allowbreak{}New\_\allowbreak{}manual\_\allowbreak{}run.png & 91775 & 2333e1466715c2d68e5b276736f334001f458e6798c7d2053bb92ef9fc2d0414 \\
+shots/d-\allowbreak{}390-\allowbreak{}en-\allowbreak{}New\_\allowbreak{}task.png & 94029 & 06eaa8c84f83b22429392559cbb1f9ee839bfdb35576f70fb0808a62d464c2a6 \\
+shots/d-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}Add\_\allowbreak{}course.png & 58039 & 4fc82fc5dfddc825265e63306150c8b2eae1572aea2871d85bb8078b0d8d0174 \\
+shots/d-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}Add\_\allowbreak{}refresh\_\allowbreak{}materials.png & 62087 & ba295f42dbb651867c3916469e2f0acaf07c69367d2e2135cfa513ddceaaa18f \\
+shots/d-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}Add\_\allowbreak{}resource.png & 91874 & eaa3c91860a1afc8479f8826c5e28817db434b3c172d201235c353c372ca89c3 \\
+shots/d-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}Add\_\allowbreak{}target.png & 111630 & 797ab5efa220233a0e239a29b94bffd819a8892461f2ae48289655b5d5339ae2 \\
+shots/d-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}New\_\allowbreak{}experiment.png & 40095 & 5dce373d868d9e25fc07d6691830cb3348827ec0e060e9528c2908d2c032ddc6 \\
+shots/d-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}New\_\allowbreak{}manual\_\allowbreak{}run.png & 93046 & 3a25fcdfca046ff85cee459ca90c3fc6fe3d660740e2cd822698b4f0ffa965de \\
+shots/d-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}New\_\allowbreak{}task.png & 92150 & f456ed68160532a6f3a634e5089facd77cee8f57a515b71530256ef675647374 \\
+shots/drawer-\allowbreak{}390.png & 52070 & 6432f712547eabcc9dffa9d129aac71184ae5ca7afb4cd4920a93d968d78d7a5 \\
+shots/dt-\allowbreak{}base-\allowbreak{}1024.png & 159132 & 28c9a1653cbb8c40e4a8f0f4d9b472508e667b2b1020b8291bb0afdc71fcb415 \\
+shots/dt-\allowbreak{}base-\allowbreak{}1440.png & 225032 & 3e9e3395a100c63ffaa21e91b473aa79ebd785c1584b9c5ceb1fa1bbc2f43665 \\
+shots/dt-\allowbreak{}base-\allowbreak{}390.png & 65072 & 6b3c530d8ca10aeec9763f791e2d327371990161ffff205c8cbe309adaedbd5e \\
+shots/dt-\allowbreak{}cand-\allowbreak{}1024.png & 161011 & b2f7dc360931d7669a202679650f605b4d2fcc4de59bf2820111126d2e448357 \\
+shots/dt-\allowbreak{}cand-\allowbreak{}1440.png & 227133 & 86d331f8256a02d23694b7bcf34f0b775b74f38b4954bce29ee928b5149f5b9e \\
+shots/dt-\allowbreak{}cand-\allowbreak{}390.png & 66424 & 3e87dec2992ce497910503a1c84e3b7b87123e9520936b2e602270b9701038d8 \\
+shots/dt-\allowbreak{}ui-\allowbreak{}de.png & 58210 & 89d2d5cf4c7bf4f7f30caae3b72ba8dd526b0a4998bb4b9eba0aa941ddd68dd2 \\
+shots/dt-\allowbreak{}ui-\allowbreak{}en-\allowbreak{}GB.png & 57825 & e993c043af9581700d45ce724b3b25a3c8c2b5337c1b7f2aac7e546125b4e80b \\
+shots/dt-\allowbreak{}ui-\allowbreak{}en-\allowbreak{}US.png & 59119 & c4a7e38b26d73421dcae3fd78ea01f33fd21e096a82f3de3f34a21fa0bc5c537 \\
+shots/dt-\allowbreak{}ui-\allowbreak{}zh-\allowbreak{}CN.png & 58494 & b785ff16871892166674cbf6f813b5cc9cd4d0028a0fd1078a400193bc3b27f0 \\
+shots/exam-\allowbreak{}Asia-\allowbreak{}en.png & 224155 & bbcb8974507312dc9925bf4b8e3af0d93cf0e5b1213dee965e45e9dad8e55dbe \\
+shots/exam-\allowbreak{}Asia-\allowbreak{}zh-\allowbreak{}CN.png & 215549 & 7e6d02e380ff5593df9f71a1f3659e0ccfe6d28c7ae1479403e3965cc9554c77 \\
+shots/exam-\allowbreak{}Euro-\allowbreak{}en.png & 224155 & bbcb8974507312dc9925bf4b8e3af0d93cf0e5b1213dee965e45e9dad8e55dbe \\
+shots/exam-\allowbreak{}Euro-\allowbreak{}zh-\allowbreak{}CN.png & 215549 & 7e6d02e380ff5593df9f71a1f3659e0ccfe6d28c7ae1479403e3965cc9554c77 \\
+shots/exam-\allowbreak{}insp-\allowbreak{}1024-\allowbreak{}en.png & 143890 & 5166c9a547dbdad741f4fab69e48145d8de0a81345223671ec504bd185cc786b \\
+shots/exam-\allowbreak{}insp-\allowbreak{}1024-\allowbreak{}zh.png & 141864 & bab757a4cd7aa0e0ed112c2250e98dbc9daa77511d372f3f80e0e52707cd44d7 \\
+shots/exam-\allowbreak{}insp-\allowbreak{}1440-\allowbreak{}en.png & 187386 & aec7363916729d7d884c9ea46584e484b936d427375c2d4e44630cae5e8a0a3b \\
+shots/exam-\allowbreak{}insp-\allowbreak{}1440-\allowbreak{}zh.png & 177931 & 56f9ade2df4300073186cf2d11ee3dbd4663546a1fe593abecb0969a5c15436e \\
+shots/exam-\allowbreak{}insp-\allowbreak{}390-\allowbreak{}en.png & 53209 & 4dbb9c0d615b5d4ff25010a813a1eae64a0cfe7f96ca9213b4722e9296926fd4 \\
+shots/exam-\allowbreak{}insp-\allowbreak{}390-\allowbreak{}zh.png & 52410 & fcbb1998e76486ee09a69bedaa325fa94e2a0bd323bb5cd4c05ccbff91eb42a6 \\
+shots/legacy-\allowbreak{}en.png & 160911 & b8161f32c9b51c6b1a0efd20e89cde3a27148979d71ffa7813eea9f39c81d217 \\
+shots/legacy-\allowbreak{}zh-\allowbreak{}CN.png & 152750 & d19b3c4fa1e6271977fa098bc39190b6f003518982fbc8647bf96b370e16d9e7 \\
+shots/lit-\allowbreak{}base-\allowbreak{}en-\allowbreak{}1024-\allowbreak{}g.png & 164151 & 825e6e89641aab5332eb1345e91a59f0852a372f3010e784b215d32b9fe34f27 \\
+shots/lit-\allowbreak{}base-\allowbreak{}en-\allowbreak{}1024-\allowbreak{}p.png & 162419 & e4601f5d610f57e8f2386f2ecd734728a4e137fc6b644137f641dfac90355dfc \\
+shots/lit-\allowbreak{}base-\allowbreak{}en-\allowbreak{}1440-\allowbreak{}g.png & 228703 & 50e4a52f6dbd14c740b98982652d30dba40b696f6e49f163f17e991d53235dcc \\
+shots/lit-\allowbreak{}base-\allowbreak{}en-\allowbreak{}1440-\allowbreak{}p.png & 237062 & 1f84e971246f0af51fa0fa821e756ba90b5ae98de5d44d607d3d271cd5c5b219 \\
+shots/lit-\allowbreak{}cand-\allowbreak{}en-\allowbreak{}1024-\allowbreak{}g.png & 159211 & 264dcbcc5eacb9c3317b532877d6e908bc0269c4ff6d2b4faeaaec05392dd224 \\
+shots/lit-\allowbreak{}cand-\allowbreak{}en-\allowbreak{}1024-\allowbreak{}p.png & 159189 & 76a88cef89033e656c1a66b420432df76cd6c1656bcdd68d9212d8df3e809548 \\
+shots/lit-\allowbreak{}cand-\allowbreak{}en-\allowbreak{}1440-\allowbreak{}g.png & 231916 & ba73e4e54bf9b025e777bc71dbf5e01af162aa380a16cd22060ba88918f2de52 \\
+shots/lit-\allowbreak{}cand-\allowbreak{}en-\allowbreak{}1440-\allowbreak{}p.png & 240187 & 320158649a120365bdd24f1855425e75cfd8016e638fa24d7584efe8804f0bd8 \\
+shots/lit-\allowbreak{}cand-\allowbreak{}zh-\allowbreak{}1024-\allowbreak{}g.png & 157537 & 4c0932cb6fcabd1ef8ef70e328675d1c506f0fe9ac0effbcd57f3dc3c69ef32e \\
+shots/lit-\allowbreak{}cand-\allowbreak{}zh-\allowbreak{}1024-\allowbreak{}p.png & 155139 & 6a93594e53c89f2ea6165fbee4c065956cae43617a808b5339e4fbb94fe21f87 \\
+shots/lit-\allowbreak{}cand-\allowbreak{}zh-\allowbreak{}1440-\allowbreak{}g.png & 221205 & 29e5a1b8589cc366accbb08c0d05219c8632ff25cc48c3c1a0d4e066751eda73 \\
+shots/lit-\allowbreak{}cand-\allowbreak{}zh-\allowbreak{}1440-\allowbreak{}p.png & 223262 & 841338ea266a45134ed777810b164b0f27a60cd7fa1e9b73ee9656d1ef43954a \\
+shots/lit-\allowbreak{}prev-\allowbreak{}en-\allowbreak{}1024-\allowbreak{}g.png & 159211 & 264dcbcc5eacb9c3317b532877d6e908bc0269c4ff6d2b4faeaaec05392dd224 \\
+shots/lit-\allowbreak{}prev-\allowbreak{}en-\allowbreak{}1024-\allowbreak{}p.png & 159189 & 76a88cef89033e656c1a66b420432df76cd6c1656bcdd68d9212d8df3e809548 \\
+shots/lit-\allowbreak{}prev-\allowbreak{}en-\allowbreak{}1440-\allowbreak{}g.png & 231916 & ba73e4e54bf9b025e777bc71dbf5e01af162aa380a16cd22060ba88918f2de52 \\
+shots/lit-\allowbreak{}prev-\allowbreak{}en-\allowbreak{}1440-\allowbreak{}p.png & 240187 & 320158649a120365bdd24f1855425e75cfd8016e638fa24d7584efe8804f0bd8 \\
+shots/lit-\allowbreak{}prev-\allowbreak{}zh-\allowbreak{}1024-\allowbreak{}g.png & 157537 & 4c0932cb6fcabd1ef8ef70e328675d1c506f0fe9ac0effbcd57f3dc3c69ef32e \\
+shots/lit-\allowbreak{}prev-\allowbreak{}zh-\allowbreak{}1024-\allowbreak{}p.png & 155139 & 6a93594e53c89f2ea6165fbee4c065956cae43617a808b5339e4fbb94fe21f87 \\
+shots/lit-\allowbreak{}prev-\allowbreak{}zh-\allowbreak{}1440-\allowbreak{}g.png & 221205 & 29e5a1b8589cc366accbb08c0d05219c8632ff25cc48c3c1a0d4e066751eda73 \\
+shots/lit-\allowbreak{}prev-\allowbreak{}zh-\allowbreak{}1440-\allowbreak{}p.png & 223262 & 841338ea266a45134ed777810b164b0f27a60cd7fa1e9b73ee9656d1ef43954a \\
+shots/materials-\allowbreak{}zh.png & 160708 & 06f6236d6f1669497b814119f107d8581307f2c7469a88364ff9b826f3ed08e5 \\
+shots/n12-\allowbreak{}clock-\allowbreak{}1.png & 233583 & cf256c8c8249cca24f438c707adc424c1ad9fc263c80113757c21457ed1ab957 \\
+shots/n12-\allowbreak{}clock-\allowbreak{}2.png & 166407 & be1fc4e66f6a5d068afc0b79a46f59ee079c73ce1c27d12536b3ef28e5c2f3fd \\
+shots/n13-\allowbreak{}g-\allowbreak{}1024.png & 153167 & b5216ace97f7744de1e5745f1fc40d23dd61f5dbe67deeb950e0efc166b075a1 \\
+shots/n13-\allowbreak{}g-\allowbreak{}1440.png & 188972 & 701f584b498e15a7c32e96b6ed39b959d56b8a1439114790ef1d5d10ef67fb89 \\
+shots/n13-\allowbreak{}g-\allowbreak{}390.png & 60960 & 570f326422c24b4c19c2e169a7d8d109a42b6dedab200b651e95f1841eff3689 \\
+shots/n13-\allowbreak{}p-\allowbreak{}1024.png & 157637 & f67e345f1627af2f171a1479e68f528f3da2f61b566a7e6a62645a9c3107b645 \\
+shots/n13-\allowbreak{}p-\allowbreak{}1440.png & 196497 & a87790a6a592442fa434894db6f7431d23bcb1cea731770061f214799a38e231 \\
+shots/n13-\allowbreak{}p-\allowbreak{}390.png & 60960 & 570f326422c24b4c19c2e169a7d8d109a42b6dedab200b651e95f1841eff3689 \\
+shots/n13-\allowbreak{}ph-\allowbreak{}en-\allowbreak{}1024.png & 6232 & fb661bf40507ee571916113daf7605feb3caf319b905ab6bc9688c7a7163e473 \\
+shots/n13-\allowbreak{}ph-\allowbreak{}en-\allowbreak{}1440.png & 5756 & 1bc9e51f763c5f1c3999700803470d07f623784ea3c6ba88738471e665b0d2fc \\
+shots/n13-\allowbreak{}ph-\allowbreak{}zh-\allowbreak{}CN-\allowbreak{}1024.png & 6181 & 580c7b9a12bc558fe85a7f4256ccc55f9ef8c65911e63ca41f1cb28207009182 \\
+shots/n13-\allowbreak{}ph-\allowbreak{}zh-\allowbreak{}CN-\allowbreak{}1440.png & 6120 & 21f1f6a433c868e6d57447a465d2e96734d1eaaee4188f6a6538c74feea66f73 \\
+shots/n14.png & 233946 & 673639bc3d1cd5b79abbe9eb610de8849c2401f50b7747e6ad093bcb1b73ea6b \\
+shots/n16-\allowbreak{}card.png & 99005 & ce224277a16d63a8ff7c96eef6d5c283c803f663203488fc7903a592f4bebf24 \\
+shots/n9-\allowbreak{}encoding.zip.png & 129676 & 36f141faa01df5b03ae3032034503cd8d301935112ca3e9006f47b5449884de4 \\
+shots/n9-\allowbreak{}two-\allowbreak{}reasons.zip.png & 131687 & 1395c23514e0570073d8e3d311e95056ad212e93cc0b72855c9e049ae2ee6d14 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}1.png & 163207 & 8a658c7578e41d8c098d0df8fda77b4aeef1092c12b72ec43abe396f168451b9 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}10.png & 129484 & 1b691774275d1bf7100b2fc402054960aa4a08196aee1b1e98ee8f4fb4ad35a8 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}11.png & 129196 & 85da8821160ff1bd97d6197f339300c117cf9092f56940d8ff2d7d5289ebac42 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}12.png & 129093 & 4b4016de7fdca1b2d919e5b1cfc44f358331d1e8aa3732a7cb908617a8fdbf40 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}13.png & 122292 & ca7c083e07073bab37aa30ee67f555596365bd5220c3438e3ea8b12ecbd54f06 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}14.png & 130071 & dc6a604b448d0042b93c42faad7452417f380c9971e6970af025c5cdb6dc191f \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}15.png & 123884 & 74aa29677f27fa75fd235fea9aabe0cd9db0428ba43e9786bf3c8622f08d1094 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}16.png & 117301 & 2f606d2223f865638e39e5919101b0f0ead6def8d063c75a43dad008aed72c82 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}17.png & 217678 & 75738b9d9ad2dac4455c66660c9722ced037d2d053c33f8b8a916735d0e89c21 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}18.png & 121268 & 7054d1b9d314f166eecabdd0d9813c8396aba4921966d80395bfd322c839d35c \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}19.png & 135954 & b1f180e6628b2a8deafb6a45609f93b9d14f97ef7e01db7643a628e73dafb263 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}2.png & 104282 & 0dd0785058a842225cef36335bf59b73efb07825cbb6eb25f09bdec192f6b909 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}20.png & 124880 & 5334fdff1fc06812d07d44751946808a3ad84487b03ebd6d9ac8f4840c5d6d35 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}21.png & 80279 & 3d26f26c647f3e5d71aa58fae58df525e883bb53ebf6f02541ac4b310de1c91c \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}22.png & 126235 & cc4374cab2408479b11e1b6b348b182014a744efcb352957f22cb01c1867faa0 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}23.png & 70032 & 5a571ff9f880dbb32876b48f434ed5cf04e8ca65a70b8496bbc247061289d7ba \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}24.png & 188387 & 878c00e359bc6523f74072d01d4bc2d9cc4aae17145132c33866b43693d7ada8 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}25.png & 94266 & a94dad0800768ce790b8c99f006cb4fa093f67d003f356c6adfd1b3735e092d2 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}26.png & 100099 & 0069239fc9974ffd143134b3a0257b92035897cb7c00260f68b77587c06bd60e \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}27.png & 100146 & 038aa03e4fa153cf2ef4b05fe1e059774484a69a133675dcb41c11837b8f09a5 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}28.png & 113115 & 4b2b8703ee5a4cfec57f47e6127a3cb49758273f2e9e75e69a83874c0638c4b5 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}3.png & 202371 & 7586601d63c1dfafa714699a1e61bc9c30f20fd6e02ae5f2b81096e20edc2428 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}4.png & 116611 & 08fe66a00d4bdba5d898178f6860fca9e7d58d984f147daeb64210069c1adfc4 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}5.png & 122924 & 6ec675c96654759288541c2a0c7800760a5a695eb7946a7419e1b31797b76a99 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}6.png & 120003 & dd98e2fc9dfc03eeaa3b788f9d661a5b8e8476abceedc0bbd00b0530b1c5d534 \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}7.png & 128932 & 04d614913b2bca79db986a481482134f6f2da95b2f11549e22daa1cf921bdeff \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}8.png & 129040 & eaae3830230127155d7106d3a386340c186544d19cd934b0c69b4acdf921595a \\
+shots/r-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}9.png & 126164 & 688c9f052b7b179e90a8e0eb3f724c8c9dff90104e5ba7cfa3225842f22ae069 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}1.png & 172940 & a6f5272e4224da8cce5bba99cc9d35003167ce2840f3acdf9034b702ff405949 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}10.png & 128950 & 79d5095889db2010b7f97ad8aef44616baf7b59d4786cecfceca242bcd2ae134 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}11.png & 128843 & 097db2ac73a86537333cda18562e3e3f9fa4a86c315bc6a0fbb952a711945b2e \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}12.png & 128927 & 25a8d185d817844260872329f693062a82e80301518f865755769074f6ecdd7d \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}13.png & 120571 & 9f2766a7a484bfb8a27a49debe15882ea2cc6d8da72df06fa5e81d2f4cdaf22a \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}14.png & 136731 & 99fc4b3bd9e3844e270bee06c9e413fc711731dc13ff6b069f967c8fb119ddd9 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}15.png & 118816 & 54c627b731e8ee165969d0d67c239f80ec547e2d075813ca67dc61d8fab51b58 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}16.png & 115954 & d17b442a971c79f581364a3ee0a591579392a3b95525ca129777f3857aab14b6 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}17.png & 216887 & d0eae53923e782cb0a883d1d1fb4a395a25f2904432791b678573829c1ee4296 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}18.png & 118952 & d1ae06b4ffab872568e37fd9e2565abd6cde2745387ab637b0404b5bc04f4921 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}19.png & 144546 & d46e7441ddb26bf03a5d0e04a1924c71d5bcd8ae2a224174dde705606cff68a5 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}2.png & 102104 & 0a7f1e8da7d155e741f93747df9460b43f5aa510177a349e3d3d2ba4e4e83aaf \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}20.png & 143648 & eea6acdbbd0b3a7d397d117be8fa9d6d9fc0b06b00362cc3215d51342a28d7e8 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}21.png & 76318 & 8d0193ec7d3cde23e49060956595ba8115f23284998550766f5bbf35df97c199 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}22.png & 117211 & ee54fba84d3b682d781762400811e020a159a2a528db4e1ae3fa26a8160c2691 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}23.png & 65046 & b46dc59f878299e5a669a96cedd07ed76544c5e88e67eeb0ae50e0ba87aeabdd \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}24.png & 184672 & d9c8575459ec8cc52dbb4bdcb5d298299c24957bb0038108afd495504181b118 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}25.png & 93257 & 250678b1bb045ef162f6bfe415eae2bb5461edc89a7ba344b5b54d05ef196397 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}26.png & 98925 & 39bc294f113f3e5aba3d973c442820a22120607651b4b157575cabd90443d648 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}27.png & 95782 & 4c4636e8007fef7df32d2580eebf928fab6fdbbff7a09d0ce04e62f837f7c6b8 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}28.png & 109337 & e774c07db593923871c9d5ad28f7d5e1366c21849d2e0df5a28df8338b8d7365 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}3.png & 199254 & ae82808ba68b1175ca704aa884e7360408a0abd7eb213d75380d4a029099995a \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}4.png & 113849 & 99a3c00be9dcb8a3bfa63e4956bdca2dc567580cecdfc34c813017de09df99cf \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}5.png & 121010 & 86f9dd68751bd463cce3ba4d74c115cff85bd55842326b502dbd8337b3b4a9ad \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}6.png & 113350 & 7111fc3f7e2f3e75b1e3607342397b22dee04b1b9061471457ca8c38138c5649 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}7.png & 129007 & cc5f68266a1295884597299558519828fd3ae4f287b91006f1364d56380bd483 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}8.png & 129114 & 75b76841379a59097d95c240a6b76b9a5a951e8898725b4f0d4346b9cd5af9b9 \\
+shots/r-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}9.png & 129655 & ee461ef88075495a26edda50e4a917cc2d32b94f8ffc2cff1e9c05c944b9565e \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}1.png & 232122 & a11ffa73635ae7d29847a2bacf6dbfa1da40df70fd29885d850ce2488d1563bd \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}10.png & 177858 & 548901757e3a95182f98ac11e06e9164d5de1705e833c214591b091d561d4178 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}11.png & 181020 & 21872fe6281b8ab63bc956aea74ba7aacc068e3caef53348209b74d112cf353b \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}12.png & 177814 & 986df45a82a17f5b672a89752ecfd9904befd2db0f2b732ab872b107ebccd8fb \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}13.png & 174800 & 7fc338b270fd20c1d495e0fc62335ec9ab23c0a1e3334b94281a499cd8cb7dd8 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}14.png & 188802 & b3d758c78f403fb4017ca78f0e682a9dbc84bd3c1d7c3dd3232a194ad565bfab \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}15.png & 177318 & f1fd3d2f1a59214fda8ad9776ed577b60d28bc738776b767a29d4f798705f7fa \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}16.png & 169572 & 00e03fead6fac90b049c29bfa1b32130e494cdb9c1a010e4f777d97278a91e25 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}17.png & 312629 & f0962ffab168dbfaef1cbceb6c85b81913f487adf46bed345c16614bb2c562e7 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}18.png & 195341 & c9f8279e0bbb91da54fa56dec3f1f210b8c46e940345737ee7c453487977123e \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}19.png & 168398 & caab0def01b72b2b963c4fb80c7c96c0c03b72b2d754b1e49c23908b0dc209b3 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}2.png & 131326 & 88329fa56b375f925ef83cf82b77ef01fd4b1b327728fd7520ec167473d33c1f \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}20.png & 196404 & 53cd3231c1d37f2dd2164be896d259b23e0837643a75e491183ca622f25f7875 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}21.png & 104768 & e10393a6d21deaf76ab136e963bc15833182d4c30f143c9935e62470b19eaf73 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}22.png & 154099 & bc9dd92685b4eb0c264e9912f542da6cb0e9e7e711a0fa4f1305231c733ed67c \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}23.png & 95695 & 6743878663fbceba7cceaf5dbfac4ca20b07a447a5eba44ec80accdafb60d90c \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}24.png & 255952 & 07b3cf43bb0590da1bfba625b7007618b635c5d23ae9258c00b205156e9124cc \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}25.png & 122132 & cc8fb2f523d7846c96723c602187565ddb2ed6a81866bca3525d9edb4ae5fbd5 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}26.png & 138309 & 67fbe21f81e3e6da272415794f3b5621e9d80eb41bd4aefa20f54281e55ba0a8 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}27.png & 132351 & 000365de69d72fa09613fa8ae98adbfd82d604411e1e09c81d29427dda294201 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}28.png & 144476 & 80f85add094b43e28fb4b0d3eeff9e62b73ec190ef0a10acf09b550713d790d9 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}3.png & 299887 & 6cd2eb28f31ba831f764249e41070eb33f76f399775a12c390d22feb5ce88a58 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}4.png & 217501 & 3b7d2e4ca192302396e6dbeb5ef03a171b6077df7695c1f3c87d8740735ee090 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}5.png & 188147 & f075ff745ae9988206a96ce85ce102c043fda2ddd8dded5efbc6c5055d5ae498 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}6.png & 188246 & fb9833b4728bd678ab654466f35db547a22f0a0190fd4df2a60715f18c235d4e \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}7.png & 175838 & 8caed05d5ea4786ca0a4da0984f4b67dff7b0d079947ae739bd50ea6b4163516 \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}8.png & 191142 & d7df388e04b76123c678083057926ebb09b0880eb549e3540797860ecb64aabe \\
+shots/r-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}9.png & 213814 & 236f2801dcca4bdf8b4ab789fd28972e44cefc57edb6a0022ab2d2dcc76adb5d \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}1.png & 234644 & 4def52e57e737266d80d3dd9704d7e5613da43aeab1206788840cb4b04833df8 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}10.png & 176626 & 4fa1eae1e263aa0f350c5b2e36687bd474ddba559bbaf3f7b1176b0018f89fe0 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}11.png & 176767 & 705c83c457fe2f5db83407a44174df2cd6f5b52debf92883ad396174a205eddb \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}12.png & 170832 & 2bf8694fbb6ddb1da779ed6cd7c0fd4cf42edf00a1bd04bd42d9364d0a41cc62 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}13.png & 170267 & a6e708c08815511bcc3de37f9a56f2b923ad3f712d714d98472741c9b1053a02 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}14.png & 196633 & 4ecf1ae915066434b1a4d54fa5ec33f3f122756893620656dc1c0fad1dff6b44 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}15.png & 165063 & 834caa4f9d3c1f97c36eef9bb9e69bf5afd447f01549d9331b94e0fbba73372d \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}16.png & 161492 & b0c9422050b220c0f897f2f617d7e950fda0a4a813d83a551d43715fb3584c5b \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}17.png & 303566 & 6684d8e14c0c0111b5045da5785b56f04b917d1f3d077d8ebdbcd01978734841 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}18.png & 186805 & 7f4b8e4eababb4babff1235647785fb306ec70f881a18bada9b60caa13e500f3 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}19.png & 172653 & 748a3070082c5710b218341656fc17654e59ae6998fdbf09d493d26b81413e92 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}2.png & 124956 & 5b1f955015da9a2dc910c228b2a76ba2c5f3ea641157d822413f158c0244db2a \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}20.png & 219923 & 8d717c0c82633c80692f004ce730832f8a359026d93b21942bdf807fdc860082 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}21.png & 97412 & 9f91fde4bdbe64f15bb4b5195bd2840a82ef4a5550ed7e161a4212424104d5b1 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}22.png & 144001 & 6122fdb93eeda76186979a5a982541582a9bf48b061d0ac5e9125b9e418c4e3a \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}23.png & 86889 & be90a41d5c0d21f720b33dbc6ae2998e6d1cedf69b37b4658414feb5ba93ac25 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}24.png & 245921 & 35da914d5aa40f0e547343e7cdda44b485675acb3e09196151750807cb9879a4 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}25.png & 118353 & c53c743b761c51626bc1fd7bcc4c8d2617df38c4edb5c54988c495b57fa46851 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}26.png & 134229 & 2e44533dceda5c1ca5f85f6637467bccdfca64e1a852f6e9eb0265111f90477d \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}27.png & 126469 & 62c30f3ca1b81b85c92cf24007aa119bb0cb2a6fb8060afb863775f86f9141d6 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}28.png & 136649 & 1ecd24ff2820889818ab3834f73cec592b3f11ba34201c7b2ac0121721da4fda \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}3.png & 287718 & 00f1a6f89efcc9955e983db108f6931d4d09d18891344a33423e986f1d00793c \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}4.png & 208150 & 90ce9dbba14bd7c3a7bea1b962e9cc977655b3d2c32e2921cbe5558923ffb261 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}5.png & 182082 & 0145e3b1818f0edb083c2d1a577e1e98de75d94509d9d6c4965e7f6f71b8a6da \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}6.png & 178312 & 0e06f0df45a6f10954a0b473f91aad65e96b3e8dd5ce3341229b2f8fb6c14730 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}7.png & 169115 & aa70306135af1d09dd5b9eb5959e26a9ed80c5182fd5cf60c7d61ad6526c25b8 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}8.png & 189644 & acc1127dc9fec4da45865c79407ed39adb0f3ff17cff85e86a86181eacb77721 \\
+shots/r-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}9.png & 212333 & da596b43de289c33a15872475098928196b0734e2e677ddabc7c9b0631fd0070 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}1.png & 71641 & 07fe0936950214a582a3c7a9cd196dd742f32d6371d18301073cffcb98dcdd13 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}10.png & 99193 & 731da4aa242d541402e80379b425a79ee0c4493f229e7d3e89fa94a50b72857e \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}11.png & 99193 & 731da4aa242d541402e80379b425a79ee0c4493f229e7d3e89fa94a50b72857e \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}12.png & 99193 & 731da4aa242d541402e80379b425a79ee0c4493f229e7d3e89fa94a50b72857e \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}13.png & 90478 & 77c456ca6dfee7b778dd1455b60f760473fcb4e371bfa277e4eab27b672f55e0 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}14.png & 89469 & dbed13bada2f17e36740e3f1f77e18338ed8716501ca5d20a840f5fd319ca786 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}15.png & 88965 & b635147c73e3ac97cd0c618e8979d116f106661823c89bc6c99ccd59f0d7cfa3 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}16.png & 91478 & 4da4b3610d8eb056894dd6677538655e4004952fd8465c105e4f9a11d50b3ab4 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}17.png & 123759 & d45c35445fa86056bf0e79b6c762f28e5b4a0866e0a5e20092645eff00f1f985 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}18.png & 78569 & 28cee0c52de590fe755894f06e4bd080ee374990b1199b6196c9a38d2a2645a0 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}19.png & 82524 & 47127e043d31564a08dc3e760f229b9922d58dd3b986395e9bc3ab97c2840ea8 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}2.png & 68695 & 2e5d87ba7257c39448cae0bdf1393c350c35bc39e77937667d0eb53030e38322 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}20.png & 82599 & 8f90529d89982f475a582afb63cc507fbbc266ad3fdcc935c440ba2e1e6522f0 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}21.png & 65402 & f8e44809ecc93e6ad66a5e9a35320860395ee24eb45145fac905ddcb2fcd74e3 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}22.png & 83846 & 961f5000e411291407fc22eacac2a0343b6fbd44265dd2d109d36d92a0ecda31 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}23.png & 56384 & 1a3f0ed8f7a963300769f11aa9cd66d0f1a7acc0f57411f687aa7df6efed6bbe \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}24.png & 133278 & 4fe50116d338cfc792b07fc32cb401c3a7339e2564b0b334686fb9cad8b3d55e \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}25.png & 74816 & 515aca980e88a820ca390fc25a2b6db52551762bcdd4f7742d2da302516ede24 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}26.png & 80556 & 4dc42694f06f410261b576dd4d8a07a7b245ce22c80e1c52162dec114bcc5564 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}27.png & 77527 & 25f5bdf78236e98508d76a083412827cbc05153467210a2b2409f7d201f476fc \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}28.png & 81554 & 96e35e7f4ee8a24705827a83187f4355af62986b6f972ec87bcdde43f11b10eb \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}3.png & 119218 & 028b5e9483972c1d2c826ded6b9f916812cb6505159475806ee74b6b9e4d9153 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}4.png & 87779 & 7ccfe170851bf4b6f9f979e83aecf8c380d70a71c9072b0a701f47e7a3f58377 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}5.png & 89438 & db7b7805972570fc0bd73ee4c7876804b202059210f58921507815c024748b1e \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}6.png & 90379 & 01288fc315d1144bad1d1cededa2e46296269438a8296353ae69c014f0888e92 \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}7.png & 99193 & 731da4aa242d541402e80379b425a79ee0c4493f229e7d3e89fa94a50b72857e \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}8.png & 99193 & 731da4aa242d541402e80379b425a79ee0c4493f229e7d3e89fa94a50b72857e \\
+shots/r-\allowbreak{}390-\allowbreak{}en-\allowbreak{}9.png & 65078 & 69e58ec1052b3cda40ee2ea1f977789d5f160a3ff9be10ed7f12874370af45c0 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}1.png & 73806 & ebf65053a981d7371dfd3d5f56030fcf7732848d367e73ee023fe53a43267578 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}10.png & 99005 & ce224277a16d63a8ff7c96eef6d5c283c803f663203488fc7903a592f4bebf24 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}11.png & 99005 & ce224277a16d63a8ff7c96eef6d5c283c803f663203488fc7903a592f4bebf24 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}12.png & 99005 & ce224277a16d63a8ff7c96eef6d5c283c803f663203488fc7903a592f4bebf24 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}13.png & 90825 & 8d01c145b79b9023e0706274d19e980c99d4f4e3c5b957463df7d34e39625908 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}14.png & 89050 & f6afd0eeaf54c06b3adba4662273f69a0ffc6105b28ea143a9bf975a77802179 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}15.png & 84634 & 289e64be54f1cd338a89e0f4bcead88c164a36c992246b25bec27a68c11de3b7 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}16.png & 90252 & f4a134c66a207a90c7c448e1f3b4420176119bee7bb93b34b945c79d882c2903 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}17.png & 123413 & 685fc96b564e73c0c8b33f8e2e4b5f401cacf56456eb8d6e92f79abbee6aabaf \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}18.png & 76238 & 64388e185dd7035f4f318df794bd6ce4539b2b31b44a30c366cc1a5ed5f0274b \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}19.png & 88272 & d53f63a95befcff0022142f80e1241f9d5e7b0bc0d29bf74a1c3932802d86efa \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}2.png & 70451 & c2f7e6948a2b479d88f58fe04b5ec3e420b8895c0a8d432d45b12354788e0436 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}20.png & 80706 & 8707c1d7fc381496a19d78e47d73fc36f20a3de91b22c8f434adfcd5b6c24c59 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}21.png & 59982 & 2f181f926d05337cab1ce3107ede458f1f408b92b9d1bff8e121705a278f4fb6 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}22.png & 82529 & 6c1fe21add5a337a3056734ba7cd7df20ff4d4c6a44d87805660ff0141eef8ed \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}23.png & 50894 & 256982df036f652684c786f65c120fd284fad5ecdaf4045492d728821824ec09 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}24.png & 131000 & e1ee10932647c606cdab96f43634ecfbfdd1d1bb182b01703d13210c1f5109e5 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}25.png & 74381 & e379672f710c6b8bdf1c8fd711d0ced40e9b0df14525a408a140d753f71acae6 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}26.png & 80192 & 57451171a19c3521ad36ca335c2756a9819f9e12814645e670e764bf26fab801 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}27.png & 74723 & d9028b1d7e1aaee8f243c40cfa8a5a6b67053226522a7ffcf9e1638edf889735 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}28.png & 83842 & 625b778a0d4e943eddd7c185a1ae8a198bfc262f8c615ad1f07bd196ae6239b0 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}3.png & 117947 & 219f1d6dad9d221570e42c507072200f5388db70715796de5c7073514766e0a8 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}4.png & 84905 & 2c15e862c2a62bef9b696a4fa499a70ad2ecb2c74e055ecd0f82a6f2a67f5a1a \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}5.png & 86736 & 7755864ff990b2381fede046408adc6ce1dc827c14e2f59890748677d7bfb4b7 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}6.png & 87323 & 6bbf8d6934f94f052506b2b81a3f1d4c958dd89178c01e2e1f84578672c0cf17 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}7.png & 99005 & ce224277a16d63a8ff7c96eef6d5c283c803f663203488fc7903a592f4bebf24 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}8.png & 99005 & ce224277a16d63a8ff7c96eef6d5c283c803f663203488fc7903a592f4bebf24 \\
+shots/r-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}9.png & 67340 & c6d2f813e78a274906f3a0d65d8ccaa899dbd4e28875c7bd430877bc00db18e8 \\
+shots/rail-\allowbreak{}tip-\allowbreak{}0.png & 72228 & 10a4ba64407ce26c47675d47037fcd5e6e4032cccf17fb0b3ed929d647262712 \\
+shots/rail-\allowbreak{}tip-\allowbreak{}1.png & 70411 & 561beb19fe59567997b3acbed76804efd56b75890a7e7549eb56e5c23adc1bca \\
+shots/s1-\allowbreak{}missing.png & 103321 & bae1844de1affb818bc9df3340d7ab6ac1ee0cf9d47673c8e470e972e2768949 \\
+shots/s1-\allowbreak{}query-\allowbreak{}failure.png & 94936 & a5816bc1d1acd7d0012efcfd868b402600064e5c8976f621776f51bba3b12299 \\
+shots/submission-\allowbreak{}draft-\allowbreak{}fields.png & 124956 & 5b1f955015da9a2dc910c228b2a76ba2c5f3ea641157d822413f158c0244db2a \\
+shots/t-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}\_\allowbreak{}literature\_\allowbreak{}paper\_\allowbreak{}demo\_\allowbreak{}library\_\allowbreak{}3AREFLEX2.png & 159189 & 76a88cef89033e656c1a66b420432df76cd6c1656bcdd68d9212d8df3e809548 \\
+shots/t-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}\_\allowbreak{}research\_\allowbreak{}projects\_\allowbreak{}adaptive\_\allowbreak{}agents\_\allowbreak{}tasks.png & 120773 & b75939eae36cbd80cb000e6266b087ab9c84ec1e26bb6334bddf4a1640964bde \\
+shots/t-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}\_\allowbreak{}resources\_\allowbreak{}resourceId\_\allowbreak{}resource\_\allowbreak{}run\_\allowbreak{}log.png & 149760 & 400c189f3fa226c4e6b4439884344549dc8da5896d0531e118dd68cd74f128d4 \\
+shots/t-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}\_\allowbreak{}tasks\_\allowbreak{}task\_\allowbreak{}t1.png & 160953 & 308a9d6ce7b801017d419e4a0eb08b202b60f16c6ed7e7cecc69f0e690008fd3 \\
+shots/t-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}aptive\_\allowbreak{}agents\_\allowbreak{}submissions\_\allowbreak{}view\_\allowbreak{}deadlines.png & 119611 & 1d997bd2d9afbfb92546b4ab62ff1584e433ec22a9b30e27f28c6fd757f8346e \\
+shots/t-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}daptive\_\allowbreak{}agents\_\allowbreak{}submissions\_\allowbreak{}view\_\allowbreak{}pipeline.png & 119374 & 9c9c83b41e0389fc30880dea787f5071a504210c589c1b92a98fb6094fde010c \\
+shots/t-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}exp\_\allowbreak{}evaluation\_\allowbreak{}tab\_\allowbreak{}runs\_\allowbreak{}run\_\allowbreak{}run\_\allowbreak{}baseline.png & 157761 & c349cd1cbfc640a0cba8c91967a32fb160ad5af975c6a4ce05c28e52f7255884 \\
+shots/t-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}h\_\allowbreak{}projects\_\allowbreak{}adaptive\_\allowbreak{}agents\_\allowbreak{}tasks\_\allowbreak{}task\_\allowbreak{}t1.png & 163688 & bc71b69ed74e0dec879adb4f8eb9f0f875ec996a0b8c31b2aeea9f111463277c \\
+shots/t-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}search\_\allowbreak{}venues\_\allowbreak{}opportunity\_\allowbreak{}opp\_\allowbreak{}atlas\_\allowbreak{}main.png & 164434 & d181d1eae14ba05f4d37e4a448d135110e46615e62724d713329959bf3dd62b0 \\
+shots/t-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}ts\_\allowbreak{}files\_\allowbreak{}resourceId\_\allowbreak{}resource\_\allowbreak{}eval\_\allowbreak{}config.png & 166709 & 31d0d04f971e0cd0ba65be1c2f58fed0296929ef06147d90883bd20f51799dcc \\
+shots/t-\allowbreak{}1024-\allowbreak{}en-\allowbreak{}ts\_\allowbreak{}submissions\_\allowbreak{}target\_\allowbreak{}target\_\allowbreak{}jas\_\allowbreak{}rolling.png & 161409 & 1829ec5f51bfe2f5fef2b3110120a60b7d74d307cc3b593e56ef988f461cac89 \\
+shots/t-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}\_\allowbreak{}literature\_\allowbreak{}paper\_\allowbreak{}demo\_\allowbreak{}library\_\allowbreak{}3AREFLEX2.png & 155139 & 6a93594e53c89f2ea6165fbee4c065956cae43617a808b5339e4fbb94fe21f87 \\
+shots/t-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}\_\allowbreak{}research\_\allowbreak{}projects\_\allowbreak{}adaptive\_\allowbreak{}agents\_\allowbreak{}tasks.png & 117267 & 31686ca3a4676e1981892d8d6a96d7af3ad384d3957c6bc0b9e4478a057fa59e \\
+shots/t-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}\_\allowbreak{}resources\_\allowbreak{}resourceId\_\allowbreak{}resource\_\allowbreak{}run\_\allowbreak{}log.png & 154243 & 214f0f6dd64b1a084a1c21a49acf2ffaa0563bc48d3bce80a90c54a13a1ee701 \\
+shots/t-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}\_\allowbreak{}tasks\_\allowbreak{}task\_\allowbreak{}t1.png & 153167 & b5216ace97f7744de1e5745f1fc40d23dd61f5dbe67deeb950e0efc166b075a1 \\
+shots/t-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}aptive\_\allowbreak{}agents\_\allowbreak{}submissions\_\allowbreak{}view\_\allowbreak{}deadlines.png & 115609 & 276748100eb746514be9b484407d5eaea53a9a213cf5cca6aabc9bf006177033 \\
+shots/t-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}daptive\_\allowbreak{}agents\_\allowbreak{}submissions\_\allowbreak{}view\_\allowbreak{}pipeline.png & 115204 & 2703b3ec3c7dfac87544fd7db67c9c3eb5f57c7488995aab7f1689c0eaf67c79 \\
+shots/t-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}exp\_\allowbreak{}evaluation\_\allowbreak{}tab\_\allowbreak{}runs\_\allowbreak{}run\_\allowbreak{}run\_\allowbreak{}baseline.png & 161011 & b2f7dc360931d7669a202679650f605b4d2fcc4de59bf2820111126d2e448357 \\
+shots/t-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}h\_\allowbreak{}projects\_\allowbreak{}adaptive\_\allowbreak{}agents\_\allowbreak{}tasks\_\allowbreak{}task\_\allowbreak{}t1.png & 157637 & f67e345f1627af2f171a1479e68f528f3da2f61b566a7e6a62645a9c3107b645 \\
+shots/t-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}search\_\allowbreak{}venues\_\allowbreak{}opportunity\_\allowbreak{}opp\_\allowbreak{}atlas\_\allowbreak{}main.png & 173199 & c78a3570aed59a41a9232ab33858f0ac9ca93174f2fed6e0aa9e05ee238785e4 \\
+shots/t-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}ts\_\allowbreak{}files\_\allowbreak{}resourceId\_\allowbreak{}resource\_\allowbreak{}eval\_\allowbreak{}config.png & 169528 & c3120532796c4ae55f1295e4520225533301d93fccc64c61da63951968929c90 \\
+shots/t-\allowbreak{}1024-\allowbreak{}zh-\allowbreak{}ts\_\allowbreak{}submissions\_\allowbreak{}target\_\allowbreak{}target\_\allowbreak{}jas\_\allowbreak{}rolling.png & 169466 & 5d59d57884ecbd58b2886964ac183cd734e0b51bde566b48993c4828c4a59d57 \\
+shots/t-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}\_\allowbreak{}literature\_\allowbreak{}paper\_\allowbreak{}demo\_\allowbreak{}library\_\allowbreak{}3AREFLEX2.png & 240187 & 320158649a120365bdd24f1855425e75cfd8016e638fa24d7584efe8804f0bd8 \\
+shots/t-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}\_\allowbreak{}research\_\allowbreak{}projects\_\allowbreak{}adaptive\_\allowbreak{}agents\_\allowbreak{}tasks.png & 180440 & ffb15a14d35b58cbfbb7f6a42ec8fa3addb0270b836c14da378b604e62d08504 \\
+shots/t-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}\_\allowbreak{}resources\_\allowbreak{}resourceId\_\allowbreak{}resource\_\allowbreak{}run\_\allowbreak{}log.png & 206503 & 13084ce1d93921d918ab9463ead0abc15178306ac5078d97f09da1bbe954bdec \\
+shots/t-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}\_\allowbreak{}tasks\_\allowbreak{}task\_\allowbreak{}t1.png & 206576 & 97cf84b1d46a2e8dcc14b6d197700c1ed0c0834b453ebabd690ad2e336cb9add \\
+shots/t-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}aptive\_\allowbreak{}agents\_\allowbreak{}submissions\_\allowbreak{}view\_\allowbreak{}deadlines.png & 176270 & 551117fcd21452072c578872e565bbf9bfe91dbe061c884a7d0a523ac13fbaf3 \\
+shots/t-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}daptive\_\allowbreak{}agents\_\allowbreak{}submissions\_\allowbreak{}view\_\allowbreak{}pipeline.png & 166710 & fa930aadcc1ef10abc2e544ba7d5aa1ba3e37261d72fab3283a5fc56e2f0a7ef \\
+shots/t-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}exp\_\allowbreak{}evaluation\_\allowbreak{}tab\_\allowbreak{}runs\_\allowbreak{}run\_\allowbreak{}run\_\allowbreak{}baseline.png & 230220 & 03c0b92485583596f2e0dd30decbafc2a0f4634e32d2981e896800773b4a7b9b \\
+shots/t-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}h\_\allowbreak{}projects\_\allowbreak{}adaptive\_\allowbreak{}agents\_\allowbreak{}tasks\_\allowbreak{}task\_\allowbreak{}t1.png & 207294 & d22bbba256bc1ae653cb7ce1fb3acd81dce02e6cedfa26504309626c794a07f1 \\
+shots/t-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}search\_\allowbreak{}venues\_\allowbreak{}opportunity\_\allowbreak{}opp\_\allowbreak{}atlas\_\allowbreak{}main.png & 233348 & 5ff9f0dd184849b012b1424e98ee59db106aa93747738a4b05700e359c6c45ef \\
+shots/t-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}ts\_\allowbreak{}files\_\allowbreak{}resourceId\_\allowbreak{}resource\_\allowbreak{}eval\_\allowbreak{}config.png & 210775 & ce0a4932ba99b23d5b8d2b8c87b4c26fdb428bc460684cf09d352f1db80017a3 \\
+shots/t-\allowbreak{}1440-\allowbreak{}en-\allowbreak{}ts\_\allowbreak{}submissions\_\allowbreak{}target\_\allowbreak{}target\_\allowbreak{}jas\_\allowbreak{}rolling.png & 205669 & 7e7d6b5cf2e5736564bbc1205387d9729b3591136c2fc87b47f2846d83b45f00 \\
+shots/t-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}\_\allowbreak{}literature\_\allowbreak{}paper\_\allowbreak{}demo\_\allowbreak{}library\_\allowbreak{}3AREFLEX2.png & 223262 & 841338ea266a45134ed777810b164b0f27a60cd7fa1e9b73ee9656d1ef43954a \\
+shots/t-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}\_\allowbreak{}research\_\allowbreak{}projects\_\allowbreak{}adaptive\_\allowbreak{}agents\_\allowbreak{}tasks.png & 171266 & 405e8f943f9ba94fc378ebb81e0c9fe9151ef6fc439e4c59c1c081772d36e93c \\
+shots/t-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}\_\allowbreak{}resources\_\allowbreak{}resourceId\_\allowbreak{}resource\_\allowbreak{}run\_\allowbreak{}log.png & 197896 & f0ae54888182a9cbef4ceb79c2f6ba6646abe33069c23388b3f782a316b70581 \\
+shots/t-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}\_\allowbreak{}tasks\_\allowbreak{}task\_\allowbreak{}t1.png & 188972 & 701f584b498e15a7c32e96b6ed39b959d56b8a1439114790ef1d5d10ef67fb89 \\
+shots/t-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}aptive\_\allowbreak{}agents\_\allowbreak{}submissions\_\allowbreak{}view\_\allowbreak{}deadlines.png & 166554 & b67fe08fd9cb78b51f32a25f53844337309e2e5e52c62ece296a008df2f611ef \\
+shots/t-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}daptive\_\allowbreak{}agents\_\allowbreak{}submissions\_\allowbreak{}view\_\allowbreak{}pipeline.png & 157475 & 44905cf02b7d6a710b3de3c496ccfe28cd195dd1d83f46fd950f2f496605f8c4 \\
+shots/t-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}exp\_\allowbreak{}evaluation\_\allowbreak{}tab\_\allowbreak{}runs\_\allowbreak{}run\_\allowbreak{}run\_\allowbreak{}baseline.png & 227133 & 86d331f8256a02d23694b7bcf34f0b775b74f38b4954bce29ee928b5149f5b9e \\
+shots/t-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}h\_\allowbreak{}projects\_\allowbreak{}adaptive\_\allowbreak{}agents\_\allowbreak{}tasks\_\allowbreak{}task\_\allowbreak{}t1.png & 196497 & a87790a6a592442fa434894db6f7431d23bcb1cea731770061f214799a38e231 \\
+shots/t-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}search\_\allowbreak{}venues\_\allowbreak{}opportunity\_\allowbreak{}opp\_\allowbreak{}atlas\_\allowbreak{}main.png & 234961 & a17a7abb5e62b52dca83f30718e38cae444d5725470c8996fa0e358b466d6c8c \\
+shots/t-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}ts\_\allowbreak{}files\_\allowbreak{}resourceId\_\allowbreak{}resource\_\allowbreak{}eval\_\allowbreak{}config.png & 206851 & 1912713ec275dbb3e76005dcae8eac01060c50bed25c0eec1c57da66df120a08 \\
+shots/t-\allowbreak{}1440-\allowbreak{}zh-\allowbreak{}ts\_\allowbreak{}submissions\_\allowbreak{}target\_\allowbreak{}target\_\allowbreak{}jas\_\allowbreak{}rolling.png & 201078 & 740994180b88955efb60d3a2d10a9fbac6b50456e9b7cdc78b8fc9aeebcbbe95 \\
+shots/t-\allowbreak{}390-\allowbreak{}en-\allowbreak{}\_\allowbreak{}literature\_\allowbreak{}paper\_\allowbreak{}demo\_\allowbreak{}library\_\allowbreak{}3AREFLEX2.png & 63520 & 1c074b2fd024ab3f33748ec892c42d226979a0d7e1746cd18196575337594f08 \\
+shots/t-\allowbreak{}390-\allowbreak{}en-\allowbreak{}\_\allowbreak{}research\_\allowbreak{}projects\_\allowbreak{}adaptive\_\allowbreak{}agents\_\allowbreak{}tasks.png & 88827 & 5b0dc1947198a0ff412eac61241627ac8a890b5972d673475f98771edeb63520 \\
+shots/t-\allowbreak{}390-\allowbreak{}en-\allowbreak{}\_\allowbreak{}resources\_\allowbreak{}resourceId\_\allowbreak{}resource\_\allowbreak{}run\_\allowbreak{}log.png & 57653 & dead744e04f2a83b2f231cc4c3bf0de00befef19329a6cf89b9e87a44a59d259 \\
+shots/t-\allowbreak{}390-\allowbreak{}en-\allowbreak{}\_\allowbreak{}tasks\_\allowbreak{}task\_\allowbreak{}t1.png & 66179 & 69cc8a53c1a1cc27b3d5322abec67faeebd31003c1379c7a9aa9eb7241950d64 \\
+shots/t-\allowbreak{}390-\allowbreak{}en-\allowbreak{}aptive\_\allowbreak{}agents\_\allowbreak{}submissions\_\allowbreak{}view\_\allowbreak{}deadlines.png & 90889 & c04b2a42e60cdd975283133482253c3119a1e7b3dc74dd6a5e3a808f0497cffe \\
+shots/t-\allowbreak{}390-\allowbreak{}en-\allowbreak{}daptive\_\allowbreak{}agents\_\allowbreak{}submissions\_\allowbreak{}view\_\allowbreak{}pipeline.png & 90889 & c04b2a42e60cdd975283133482253c3119a1e7b3dc74dd6a5e3a808f0497cffe \\
+shots/t-\allowbreak{}390-\allowbreak{}en-\allowbreak{}exp\_\allowbreak{}evaluation\_\allowbreak{}tab\_\allowbreak{}runs\_\allowbreak{}run\_\allowbreak{}run\_\allowbreak{}baseline.png & 65033 & f997ba1f9eaa96504fbbb0c9ca8387770c89997681ff1ddeb45490e63b29af37 \\
+shots/t-\allowbreak{}390-\allowbreak{}en-\allowbreak{}h\_\allowbreak{}projects\_\allowbreak{}adaptive\_\allowbreak{}agents\_\allowbreak{}tasks\_\allowbreak{}task\_\allowbreak{}t1.png & 66179 & 69cc8a53c1a1cc27b3d5322abec67faeebd31003c1379c7a9aa9eb7241950d64 \\
+shots/t-\allowbreak{}390-\allowbreak{}en-\allowbreak{}search\_\allowbreak{}venues\_\allowbreak{}opportunity\_\allowbreak{}opp\_\allowbreak{}atlas\_\allowbreak{}main.png & 72678 & b512b256242b4f520e32ffc1ff8809d7451f64023e47ad211884f08a1e93b0ce \\
+shots/t-\allowbreak{}390-\allowbreak{}en-\allowbreak{}ts\_\allowbreak{}files\_\allowbreak{}resourceId\_\allowbreak{}resource\_\allowbreak{}eval\_\allowbreak{}config.png & 61910 & 9a39ae0107fd06fadd42ae2ca174709dfe9099ea91794be6e7802cbb9f070100 \\
+shots/t-\allowbreak{}390-\allowbreak{}en-\allowbreak{}ts\_\allowbreak{}submissions\_\allowbreak{}target\_\allowbreak{}target\_\allowbreak{}jas\_\allowbreak{}rolling.png & 66959 & 6a4bce753e69809a12cc786300710fc27476e434bef6246cc2c8e5f6ef5a6c7d \\
+shots/t-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}\_\allowbreak{}literature\_\allowbreak{}paper\_\allowbreak{}demo\_\allowbreak{}library\_\allowbreak{}3AREFLEX2.png & 59031 & 3a0b191db0636ea537dd8f14d9bfbaa5b17326bc8d4c7a32d7f74e3f5672ef3e \\
+shots/t-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}\_\allowbreak{}research\_\allowbreak{}projects\_\allowbreak{}adaptive\_\allowbreak{}agents\_\allowbreak{}tasks.png & 86720 & 474b46d0b64ad1b820da78e56fa3847600a0dbd078a81357b77fc0d3807d52c3 \\
+shots/t-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}\_\allowbreak{}resources\_\allowbreak{}resourceId\_\allowbreak{}resource\_\allowbreak{}run\_\allowbreak{}log.png & 55021 & 2f8d725663a32f8d6ff8321afebcd0cf5961d15acdc8a25612c29ac8abad0e3e \\
+shots/t-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}\_\allowbreak{}tasks\_\allowbreak{}task\_\allowbreak{}t1.png & 60960 & 570f326422c24b4c19c2e169a7d8d109a42b6dedab200b651e95f1841eff3689 \\
+shots/t-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}aptive\_\allowbreak{}agents\_\allowbreak{}submissions\_\allowbreak{}view\_\allowbreak{}deadlines.png & 90271 & d7c4d53ae7a4a0cd9e3755bcc8fc0a8137a0afbc6ee61318391c70757a9747b6 \\
+shots/t-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}daptive\_\allowbreak{}agents\_\allowbreak{}submissions\_\allowbreak{}view\_\allowbreak{}pipeline.png & 90090 & 60a9e5a480500ad9040ac119183054a1d2e113324602131cc18ba1ca1a6fea57 \\
+shots/t-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}exp\_\allowbreak{}evaluation\_\allowbreak{}tab\_\allowbreak{}runs\_\allowbreak{}run\_\allowbreak{}run\_\allowbreak{}baseline.png & 66424 & 3e87dec2992ce497910503a1c84e3b7b87123e9520936b2e602270b9701038d8 \\
+shots/t-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}h\_\allowbreak{}projects\_\allowbreak{}adaptive\_\allowbreak{}agents\_\allowbreak{}tasks\_\allowbreak{}task\_\allowbreak{}t1.png & 60960 & 570f326422c24b4c19c2e169a7d8d109a42b6dedab200b651e95f1841eff3689 \\
+shots/t-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}search\_\allowbreak{}venues\_\allowbreak{}opportunity\_\allowbreak{}opp\_\allowbreak{}atlas\_\allowbreak{}main.png & 73806 & ebf65053a981d7371dfd3d5f56030fcf7732848d367e73ee023fe53a43267578 \\
+shots/t-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}ts\_\allowbreak{}files\_\allowbreak{}resourceId\_\allowbreak{}resource\_\allowbreak{}eval\_\allowbreak{}config.png & 59083 & 0e45c56ed31c303ccaff45073f4104d6f802f28e660119468ad5d1eb2cd63b3c \\
+shots/t-\allowbreak{}390-\allowbreak{}zh-\allowbreak{}ts\_\allowbreak{}submissions\_\allowbreak{}target\_\allowbreak{}target\_\allowbreak{}jas\_\allowbreak{}rolling.png & 71593 & e9f96a2692a14f13fad4264cbde4b2295658e1db026bce4e5fe73a9926e0ee0a \\
+shots/timeline-\allowbreak{}schedule-\allowbreak{}zh.png & 182141 & a6832c386cd4003c7f746571079fee7ccf8d6ad9a8f8417cd883ffd9008ed0da \\
+shots/tl-\allowbreak{}1024-\allowbreak{}review.png & 118912 & 459f75846d3b2c3e2602ee4fcb0b2eae4ef4339cef1112ba68e9f91670ed34e2 \\
+shots/tl-\allowbreak{}1024-\allowbreak{}roadmap-\allowbreak{}month.png & 118816 & 54c627b731e8ee165969d0d67c239f80ec547e2d075813ca67dc61d8fab51b58 \\
+shots/tl-\allowbreak{}1024-\allowbreak{}roadmap-\allowbreak{}project.png & 118886 & 83a7c79aaa6542f162dbef2dbc6c25b6b53a78f1911eca5fb42fcbcb7052c688 \\
+shots/tl-\allowbreak{}1024-\allowbreak{}roadmap-\allowbreak{}quarter.png & 118901 & 49387f0351885147ec1f348099909f03d5ce51de71fac630c46b9f757f209521 \\
+shots/tl-\allowbreak{}1024-\allowbreak{}schedule.png & 118240 & e592bfb3da226a32e05e756e2f7ec21c36713a22c6414e9de0f5641de4503c07 \\
+shots/tl-\allowbreak{}1440-\allowbreak{}review.png & 156192 & ae03d59a734892d0e7796407d293ff6377df646c53affb4a12dbdcb589983bb7 \\
+shots/tl-\allowbreak{}1440-\allowbreak{}roadmap-\allowbreak{}month.png & 165063 & 834caa4f9d3c1f97c36eef9bb9e69bf5afd447f01549d9331b94e0fbba73372d \\
+shots/tl-\allowbreak{}1440-\allowbreak{}roadmap-\allowbreak{}project.png & 165151 & c8d8684ee0f963f3329847929567fd12d850cdfd25637f1e2a7be4dbae6b584f \\
+shots/tl-\allowbreak{}1440-\allowbreak{}roadmap-\allowbreak{}quarter.png & 165162 & 7b0eebc814463e1f9915060a11138398483411be59fe09468e1c9ec0b54d8a6a \\
+shots/tl-\allowbreak{}1440-\allowbreak{}schedule.png & 182141 & a6832c386cd4003c7f746571079fee7ccf8d6ad9a8f8417cd883ffd9008ed0da \\
+shots/tl-\allowbreak{}390-\allowbreak{}review.png & 63763 & f46862172e1dad8384d191f1cd26fd63a77cd24e9362908d7e9eb43a7551f12d \\
+shots/tl-\allowbreak{}390-\allowbreak{}roadmap-\allowbreak{}month.png & 84634 & 289e64be54f1cd338a89e0f4bcead88c164a36c992246b25bec27a68c11de3b7 \\
+shots/tl-\allowbreak{}390-\allowbreak{}roadmap-\allowbreak{}project.png & 59792 & 9b71bd01e0cbc7aa7c7f756a42972180390a7fbb9d5376c51f33aea463d4c41d \\
+shots/tl-\allowbreak{}390-\allowbreak{}roadmap-\allowbreak{}quarter.png & 59760 & 62addffe34bfe094aa46ea3d9345926b26fc13e6ffbe72327f44a507fde0a9be \\
+shots/tl-\allowbreak{}390-\allowbreak{}schedule.png & 81948 & 3f202387f415709ec22fc9ada5b2aa87c39a9c75482d233317a13a805d7135ee \\
+shots/wizard-\allowbreak{}good.png & 127577 & 8b4b1fcbb3cd193121b8131b69386717ffddbfd0a581d1b97012b09718e587b8 \\
+shots/zip-\allowbreak{}resource.png & 204068 & 8cca6e959144ea8ba203455d54d55ee93c9441e201d3e7525fa7a47673d516f4 \\
+cmds.sh & 694 & a23f59c9caeea74e20e4a03b06d3047f26495c38c2acebf936a44e3abfb2a2fd \\
+anchor.sh & 720 & 0224fb0ff7c705f0b3a7831d3559ef4021b6ae92392031a608e480bc6062c612 \\
+serve.sh & 362 & 75b11a5c5643675f071acb3469daa9a91e44c784bc13b60b5cecda31d5441885 \\
+smoke.sh & 585 & badf2d1423ea537fe4f73c09266d378b82be04702f7e915f07d61d852d96cae6 \\
+timing.sh & 163 & 46b02d137bd143a45d0df70ea1ff06adce394a695c94d1ac404dc62f3aeff567 \\
+\end{longtable}}
+\end{document}
