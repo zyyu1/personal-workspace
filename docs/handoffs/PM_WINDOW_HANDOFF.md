@@ -13,21 +13,21 @@
 
 ## 1. Current Project Snapshot
 
-**截至 2027-01-02T04:27:37+01:00（Board R72）：DEC-31 至 DEC-33 均为 A。候选 `94da9cda913b1f66941adf2464fd6c12a5009c50` 的 G2 PASS 与独立 3A（16 / 2 / 0 / 2）有效，两项 P2 延期为 REQ-008。当前只有 3B 的 Windows 只读检查，由 Dot 在电脑恢复在线后执行。3B、最终 G3 / G4 / G5 HOLD。**
+**截至 2027-01-02T06:37:38+01:00（Board R73）：Windows 只读检查已完成，3B 安排已写出。DEC-34（3B 方式）与 DEC-35（时间）待用户决定，当前无有效任务。候选 `94da9cda913b1f66941adf2464fd6c12a5009c50` 的 G2 PASS 与独立 3A（16 / 2 / 0 / 2）有效。3B、最终 G3 / G4 / G5 HOLD。**
 
 | 模块 | PR / exact SHA | 当前门禁状态 | 下一步 |
 | --- | --- | --- | --- |
 | 007 Course Overview | PR #15 合并 `cd2c7145b2a27a7b7e2815b9ad4eea53a6416b08` | **MERGED / FINAL ACCEPTED**（QA 24/0/0） | — |
 | 008 Learning Progress & Exercises | PR #18 合并 `48558a862b299b030fbd680aa9677115c92ca773` | **MERGED / FINAL ACCEPTED**（QA Rev01 30/0/0） | — |
 | 009 Exams & Past Papers | PR #20 合并 `37423270d4e41148df2ffd40aaf2031b2a0b5ade` | **MERGED / FINAL ACCEPTED**（QA Rev02 29/1/0；已知限制已登记） | 随 I18N-01 新 SHA 阶段 3B 复核 `A11Y-SR-1` |
-| **I18N-01 中文默认 + 语言切换** | PR #22（OPEN / DRAFT）`94da9cda913b1f66941adf2464fd6c12a5009c50`；Issue #21 OPEN | **G2 PASS；3A 完成，P2=2 已获准延期；3B 准备中**（3B、最终 G3 / G4 / G5 **HOLD**） | Dot 只读检查 → PM 写 3B 安排 → 用户单独批准 |
+| **I18N-01 中文默认 + 语言切换** | PR #22（OPEN / DRAFT）`94da9cda913b1f66941adf2464fd6c12a5009c50`；Issue #21 OPEN | **G2 PASS；3A 完成，P2=2 已获准延期；3B 准备中**（3B、最终 G3 / G4 / G5 **HOLD**） | 用户决定 DEC-34、DEC-35 |
 | Dispatch B0 / B1 / B2A | PR #5、#6、#9 已合并 | **历史已验收**（B2A 默认禁用） | — |
 | Dispatch B2B V1.1（一键按需） | PR #13（OPEN 非 DRAFT）`650ef85dce0549602ba20bd2d8f10835ee219e70`；Issue #12 OPEN | **PAUSED BY USER**（原 QA REJECTED High `B2B-QA-001`） | 维持暂停 |
 | Module 010 / B3 / Real Codex Queue | — | **NOT AUTHORIZED** | 维持禁止 |
 
 ## 2. Active Tasks and Gate Status
 
-- **唯一有效事项：** `I18N-01-3B-ENV`，依据[只读检查范围](./I18N-01/I18N-01_STAGE3B_READINESS_CHECK.md)，由 Dot 在 Windows 上执行一次，在消息中回报。不是 3B，不占用总线。三条 PM 总线均 WAITING。
+- **当前无有效任务。** `I18N-01-3B-ENV` 只读检查已由 Dot 完成（2027-01-02 06:34 CET），结论与安排见 [3B 安排](./I18N-01/I18N-01_STAGE3B_ARRANGEMENT.md)。要点：Chrome 与讲述人可用；本机不构建，PM 核准使用 3A 的 `dist`（须逐文件同哈希）；Dot 能否操作访客窗口未验证，3B 先自检。三条 PM 总线均 WAITING。
 - **3A 结果（`94da9cd`）：** PARTIAL 第 8、14 行，NOT VERIFIED 第 18、19 行，其余 PASS。第 8 行仅因 DEC-27=A 的已知限制。P2：文献页打开详情时筛选按钮被挤压遮挡；运行详情两个时间框重叠，均为合并基线已有。[报告](https://github.com/zyyu1/personal-workspace/blob/9468a976dc9a0156fb7e29e19ae5d751471ee082/docs/handoffs/I18N-01/reports/I18N-01_INDEPENDENT_QA_STAGE3A_94da9cd.tex) @9468a976dc9a0156fb7e29e19ae5d751471ee082。QA 自报两处命令重叠，已接受，随 G4 列出。处置见[决定文档](../product/I18N-01_STAGE3A_94da9cd_DECISIONS.md)。
 - **当前 G2：** PASS，仅限 `94da9cda913b1f66941adf2464fd6c12a5009c50`。依据 Design seq15 @1f52491e34f6e8fb49add63b41865108d21b88e1、[技术复审 08](./I18N-01/I18N-01_G2_REV08_TECHNICAL_REVIEW.md) 与 PM 核对。现行 QA 计划为[附录 07](./I18N-01/QA_PLAN_ADDENDUM_07.md)，均 @a34571c0c4fa7591e0daed5f7b090d960b1d4390。
 - **返修 04：** Execution seq18 DONE @f29beb3a88742a75174c302281ef53512cb0e3ad，[开发证据](https://github.com/zyyu1/personal-workspace/blob/66d82c1fe7519a1aad4be9278fe53c2315fe8245/docs/handoffs/I18N-01/reports/I18N-01_3A_REWORK_04_DEVELOPER_EVIDENCE.tex) @66d82c1fe7519a1aad4be9278fe53c2315fe8245。PM 已核：一个单父提交、8 个文件与附录 13 一致、原 12 个测试同 blob、已有测试无删改、服务、样式与依赖不变；CI run 53220584865 / job 164809989601 / attempt 1 成功，469/469，smoke 30 项 0 失败。首屏 JS 189.05 kB gzip，随 G4 呈报。四处译词没有真实浏览器证据，由新 3A 补验。
@@ -64,7 +64,7 @@
 
 ## 4. Pending Decisions
 
-- 当前无待决项。只读检查回报后，PM 写出 3B 安排，呈用户确定时间并单独批准。
+- **DEC-34、DEC-35 待决**，见 [3B 安排](./I18N-01/I18N-01_STAGE3B_ARRANGEMENT.md)：3B 方式与时间，均推荐 A。
 - **随 G4 呈报的已知限制：** 第 8 行旧版课程记录的考试时间原文（DEC-27=A）；第 14 行两项版面 P2（DEC-31=A，REQ-008）；3A 两处命令重叠（DEC-32=A）；首屏 JS 189.05 kB gzip；英文界面两个占位文字被截断；O-4 不做。
 - REQ-006（数据集名称无法修改）、REQ-007（日历投稿日期早一天）与 REQ-008（两处版面与一处用词）在 I18N-01 合并后一起处理，开工前须用户另行批准。若候选因其他原因必须更改，REQ-008 随那次一并修复（DEC-31=A）。
 - 正式 3B（Windows 真机）、G4 及 G5 合并另行决定。
@@ -82,7 +82,7 @@
 
 ## 7. Dependencies and Resource Scheduling
 
-- **Active heavy task：** 无。Windows 只读检查不属于重负载任务。
+- **Active heavy task：** 无。
 
 ## 8. STOP Register and Escalation
 
@@ -116,11 +116,10 @@
 
 - 2026-12-30 ~ 12-31：R4 返修 `cd28979` → S1–S3 五文件修复（`DEC-16=A`）→ S3 精确字段 `db24d17` → G2 PASS（R47）→ 限定 QA 静态 PASS、实跑 STOP（R48）。
 - 2027-01-01：`DEC-17=A`，Claude PW PM 接任唯一 PM，发布 Design seq21（R49）。Design seq11 交付附录 05；Dot 环境预检 NOT READY（R50）。`DEC-18=A` 补齐后预检仍 STOP（R51）。`DEC-19=A` 派发 3A（R52）。独立 3A 完成，不通过，待用户决定（R53）。`DEC-20` 至 `DEC-22` 均选 A，发布 Design seq23（R54）。Design seq12 交付方案 02，派发 Execution seq25（R55）。`DEC-23=A`，以 seq26 取代未执行的 seq25（R56）。Execution seq14 STOP，补查同类缺键，待 DEC-24（R57）。`DEC-24=A`，发布 seq28 由原窗口继续（R58）。Execution seq15 交付 `c15090b`，核对通过，待 DEC-25（R59）。`DEC-25=A`，发布 seq30 修复数据写入（R60）。seq16 交付 `9204b67`，派发 G2（R61）。G2 PASS，派发新 3A（R62）。新 3A 完成，P2=4，DEC-26 至 DEC-29 待决（R63）。四项均选 A，派发返修 03（R64）；转交前更正附录 12 的语境键数（R65）。Execution seq17 交付 `f6da7f9`，派发 G2（R66）。Design seq14 STOP，DEC-30 待决（R67）。
-- 2027-01-02：`DEC-30=A`，派发返修 04（R68）。Execution seq18 交付 `94da9cd`，派发 G2（R69）。G2 PASS，派发新 3A（R70）。3A 完成，P2=2，DEC-31 至 DEC-33 待决（R71）。三项均选 A，发布 3B 只读检查范围（R72）。
+- 2027-01-02：`DEC-30=A`，派发返修 04（R68）。Execution seq18 交付 `94da9cd`，派发 G2（R69）。G2 PASS，派发新 3A（R70）。3A 完成，P2=2，DEC-31 至 DEC-33 待决（R71）。三项均选 A，发布 3B 只读检查范围（R72）。检查完成，DEC-34、DEC-35 待决（R73）。
 
 ## 12. Next Authorized Actions
 
-1. 用户的 Windows 电脑恢复在线后，Dot 按固定范围做一次只读检查，在消息中回报。
-2. PM 据此写出 3B 安排，包括需要用户配合的步骤和预计时间。
-3. 用户确定时间并单独批准后，PM 才发布正式 QA 单。
-4. 在此之前不启动 3B、G4、G5、REQ-006、REQ-007 或 REQ-008，不改候选。
+1. 等待用户决定 DEC-34、DEC-35，由 Dot 回传原话与时间。
+2. 批准后，PM 发布正式 3B 授权与 `PM_TO_QA` seq16；原 3A QA 会话提供构建文件包，另由全新 Dot SolExtraHigh 窗口担任 3B QA。
+3. 在此之前不启动 3B、G4、G5、REQ-006、REQ-007 或 REQ-008，不改候选。
