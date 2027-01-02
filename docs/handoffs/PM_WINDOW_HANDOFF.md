@@ -7,27 +7,28 @@
 
 - **现行治理规范：** [`PWS-GOV-02`](../governance/PWS_FILE_BUS_WORKFLOW.md)（切流提交 `a2c23927e2f2843a7b39e591a114dd0e5dfb4ecb`）
 - **当前 PM：** 自 2027-01-01 04:22:02 CET 起由 Claude PW PM 窗口唯一担任（`DEC-17=A`）；此前临时接替 PM 的 Dot 不再写 PM 文件。
-- **执行授权：** 唯一有效的是[附录 13](./I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_13.md)。附录 08–12 已执行完毕。
+- **执行授权：** 当前无有效执行授权。附录 08–13 已执行完毕，见 [`I18N-01`](./I18N-01/) 目录。
 - **架构技术接力入口：** [`DESIGN_WINDOW_HANDOFF.md`](./DESIGN_WINDOW_HANDOFF.md)（Design 单写）
 - **项目决策看板：** [`docs/DECISION_BOARD.md`](../DECISION_BOARD.md)（PM 单写）
 
 ## 1. Current Project Snapshot
 
-**截至 2027-01-02T00:32:46+01:00（Board R68）：DEC-30=A。返修 04 已派发给原执行窗口（PM_TO_EXECUTION seq34 OPEN），起点为 `f6da7f9db6e2a9b1cca56b235030c23366a1be0a`。G2 未通过，3B、最终 G3 / G4 / G5 HOLD。**
+**截至 2027-01-02T01:32:44+01:00（Board R69）：返修 04 完成，新候选 `94da9cda913b1f66941adf2464fd6c12a5009c50` 经 PM 核对通过，自然首次 CI 成功。G2 复审与 QA 重锚已派发给原设计窗（PM_TO_DESIGN seq29 OPEN）。3B、最终 G3 / G4 / G5 HOLD。**
 
 | 模块 | PR / exact SHA | 当前门禁状态 | 下一步 |
 | --- | --- | --- | --- |
 | 007 Course Overview | PR #15 合并 `cd2c7145b2a27a7b7e2815b9ad4eea53a6416b08` | **MERGED / FINAL ACCEPTED**（QA 24/0/0） | — |
 | 008 Learning Progress & Exercises | PR #18 合并 `48558a862b299b030fbd680aa9677115c92ca773` | **MERGED / FINAL ACCEPTED**（QA Rev01 30/0/0） | — |
 | 009 Exams & Past Papers | PR #20 合并 `37423270d4e41148df2ffd40aaf2031b2a0b5ade` | **MERGED / FINAL ACCEPTED**（QA Rev02 29/1/0；已知限制已登记） | 随 I18N-01 新 SHA 阶段 3B 复核 `A11Y-SR-1` |
-| **I18N-01 中文默认 + 语言切换** | PR #22（OPEN / DRAFT）`f6da7f9db6e2a9b1cca56b235030c23366a1be0a`；Issue #21 OPEN | **返修 04 OPEN（seq34）**（3B、最终 G3 / G4 / G5 **HOLD**） | EXECUTION seq18 → PM 核对 → G2 → 全新 Claude 云完整 3A |
+| **I18N-01 中文默认 + 语言切换** | PR #22（OPEN / DRAFT）`94da9cda913b1f66941adf2464fd6c12a5009c50`；Issue #21 OPEN | **返修 04 完成，G2 复审中（seq29）**（3B、最终 G3 / G4 / G5 **HOLD**） | Design seq15 → PM 裁定 G2 → 全新 Claude 云完整 3A |
 | Dispatch B0 / B1 / B2A | PR #5、#6、#9 已合并 | **历史已验收**（B2A 默认禁用） | — |
 | Dispatch B2B V1.1（一键按需） | PR #13（OPEN 非 DRAFT）`650ef85dce0549602ba20bd2d8f10835ee219e70`；Issue #12 OPEN | **PAUSED BY USER**（原 QA REJECTED High `B2B-QA-001`） | 维持暂停 |
 | Module 010 / B3 / Real Codex Queue | — | **NOT AUTHORIZED** | 维持禁止 |
 
 ## 2. Active Tasks and Gate Status
 
-- **唯一有效任务：** `I18N-01-3A-REWORK-04`，[`PM_TO_EXECUTION.md`](../bus/PM_TO_EXECUTION.md) seq34 OPEN，依据[附录 13](./I18N-01/EXECUTION_AUTHORIZATION_ADDENDUM_13.md)；唯一回报 `EXECUTION_TO_PM.md` seq18 re34。仅 8 个已有文件，由原执行窗口继续。Design、QA 均 WAITING。
+- **唯一有效任务：** `I18N-01-3A-REWORK-04-G2`，[`PM_TO_DESIGN.md`](../bus/PM_TO_DESIGN.md) seq29 OPEN；唯一回报 `DESIGN_TO_PM.md` seq15 re29。由原设计窗复审并重锚 QA 计划。Execution、QA 均 WAITING。
+- **返修 04：** Execution seq18 DONE @f29beb3a88742a75174c302281ef53512cb0e3ad，[开发证据](https://github.com/zyyu1/personal-workspace/blob/66d82c1fe7519a1aad4be9278fe53c2315fe8245/docs/handoffs/I18N-01/reports/I18N-01_3A_REWORK_04_DEVELOPER_EVIDENCE.tex) @66d82c1fe7519a1aad4be9278fe53c2315fe8245。PM 已核：一个单父提交、8 个文件与附录 13 一致、原 12 个测试同 blob、已有测试无删改、服务、样式与依赖不变；CI run 53220584865 / job 164809989601 / attempt 1 成功，469/469，smoke 30 项 0 失败。首屏 JS 189.05 kB gzip，随 G4 呈报。四处译词没有真实浏览器证据，由新 3A 补验。
 - **G2 复审 07：** [报告](./I18N-01/I18N-01_G2_REV07_TECHNICAL_REVIEW.md) @464be205467ed9b2d3467efe054eed7206cdbabe。三处 P2：运行失败显示“未通过”，已读论文显示“已复核”，课程“笔记”显示“备注”。均早于返修 03，PM 已核源码属实。QA 附录 07 未编写。选项与推荐见[决定文档](../product/I18N-01_G2_f6da7f9_DECISION.md)。
 - **返修 03：** Execution seq17 DONE @1b95fce412f9d498a441f37e4f968dd15282b3f5，[开发证据](https://github.com/zyyu1/personal-workspace/blob/98a5a03434c5278321b2aa3ca5fdabe9debc6c5c/docs/handoffs/I18N-01/reports/I18N-01_3A_REWORK_03_DEVELOPER_EVIDENCE.tex) @98a5a03434c5278321b2aa3ca5fdabe9debc6c5c。PM 已核：一个单父提交、8 个文件与附录 12 一致、原 12 个测试同 blob、已有测试无删改、服务与依赖不变；CI run 53205246716 / job 164761320175 / attempt 1 成功，452/452，smoke 30 项 0 失败。首屏 JS 189.00 kB gzip，随 G4 呈报。
 - **连续流程（DEC-29=A）：** 返修 → 自然首次 CI → G2 与 QA 重锚 → 另一个全新 Claude 云窗口完整 3A。范围或标准要变、任一步 STOP、CI 失败或 G2 返工即停下呈报。授权止于下一次 3A 出结果。
@@ -68,7 +69,7 @@
 
 ## 5. Pull Requests, Issues and Exact Anchors
 
-- **PR #22（OPEN / DRAFT）：** `i18n-01` → `main`，起点 `cec428511eec1060f838feece68f8c32cc83e74d`，当前候选 `f6da7f9db6e2a9b1cca56b235030c23366a1be0a`，tree `8fcabd2c33248139ea7b0d49895e480f3f5056d0`；`9204b671be80e4fd56c8e2bc817ce3f198add2b4` 与`db24d17f510339c566b225f6e2b42a3c00204261` 的 G2 PASS 与 3A 结论不适用于新 SHA。关联 **Issue #21（OPEN）**。
+- **PR #22（OPEN / DRAFT）：** `i18n-01` → `main`，起点 `cec428511eec1060f838feece68f8c32cc83e74d`，当前候选 `94da9cda913b1f66941adf2464fd6c12a5009c50`，tree `d772ab606095ce7c361d2c4922b9da2baabaef1c`；`f6da7f9db6e2a9b1cca56b235030c23366a1be0a`（G2 未通过）、`9204b671be80e4fd56c8e2bc817ce3f198add2b4` 与`db24d17f510339c566b225f6e2b42a3c00204261` 的 G2 PASS 与 3A 结论不适用于新 SHA。关联 **Issue #21（OPEN）**。
 - **PR #13（OPEN / 非 DRAFT / PAUSED）：** `codex/dispatch-b2b-on-demand` → `main`，`650ef85dce0549602ba20bd2d8f10835ee219e70`；关联 **Issue #12（OPEN / PAUSED）**。
 - **PR #2（OPEN / DRAFT）：** `design/windows-codex-dispatch-v1`，仅历史提案，不合并。
 
@@ -79,7 +80,7 @@
 
 ## 7. Dependencies and Resource Scheduling
 
-- **Active heavy task：** `I18N-01-3A-REWORK-04`（唯一）。回报前不释放其他重负载任务。
+- **Active heavy task：** 无。G2 复审不属于重负载任务。
 
 ## 8. STOP Register and Escalation
 
@@ -99,8 +100,8 @@
 
 ## 9. File Bus Watermarks
 
-- **PM → Design：** `seq=28 WAITING`（`I18N-01-3A-REWORK-03-G2`），消费水位 `DESIGN_TO_PM.md@14`。
-- **PM → Execution：** `seq=34 OPEN`（`I18N-01-3A-REWORK-04`），消费水位 `EXECUTION_TO_PM.md@17`。
+- **PM → Design：** `seq=29 OPEN`（`I18N-01-3A-REWORK-04-G2`），消费水位 `DESIGN_TO_PM.md@14`。
+- **PM → Execution：** `seq=35 WAITING`（`I18N-01-3A-REWORK-04`），消费水位 `EXECUTION_TO_PM.md@18`。
 - **PM → QA：** `seq=13 WAITING`（`I18N-01-QA-3A-04`），消费水位 `QA_TO_PM.md@6`。
 
 ## 10. Product Roadmap and Backlog References
@@ -113,11 +114,11 @@
 
 - 2026-12-30 ~ 12-31：R4 返修 `cd28979` → S1–S3 五文件修复（`DEC-16=A`）→ S3 精确字段 `db24d17` → G2 PASS（R47）→ 限定 QA 静态 PASS、实跑 STOP（R48）。
 - 2027-01-01：`DEC-17=A`，Claude PW PM 接任唯一 PM，发布 Design seq21（R49）。Design seq11 交付附录 05；Dot 环境预检 NOT READY（R50）。`DEC-18=A` 补齐后预检仍 STOP（R51）。`DEC-19=A` 派发 3A（R52）。独立 3A 完成，不通过，待用户决定（R53）。`DEC-20` 至 `DEC-22` 均选 A，发布 Design seq23（R54）。Design seq12 交付方案 02，派发 Execution seq25（R55）。`DEC-23=A`，以 seq26 取代未执行的 seq25（R56）。Execution seq14 STOP，补查同类缺键，待 DEC-24（R57）。`DEC-24=A`，发布 seq28 由原窗口继续（R58）。Execution seq15 交付 `c15090b`，核对通过，待 DEC-25（R59）。`DEC-25=A`，发布 seq30 修复数据写入（R60）。seq16 交付 `9204b67`，派发 G2（R61）。G2 PASS，派发新 3A（R62）。新 3A 完成，P2=4，DEC-26 至 DEC-29 待决（R63）。四项均选 A，派发返修 03（R64）；转交前更正附录 12 的语境键数（R65）。Execution seq17 交付 `f6da7f9`，派发 G2（R66）。Design seq14 STOP，DEC-30 待决（R67）。
-- 2027-01-02：`DEC-30=A`，派发返修 04（R68）。
+- 2027-01-02：`DEC-30=A`，派发返修 04（R68）。Execution seq18 交付 `94da9cd`，派发 G2（R69）。
 
 ## 12. Next Authorized Actions
 
-1. Dot 把 seq34 转交原执行窗口，完成后以 seq18 re34 回报并停止。
-2. PM 核对新候选与自然首次 CI，通过后直接派原设计窗做 G2 复审与 QA 重锚。
-3. G2 PASS 后，PM 派另一个全新 Claude 云窗口做完整 3A，结果呈用户决定。
-4. 任一步触发停止条件即停。不启动 3B、G4、G5、REQ-006 或 REQ-007。
+1. Dot 把 seq29 转交原设计窗，完成后以 seq15 re29 回报并停止。
+2. PM 裁定 G2。PASS 后直接派另一个全新 Claude 云窗口做完整 3A，无需再次询问用户。
+3. 3A 结果呈用户决定，DEC-29 的连续授权到此为止。
+4. G2 返工、STOP 或范围与标准要变时停下呈报。不启动 3B、G4、G5、REQ-006 或 REQ-007。
