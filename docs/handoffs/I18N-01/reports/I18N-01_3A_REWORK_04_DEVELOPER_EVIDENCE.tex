@@ -1,0 +1,107 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Noto Sans CJK SC}
+\setmonofont{DejaVu Sans Mono}[Scale=0.84]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage{array,longtable,booktabs,xurl,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\sloppy
+\title{I18N-01 阶段 3A 返修 04 · 开发证据}
+\author{yu ziyi · Execution}
+\date{2027-01-02（Europe/Berlin）}
+\begin{document}
+\maketitle
+
+\textbf{结论：DONE。} 运行状态、阅读状态、资料分类和考试结果四处译词已按附录 13 修正。本地 469/469 通过，自然首次 CI 一次成功。
+
+本文只写本次增量，为开发自测，不代表 G2 或独立 QA 结论。已有报告保留不变。
+
+\section{锚点}
+{\small
+\begin{longtable}{p{0.2\linewidth}p{0.74\linewidth}}
+\toprule 项目 & 值 \\ \midrule
+\endhead
+任务 & \texttt{I18N-01-3A-REWORK-04}，\texttt{PM\_TO\_EXECUTION.md@34}，blob \nolinkurl{dc7793be1f1fba5ce6590d848ef63fa903e60708} \\
+授权 & 附录 13 @\nolinkurl{a8eec5d07e89bdfd7e430bec5aa47061cc3746e7}，blob \nolinkurl{502700ee7a9e339e748534c03d7e2c289d85ca8b}，DEC-30=A \\
+起点 / tree & \nolinkurl{f6da7f9db6e2a9b1cca56b235030c23366a1be0a} / \nolinkurl{8fcabd2c33248139ea7b0d49895e480f3f5056d0} \\
+新 HEAD / tree & \nolinkurl{94da9cda913b1f66941adf2464fd6c12a5009c50} / \nolinkurl{d772ab606095ce7c361d2c4922b9da2baabaef1c} \\
+PR / Issue & \href{https://github.com/zyyu1/personal-workspace/pull/22}{PR \#22} OPEN / DRAFT，Issue \#21 OPEN \\
+\bottomrule
+\end{longtable}}
+由提交 seq17 的原执行窗口继续，全程 Node 24.24.0。开工和推送前各核对一次，远端与本地均为起点。未接触用户电脑。
+
+\section{改动}
+一个普通提交，作者 yu ziyi，一次推送，未 amend、rebase 或强推。只改附录 13 列出的 8 个已有文件。
+
+{\small
+\begin{longtable}{p{0.17\linewidth}p{0.77\linewidth}}
+\toprule 项目 & 改动 \\ \midrule
+\endhead
+词典 & 两份各加 3 个语境键：\texttt{Failed|run}（失败）、\texttt{Notes|material}（笔记）、\texttt{failed|exam}（未通过） \\
+W1 运行状态 & \texttt{ExperimentDetail} 3 处、\texttt{RunInspector} 状态选项 1 处传入 \texttt{run} 语境，选项值不变 \\
+W2 阅读状态 & 中文 \texttt{reviewed} 由“已复核”改为“已读”，这是唯一改动的旧译文 \\
+W3 资料分类 & \texttt{CourseWorkspace} 2 处、\texttt{StudyTabs} 未启用页签 1 处传入 \texttt{material} 语境 \\
+W4 考试结果 & \texttt{ExamsView} 3 处结果显示传入 \texttt{exam} 语境，录入选项和存储值不变 \\
+\bottomrule
+\end{longtable}}
+
+\section{R26 至 R29 先红后绿}
+测试只加在 \texttt{stage3a-remediation.test.tsx}，新增 17 例，未删改已有行。每处显示单独一例：起点源码上 12 例失败，5 个反例通过；新代码全部通过。
+
+{\small
+\begin{longtable}{p{0.07\linewidth}p{0.37\linewidth}p{0.24\linewidth}p{0.24\linewidth}}
+\toprule 编号 & 显示位置 & 起点失败原因 & 起点已通过的反例 \\ \midrule
+\endhead
+R26 & 实验概览、运行表、运行卡片、运行状态选项（4 例） & 显示“未通过”，应为“失败” & 考试录入选项为“未通过” \\
+R27 & 项目概览的最近文献、从概览打开的论文详情（2 例） & 显示“已复核”，应为“已读” & 投稿要求选项为“需要复核” \\
+R28 & 课程概览计数、课程页签、资料分类下拉框（3 例） & 显示“备注”，应为“笔记” & 考试、习题表单为“备注”（2 例） \\
+R29 & 考试详情、本学期记录、往期记录（3 例） & 显示“失败”，应为“未通过” & 比较页的失败运行为“失败” \\
+\bottomrule
+\end{longtable}}
+各例都按中、英、中切换核对，英文与原显示相同，且没有登记回退。R26、R28、R29 另核对存储值仍为 \texttt{failed}、\texttt{notes}、\texttt{failed}。R28 还打开导入向导，核对两处用词一致。
+
+\section{检查与 CI}
+{\small
+\begin{longtable}{p{0.3\linewidth}p{0.64\linewidth}}
+\toprule 检查 & 结果 \\ \midrule
+\endhead
+typecheck、build、\texttt{git diff -{}-check} & 通过 \\
+lint & 0 错误，12 条既有 warning \\
+测试 & 14 个文件 469/469；原 452 项全部保留，新增 17 项 \\
+词典 & 中英各 1736 键，键集与占位符一致 \\
+原样 browser smoke & 30/30，普通用户，沙箱开启 \\
+首屏 JS（Vite gzip 之和） & 189.05 kB（起点 189.00 kB），供 G4 判断 \\
+自然首次 CI & I18N-01 CI，\texttt{pull\_request}，attempt 1，run 53220584865，\href{https://github.com/zyyu1/personal-workspace/actions/runs/53220584865/job/164809989601}{job 164809989601}，全部步骤成功，Tested HEAD 与新 HEAD 一致，469/469，smoke 30/30。未重跑 \\
+\bottomrule
+\end{longtable}}
+
+\section{偏差与限制}
+\begin{itemize}
+\item 授权偏差：无。本次没有新的只报告项。
+\item 新增用例在 jsdom 中核对文字。四处译词没有另做真实浏览器截图，原样 smoke 不覆盖这些文字。
+\item 红灯草稿中，R27 至 R29 有几处显示写在同一例里，第一处失败后其余未执行。已拆成每处一例，并修正两处测试类型错误，正式红灯记录来自拆分后的测试和未改的源码。
+\end{itemize}
+
+\clearpage
+\section{仓外证据 SHA-256}
+{\footnotesize
+\begin{longtable}{p{0.2\linewidth}p{0.75\linewidth}}
+\toprule 文件 & SHA-256 \\ \midrule
+\endhead
+\nolinkurl{r26-red.json} & \nolinkurl{6e1d8bb872eb74f47af3cf8d5ca9d3d33c6330b7c94a3a13ba63c2ebead2926d} \\
+\nolinkurl{f4-test.json} & \nolinkurl{87f16255977a35e12bd91bf871392d20f2f8c48e3e87dbe325427afaef127571} \\
+\nolinkurl{f4-build.log} & \nolinkurl{231c212177af6b250aeb260dafc88b6054328e5856791889badc4d69c0f373ab} \\
+\nolinkurl{f4-lint.log} & \nolinkurl{a3b6f2ea97a8a264f68706d019fd49c5632dab7fdf6d83599bcd7c379e2c0f43} \\
+\nolinkurl{f4-smoke.log} & \nolinkurl{520ea147400d080471a17b6cc7ec5406e3b7460b63f1a931b35202eb0c775a16} \\
+\nolinkurl{ci5.log} & \nolinkurl{9cd1de86f01a8260b323c2142d6e051fab32fd399315a1e7fa91c60039a8bcdc} \\
+\bottomrule
+\end{longtable}}
+仓外文件只在本执行会话内，仓库中只有本报告。
+
+\end{document}
