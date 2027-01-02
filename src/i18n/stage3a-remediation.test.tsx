@@ -1202,3 +1202,131 @@ describe('rework 03: wording by context, revision times and the tab title', () =
     expect(new DOMParser().parseFromString(indexHtml, 'text/html').title).toBe('Personal Workspace')
   })
 })
+
+/* ---- stage 3A rework 04 ---- */
+describe('rework 04: run, reading, material and exam wording by context', () => {
+  const reset = async () => { await resetStores(); await LiteratureService.reset(); fallbacks.clear() }
+  beforeEach(reset)
+  afterEach(reset)
+  const experiment = `${project}/experiments/exp-evaluation`
+  const course = `/study/courses/${offering}`
+  const appears = (selector: string) => waitFor(() => expect(document.querySelector(selector)).toBeInTheDocument(), { timeout: 4000 })
+  const open = async (route: string, selector: string) => {
+    act(() => setLocale('zh-CN'))
+    renderRoute(route)
+    await appears(selector)
+  }
+  /** Chinese, English, then Chinese again, without any registered fallback. */
+  const reads = (shown: () => unknown, chinese: unknown, original: unknown) => {
+    expect(shown()).toEqual(chinese)
+    act(() => setLocale('en'))
+    expect(shown()).toEqual(original)
+    act(() => setLocale('zh-CN'))
+    expect(shown()).toEqual(chinese)
+    expect([...fallbacks]).toEqual([])
+  }
+  const label = (selector: string) => () => text(selector)
+
+  // R26
+  it.each([
+    ['the experiment overview', `${experiment}?tab=overview`, () => [...document.querySelectorAll('.run-summary-row')]
+      .find(row => row.textContent?.includes('Interrupted local evaluation'))?.querySelector('small')?.textContent?.split(' · ')[0]],
+    ['the run table', `${experiment}?tab=runs`, label('.runs-page table .run-status.failed')],
+    ['the run cards', `${experiment}?tab=runs`, label('.run-cards .run-status.failed')],
+    ['the run status options', `${experiment}/runs/run-failed-record`, label('.run-inspector option[value="failed"]')],
+  ])('shows a failed run as 失败 in %s', async (_, route, shown) => {
+    await open(route, '.run-summary-row, .run-cards, .run-inspector')
+    reads(shown, '失败', 'Failed')
+    expect((await ExperimentRepository.getRun('adaptive-agents', 'exp-evaluation', 'run-failed-record'))?.status).toBe('failed')
+  })
+
+  it('still offers 未通过 as an exam result', async () => {
+    await open(`${course}/exams?assessment=assessment-system-theory-exam`, '.sitting-form')
+    reads(label('.sitting-form option[value="failed"]'), '未通过', 'Failed')
+  })
+
+  // R27
+  it('shows a read paper as 已读 in the project overview', async () => {
+    await open(`${project}/overview`, '.reading-status.reviewed')
+    reads(label('.reading-status.reviewed'), '已读', 'reviewed')
+  })
+
+  it('shows a read paper as 已读 in the details opened from the overview', async () => {
+    await open(`${project}/overview`, '.reading-status.reviewed')
+    fireEvent.click(document.querySelector('.reading-status.reviewed')!.closest('button')!)
+    const field = () => [...document.querySelectorAll('aside dt')].find(item => item.textContent === t('Reading status'))?.nextElementSibling?.textContent
+    await waitFor(() => expect(field()).toBeTruthy())
+    reads(field, '已读', 'reviewed')
+  })
+
+  it('still offers 需要复核 for a submission requirement', async () => {
+    await open(targetRoute, '.requirement-row select')
+    reads(label('.requirement-row option[value="needs-review"]'), '需要复核', 'Needs review')
+  })
+
+  // R28
+  it.each([
+    ['course overview', label('.material-counts a[href$="category=notes"] span')],
+    ['course tabs', () => [...document.querySelectorAll('.study-tabs .future-tab')].at(-1)?.firstChild?.textContent],
+  ])('names the notes category 笔记 in the %s', async (_, shown) => {
+    await open(`${course}/overview`, '.material-counts')
+    reads(shown, '笔记', 'Notes')
+  })
+
+  it('names the notes category 笔记 in the material list, like the import wizard, and stores notes', async () => {
+    await StudyCourseService.addExistingResource(offering, 'r-aloha-pdf')
+    await open(`${course}/materials`, '.course-material-row select')
+    const select = () => document.querySelector<HTMLSelectElement>('.course-material-row select')!
+    fireEvent.change(select(), { target: { value: 'notes' } })
+    const entry = async () => (await StudyCourseService.getOffering(offering))!.entries.find(item => item.resourceId === 'r-aloha-pdf')
+    await waitFor(async () => expect((await entry())?.classification).toBe('notes'))
+    await waitFor(() => expect(select()).toHaveValue('notes'))
+    reads(() => select().selectedOptions[0].textContent, '笔记', 'Notes')
+    expect((await entry())?.classification).toBe('notes')
+    vi.stubGlobal('showDirectoryPicker', vi.fn())
+    vi.spyOn(folderManifest, 'previewFolder').mockResolvedValue(preview)
+    fireEvent.click(screen.getByRole('button', { name: t('Add materials') }))
+    fireEvent.click(document.querySelector('.source-choice-grid button')!)
+    await appears('.manifest-row select')
+    expect(text('.manifest-row option[value="notes"]')).toBe(select().selectedOptions[0].textContent)
+  })
+
+  it('still names the notes field 备注 in the exam form', async () => {
+    await open(`${course}/exams?assessment=assessment-system-theory-exam`, '.sitting-form')
+    reads(() => [...document.querySelectorAll('.sitting-form label')].at(-1)?.textContent, '备注', 'Notes')
+  })
+
+  it('still names the notes field 备注 in the exercise form', async () => {
+    const set = await StudyLearningService.createSet(offering, { title: 'Übung 1', kind: 'exercise' })
+    const item = await StudyLearningService.createItem(offering, set.id, { itemCode: '1a' })
+    await open(`${course}/exercises?exercise=${item.id}`, '.inspector-shell')
+    const field = () => [...document.querySelectorAll('.inspector-shell label')].map(item => item.textContent).filter(item => ['备注', '笔记', 'Notes'].includes(item!))
+    reads(field, ['备注'], ['Notes'])
+  })
+
+  // R29: one sitting this term and one in an earlier term.
+  it.each([
+    ['exam details', '.attempt-list li', false],
+    ['sittings of this term', '.exam-history:not(.exam-history ~ .exam-history) li', true],
+    ['earlier terms', '.exam-history ~ .exam-history li', true],
+  ])('shows a failed sitting as 未通过 in the %s', async (_, selector, history) => {
+    const { courseId } = (await StudyCourseService.getOffering(offering))!.offering
+    const earlier = await StudyCourseService.createTermOffering(courseId, { term: 'WS 2025/26', enrollmentStatus: 'completed' })
+    const exam = await StudyExamService.createAssessment(earlier.id, { title: 'Earlier exam', assessmentType: 'exam' })
+    const failed = { participationStatus: 'attended', outcomeStatus: 'failed' } as const
+    await StudyExamService.recordSitting(earlier.id, exam.id, failed)
+    await StudyExamService.recordSitting(offering, 'assessment-system-theory-exam', failed)
+    await open(`${course}/exams?assessment=assessment-system-theory-exam`, '.attempt-list li')
+    if (history) fireEvent.click(document.querySelectorAll('.exam-view-tabs [role="tab"]')[2])
+    await appears(selector)
+    expect(document.querySelectorAll(selector)).toHaveLength(1)
+    reads(() => text(selector)?.match(/(?:结果|result) ([^\s\d]+)/)?.[1], '未通过', 'failed')
+    const snapshot = await StudyExamService.getSnapshot(offering)
+    expect([...snapshot!.sittings, ...snapshot!.courseHistory.map(item => item.sitting)].map(item => item.outcomeStatus)).toEqual(['failed', 'failed'])
+  })
+
+  it('still shows a failed run as 失败 in the comparison', async () => {
+    await open(`${experiment}/compare?runs=run-baseline,run-failed-record`, '.compare-table')
+    reads(() => [...document.querySelectorAll('.compare-table tbody tr')].find(row => row.textContent?.includes('Interrupted'))?.children[1].textContent, '失败', 'failed')
+  })
+})

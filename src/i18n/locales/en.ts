@@ -1732,4 +1732,7 @@ export const en={
   "Passed|deadline": "Passed",
   "Needs review|requirement": "Needs review",
   "target|link": "target",
+  "Failed|run": "Failed",
+  "Notes|material": "Notes",
+  "failed|exam": "failed",
 } as const

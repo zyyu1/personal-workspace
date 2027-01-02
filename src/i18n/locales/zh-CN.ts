@@ -1519,7 +1519,7 @@ export const zhCN={
   "Literature": "文献",
   "Files": "文件",
   "Timeline": "时间线",
-  "reviewed": "已复核",
+  "reviewed": "已读",
   "unread": "未读",
   "stage": "阶段",
   "internal": "内部",
@@ -1732,4 +1732,7 @@ export const zhCN={
   "Passed|deadline": "已过期",
   "Needs review|requirement": "需要复核",
   "target|link": "投稿目标",
+  "Failed|run": "失败",
+  "Notes|material": "笔记",
+  "failed|exam": "未通过",
 } as const
